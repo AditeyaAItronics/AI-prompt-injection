@@ -143,6 +143,7 @@ AI-prompt-injection/
 
 ## Documentation
 
+- 💡 [Why a firewall?](docs/WHY.md): why this product exists, and why prompt guardrails alone aren't enough.
 - 📐 [Design](docs/superpowers/specs/planforbuild.md): architecture, data flow, error handling, training and evaluation in detail.
 - 🚀 [Phase 2 product design](docs/superpowers/specs/phase2-product.md): multi-tenant API, SDK, dashboard and chatbot playground.
 - 🧭 [Phase 2 implementation plan](docs/superpowers/plans/phase2-plan.md): step-by-step build tasks P1–P21.
