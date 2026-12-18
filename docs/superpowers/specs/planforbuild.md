@@ -1,7 +1,7 @@
 # Prompt-Injection Firewall for LLM Agents — Design (Phase 1)
 
 **Date:** 2026-12-18
-**Status:** Approved in brainstorming; awaiting spec review
+**Status:** Approved. Implementation plan: `docs/superpowers/plans/implementation-plan.md`
 **Goal:** A portfolio-quality project, built in about 3–4 weeks.
 
 ## 1. Summary
@@ -56,7 +56,7 @@ AI-prompt-injection/
 
 ### 4.1 Units
 
-- **segment:** Splits content into paragraphs, and splits any paragraph longer than 512 tokens into overlapping windows. Returns a list of segments with character offsets.
+- **segment:** Splits content into paragraphs (on blank lines), and splits any paragraph longer than `max_words` (default 300) into non-overlapping word windows. Returns a list of segments with character offsets. Non-overlapping windows keep the segment-level rebuild exact. An injection split across two windows is a known limitation.
 - **detectors/classifier:** Takes a segment's text and returns an injection score from 0 to 1. It loads the fine-tuned weights from a local path or the Hugging Face Hub. It runs on every segment.
 - **detectors/judge:** Takes a segment, the user's task, the source and the tool name. It returns `{verdict: injected|clean|unsure, confidence, reason}`. It uses `LLMProvider` and is only called when the classifier is unsure.
 - **policy:** Takes the classifier score and, if the judge was called, its verdict. Returns PASS, FLAG or BLOCK. This is the only place thresholds are applied.
@@ -74,7 +74,7 @@ AI-prompt-injection/
 POST /inspect
 {
   "content": "...tool output...",
-  "source": "email",                 // email | web | file | other
+  "source": "email",                 // email | web | file | tool | other
   "tool_name": "read_inbox",
   "user_task": "summarize my unread emails"   // optional, but improves the judge
 }

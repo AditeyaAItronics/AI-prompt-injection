@@ -137,7 +137,9 @@ AI-prompt-injection/
 
 ## Documentation
 
-- 📐 [Design and build plan](docs/superpowers/specs/planforbuild.md): architecture, data flow, error handling, training and evaluation in detail.
+- 📐 [Design](docs/superpowers/specs/planforbuild.md): architecture, data flow, error handling, training and evaluation in detail.
+- 🛠️ [Implementation plan](docs/superpowers/plans/implementation-plan.md): 20 test-first tasks, with code.
+- 📈 [Progress log](docs/PROGRESS.md): what's done, what's next, and recorded findings.
 
 ## Author
 
