@@ -435,7 +435,7 @@ git push
 - Consumes: `Segment` from `firewall.types`
 - Produces: `split_segments(text: str, max_words: int = 300) -> list[Segment]`. Paragraphs are split on blank lines, and a long paragraph becomes non-overlapping chunks of at most `max_words` words. For every segment, `text[seg.start:seg.end] == seg.text`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/test_segment.py`:
 
@@ -475,12 +475,12 @@ def test_segments_are_in_order_and_do_not_overlap():
         assert prev.end <= nxt.start
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/test_segment.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'firewall.segment'`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `firewall/segment.py`:
 
@@ -516,12 +516,12 @@ def _add_paragraph(text: str, start: int, end: int, max_words: int, out: list[Se
         out.append(Segment(text=text[s:e], start=s, end=e))
 ```
 
-- [ ] **Step 4: Run the tests and check they pass**
+- [x] **Step 4: Run the tests and check they pass**
 
 Run: `python -m pytest tests/test_segment.py -v`
 Expected: 4 passed
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A
