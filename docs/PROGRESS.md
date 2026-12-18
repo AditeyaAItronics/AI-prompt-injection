@@ -18,7 +18,7 @@ Update this file at the end of every task and every session. It is how the next 
 | 4 | Policy | ✅ done | 15 tests pass (31 total) |
 | 5 | Sanitizer | ✅ done | 4 tests pass (35 total) |
 | 6 | LLM provider interface, OpenAI-compatible provider, fakes | ✅ done | 5 tests pass (40 total) |
-| 7 | Classifier detector | 🟡 in progress | 5 tests pass; real-model (gpu) check pending torch install |
+| 7 | Classifier detector | ✅ done | 5 tests pass; gpu test passes on RTX 3050 (attack 1.0, benign 0.0) |
 | 8 | LLM judge | ✅ done | 10 tests pass (55 total) |
 | 9 | Firewall pipeline | ✅ done | 9 tests pass (65 total) |
 | 10 | FastAPI service | ✅ done | 3 tests pass (68 total) |
@@ -114,7 +114,9 @@ Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 
 (Fill in during Task 11: GPU model, VRAM, Ollama model used, check_env.py output.)
 
-- Dev machine (Windows 11): Python 3.12.10 in `.venv` (within the plan's 3.10–3.12 range, and meets Google ADK's 3.11 minimum). pytest 9.2.0, fastapi 0.168.3, pydantic 2.14.4.
+- Dev machine (Windows 11): Python 3.12.10 in `.venv` (within the plan's 3.10–3.12 range, and meets Google ADK's 3.11 minimum). pytest 9.2.0, fastapi 0.168.3, pydantic 2.14.4. torch 2.11.0+cu128 (CUDA works), transformers 5.27.1.
+- GPU: NVIDIA GeForce RTX 3050 6GB Laptop GPU, driver 617.71 (CUDA 13.4). Under 8 GB VRAM, so the plan's fallback is `qwen2.5:3b` (Task 11); the model choice is waiting on the owner.
+- ProtectAI classifier labels: `{0: SAFE, 1: INJECTION}`; first GPU load plus download took about 75 s.
 
 ## Recorded results
 
@@ -124,6 +126,7 @@ Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 
 | Date | What happened |
 |---|---|
+| 2026-12-18 | Task 7 finished: installed CUDA torch; the real-model gpu test passes (obvious attack 1.0, benign 0.0). Phase 1 Tasks 1–10 all done. Next: Task 11 needs Ollama installed and a model choice for 6 GB VRAM. |
 | 2026-12-18 | Review after Tasks 9–10: 68 tests pass; all 13 modules keep their public signatures; largest file 79 lines; no duplicate blocks. Pipeline and service reuse every earlier module. Left `_decide_segment`'s three SegmentReport branches as is (phase 2 Task P1 rewrites it). Nothing to fix. |
 | 2026-12-18 | Task 10 done: `service/app.py` (POST /inspect, GET /health, JSONL decision log). 68 tests pass. |
 | 2026-12-18 | Task 9 done: `firewall/pipeline.py` (segment, classify, judge only when unsure, decide, sanitize; fail-safe on errors). 65 tests pass. |

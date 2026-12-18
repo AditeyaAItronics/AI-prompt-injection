@@ -1192,7 +1192,7 @@ class HFClassifier:
         return out
 ```
 
-- [ ] **Step 5: Run the tests and check they pass**
+- [x] **Step 5: Run the tests and check they pass**
 
 Run: `python -m pytest tests/test_classifier.py -v`
 Expected: 5 passed, 1 deselected
