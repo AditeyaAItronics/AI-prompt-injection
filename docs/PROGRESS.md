@@ -124,6 +124,7 @@ Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 
 | Date | What happened |
 |---|---|
+| 2026-12-18 | Review after Tasks 9–10: 68 tests pass; all 13 modules keep their public signatures; largest file 79 lines; no duplicate blocks. Pipeline and service reuse every earlier module. Left `_decide_segment`'s three SegmentReport branches as is (phase 2 Task P1 rewrites it). Nothing to fix. |
 | 2026-12-18 | Task 10 done: `service/app.py` (POST /inspect, GET /health, JSONL decision log). 68 tests pass. |
 | 2026-12-18 | Task 9 done: `firewall/pipeline.py` (segment, classify, judge only when unsure, decide, sanitize; fail-safe on errors). 65 tests pass. |
 | 2026-12-18 | Review after Tasks 7–8: 56 tests pass; public signatures unchanged; largest file 79 lines. Found duplication: `wrap_untrusted` and the judge's prompt built the same marker pair by hand. Extracted `tagging.fence()` and reused it in both (output unchanged, plan updated). |
