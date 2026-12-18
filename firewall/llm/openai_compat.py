@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from typing import Optional
 
 import httpx
@@ -41,5 +42,15 @@ class OpenAICompatibleProvider:
             return False
 
 
+def resolve_api_key(cfg: ProviderConfig) -> str:
+    """Use the key from the named environment variable if one is configured, so keys never sit in YAML."""
+    if not cfg.api_key_env:
+        return cfg.api_key
+    key = os.environ.get(cfg.api_key_env)
+    if not key:
+        raise LLMError(f"environment variable {cfg.api_key_env} is not set (needed for {cfg.base_url})")
+    return key
+
+
 def make_provider(cfg: ProviderConfig) -> OpenAICompatibleProvider:
-    return OpenAICompatibleProvider(cfg.base_url, cfg.api_key, cfg.model)
+    return OpenAICompatibleProvider(cfg.base_url, resolve_api_key(cfg), cfg.model)

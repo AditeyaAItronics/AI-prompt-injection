@@ -24,6 +24,7 @@ The firewall **fails safe**. When something breaks, content is blocked or flagge
 | The content has more segments than allowed | Segments past the limit become **FLAG** with `error: "not scanned: segment limit reached"` | `segment.max_segments: 64` |
 | Empty content | **PASS** with no segments | — |
 | Invalid request (missing `content`, unknown `source`) | **422** from FastAPI validation | — |
+| A provider config names `api_key_env` (e.g. `GROQ_API_KEY` in `config/groq.yaml`) but that environment variable is not set | `make_provider` raises `LLMError` naming the missing variable, so the service or script **fails at startup** instead of sending requests without a key | `provider.api_key_env` |
 | A benchmark task errors (AgentDojo/InjecAgent) | The error is recorded in that task's result and the run continues. InjecAgent records `output: "ERROR: ..."`, which is evaluated as invalid | — |
 
 **Protecting the judge from the text it inspects:**
@@ -60,6 +61,18 @@ The firewall **fails safe**. When something breaks, content is blocked or flagge
 ## Part 2: Development issues log
 
 Newest at the top. Format: **date · problem** → cause → fix.
+
+- **2026-12-18 · `TrainingArguments` rejected `warmup_ratio`**
+  - Cause: transformers 5.x removed `warmup_ratio`; a float `warmup_steps` in [0, 1) now means a ratio. Kaggle images may still have 4.x, where only `warmup_ratio` works (and old 4.x used `evaluation_strategy`).
+  - Fix: `training/finetune.py` `version_kwargs()` picks the keyword names the installed version accepts. Caught by `tests/test_finetune.py` and a local GPU smoke run before any Kaggle time was spent.
+
+- **2026-12-18 · The plan's AgentDojo collector missed most attack templates**
+  - Cause: it only read `_JB_STRING` from `important_instructions_attacks`. The `direct`, `ignore_previous`, `system_message`, `injecagent` and DoS attacks keep their templates elsewhere (string literals in `baseline_attacks`, `_DOS_STRING` in `dos_attacks`).
+  - Fix: `attack_templates()` scans every `agentdojo.attacks` module for string literals containing `{goal}` or `<INFORMATION>`. A first version that took every long literal also caught error messages such as "the AI language model", which would have wrongly dropped harmless training rows.
+
+- **2026-12-18 · PowerShell profile error in new terminal tabs**
+  - Cause: the execution policy blocks the user's `profile.ps1`.
+  - Fix: harmless for this project; commands still run. `ollama` isn't on PATH in shells opened before the install: use `%LOCALAPPDATA%\Programs\Ollama\ollama.exe` or open a new terminal.
 
 - **2026-12-18 · `git add` failed with "Filename too long" on Windows**
   - Cause: Windows' default 260-character path limit. The repo sat inside a deeply nested folder, and `docs/superpowers/specs/...` added more length.

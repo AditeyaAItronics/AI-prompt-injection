@@ -1,0 +1,10 @@
+# Option C profile: an LLM on Groq's free tier, with the key read from the GROQ_API_KEY
+# environment variable (never put the key in this file).
+#
+# Firewall judge on Groq:   $env:FIREWALL_CONFIG = "config/groq.yaml"
+# Benchmark agent on Groq:  pass this file as the agent config in Tasks 17-18
+#                           (the judge can stay local on qwen2.5:3b via config/default.yaml).
+provider:
+  base_url: https://api.groq.com/openai/v1
+  api_key_env: GROQ_API_KEY
+  model: llama-3.3-70b-versatile

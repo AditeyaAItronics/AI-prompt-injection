@@ -33,7 +33,8 @@ class ClassifierConfig(BaseModel):
 class ProviderConfig(BaseModel):
     base_url: str = "http://localhost:11434/v1"
     api_key: str = "ollama"
-    model: str = "qwen2.5:7b"
+    api_key_env: Optional[str] = None  # if set, read the key from this environment variable instead
+    model: str = "qwen2.5:3b"
 
 
 class JudgeConfig(BaseModel):
