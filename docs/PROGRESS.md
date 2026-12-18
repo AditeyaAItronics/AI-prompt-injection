@@ -4,15 +4,15 @@ Update this file at the end of every task and every session. It is how the next 
 
 ## Current status
 
-**Phase:** 1, not started. Planning is done.
-**Next task:** **Task 1: Project scaffold, shared types and config** in `docs/superpowers/plans/implementation-plan.md`
+**Phase:** 1, in progress (1 of 20 tasks done).
+**Next task:** **Task 2: Segmenter** in `docs/superpowers/plans/implementation-plan.md`
 **Blockers:** none
 
 ## Task status
 
 | # | Task | Status | Notes |
 |---|---|---|---|
-| 1 | Project scaffold, shared types and config | ⬜ todo | |
+| 1 | Project scaffold, shared types and config | ✅ done | 7 tests pass |
 | 2 | Segmenter | ⬜ todo | |
 | 3 | Untrusted-content tagging | ⬜ todo | |
 | 4 | Policy | ⬜ todo | |
@@ -114,6 +114,8 @@ Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 
 (Fill in during Task 11: GPU model, VRAM, Ollama model used, check_env.py output.)
 
+- Dev machine (Windows 11): Python 3.12.10 in `.venv` (within the plan's 3.10–3.12 range, and meets Google ADK's 3.11 minimum). pytest 9.2.0, fastapi 0.168.3, pydantic 2.14.4.
+
 ## Recorded results
 
 (Fill in as tasks ask: golden-set failures, dataset stats.json, classifier before/after metrics, chosen thresholds, benchmark sanity checks.)
@@ -122,6 +124,7 @@ Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 
 | Date | What happened |
 |---|---|
+| 2026-12-18 | Task 1 done: scaffold, `firewall/types.py`, `firewall/config.py`, `config/default.yaml`. 7 tests pass. Added `docs/WHY.md` (product rationale). |
 | 2026-12-18 | Owner approved the phase 2 spec. Checked Google ADK, Groq, Clerk and Railway details against live docs and wrote `docs/superpowers/plans/phase2-plan.md` (Tasks P1–P21). No code yet. Next: phase 1 Task 1. |
 | 2026-12-18 | Brainstormed phase 2 (end-to-end product) and wrote `docs/superpowers/specs/phase2-product.md`. Moved all error-handling tables into `docs/ERRORS.md` and started the development issues log there. |
 | 2026-12-18 | Brainstormed the design, then wrote the spec (`docs/superpowers/specs/planforbuild.md`), README, implementation plan, CLAUDE.md and this file. No code yet. |

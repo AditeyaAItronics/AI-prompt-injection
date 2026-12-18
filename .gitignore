@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+models/
+data/
+logs/
+third_party/
+results/raw/
+.env

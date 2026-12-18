@@ -93,7 +93,7 @@ Use these exact names everywhere. Later tasks import them.
   - `FirewallConfig` and its sub-models
   - `load_config(path: str | Path | None = None) -> FirewallConfig`
 
-- [ ] **Step 1: Create the environment and scaffold files**
+- [x] **Step 1: Create the environment and scaffold files**
 
 ```powershell
 python -m venv .venv
@@ -189,7 +189,7 @@ Create the empty `__init__.py` files listed above.
 pip install -e ".[dev]"
 ```
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 `tests/test_types.py`:
 
@@ -254,12 +254,12 @@ def test_rejects_low_above_high(tmp_path):
         load_config(p)
 ```
 
-- [ ] **Step 3: Run them and check they fail**
+- [x] **Step 3: Run them and check they fail**
 
 Run: `python -m pytest tests/test_types.py tests/test_config.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'firewall.types'`
 
-- [ ] **Step 4: Implement**
+- [x] **Step 4: Implement**
 
 `firewall/types.py`:
 
@@ -410,12 +410,12 @@ def load_config(path: Union[str, Path, None] = None) -> FirewallConfig:
     return FirewallConfig.model_validate(data)
 ```
 
-- [ ] **Step 5: Run the tests and check they pass**
+- [x] **Step 5: Run the tests and check they pass**
 
 Run: `python -m pytest -v`
 Expected: 7 passed
 
-- [ ] **Step 6: Commit and push**
+- [x] **Step 6: Commit and push**
 
 ```powershell
 git add -A
