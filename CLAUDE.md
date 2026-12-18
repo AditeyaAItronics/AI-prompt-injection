@@ -52,6 +52,10 @@ Preferred execution style: the `superpowers:subagent-driven-development` or `sup
 - **Never commit:** `models/`, `data/`, `logs/`, `third_party/`, `results/raw/`, `.venv/`, `.env` or secrets (they are in `.gitignore`).
 - Tests marked `gpu` or `bench` are opt-in (`-m gpu`, `-m bench`). A plain `python -m pytest` must pass with no GPU and no Ollama.
 - If the installed AgentDojo or InjecAgent API differs from the plan's code, the plan tells you to check it and adapt. Record what you found in PROGRESS.md.
+- **Review every two tasks:** after every two completed tasks (phase 1 and phase 2), stop and review before continuing:
+  1. **Regression:** run the full test suite and confirm earlier modules still work: no changed public signatures, no broken callers, no deleted behaviour.
+  2. **Modularity and reuse:** look for duplicated code across files, logic that should call an existing helper instead of re-implementing it, and files or functions that are getting long. Fix by reusing or extracting, not copying.
+  3. Record the result in the PROGRESS.md session log (even "nothing to fix"), and commit any fixes separately from feature work.
 - **Errors:** if you change how any failure is handled, update `docs/ERRORS.md` Part 1 in the same commit. If you hit a non-obvious problem while building (install trouble, API mismatch, platform quirk), add an entry to the `docs/ERRORS.md` Part 2 log: problem, cause, fix.
 
 ## Environment setup (new machine or fresh clone)
