@@ -4,8 +4,8 @@ Update this file at the end of every task and every session. It is how the next 
 
 ## Current status
 
-**Phase:** 1, in progress (4 of 20 tasks done).
-**Next task:** **Task 5: Sanitizer** in `docs/superpowers/plans/implementation-plan.md`
+**Phase:** 1, in progress (5 of 20 tasks done).
+**Next task:** **Task 6: LLM provider interface, OpenAI-compatible provider, fakes** in `docs/superpowers/plans/implementation-plan.md`
 **Blockers:** none
 
 ## Task status
@@ -16,7 +16,7 @@ Update this file at the end of every task and every session. It is how the next 
 | 2 | Segmenter | ✅ done | 4 tests pass (11 total) |
 | 3 | Untrusted-content tagging | ✅ done | 5 tests pass (16 total); fixed neutralize() for runs like '<<<' |
 | 4 | Policy | ✅ done | 15 tests pass (31 total) |
-| 5 | Sanitizer | ⬜ todo | |
+| 5 | Sanitizer | ✅ done | 4 tests pass (35 total) |
 | 6 | LLM provider interface, OpenAI-compatible provider, fakes | ⬜ todo | |
 | 7 | Classifier detector | ⬜ todo | |
 | 8 | LLM judge | ⬜ todo | |
@@ -124,6 +124,7 @@ Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 
 | Date | What happened |
 |---|---|
+| 2026-12-18 | Task 5 done: `firewall/sanitize.py` (rebuild; reuses split_segments offsets). 35 tests pass. |
 | 2026-12-18 | Review after Tasks 3–4: 31 tests pass; earlier public functions unchanged; largest file 74 lines; no duplicate blocks. Nothing to fix. Added `scripts/review.py` to automate these checks. |
 | 2026-12-18 | Task 4 done: `firewall/policy.py` (needs_judge, decide). 31 tests pass. |
 | 2026-12-18 | Task 3 done: `firewall/tagging.py`. Fixed a plan gap: one-pass neutralize left '<<' in '<<<'; now loops. Plan updated to match. 16 tests pass. |

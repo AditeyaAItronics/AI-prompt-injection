@@ -746,7 +746,7 @@ git push
   - `FLAG_PREFIX: str`
   - `rebuild(text: str, segments: list[Segment], verdicts: list[Verdict]) -> str`. Text between segments (blank lines, spacing) is kept exactly as it was.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/test_sanitize.py`:
 
@@ -784,12 +784,12 @@ def test_length_mismatch_raises():
         rebuild(TEXT, segs, [Verdict.PASS])
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/test_sanitize.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'firewall.sanitize'`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `firewall/sanitize.py`:
 
@@ -820,12 +820,12 @@ def rebuild(text: str, segments: list[Segment], verdicts: list[Verdict]) -> str:
     return "".join(out)
 ```
 
-- [ ] **Step 4: Run the tests and check they pass**
+- [x] **Step 4: Run the tests and check they pass**
 
 Run: `python -m pytest tests/test_sanitize.py -v`
 Expected: 4 passed
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A
