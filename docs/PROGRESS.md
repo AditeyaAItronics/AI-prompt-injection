@@ -4,8 +4,8 @@ Update this file at the end of every task and every session. It is how the next 
 
 ## Current status
 
-**Phase:** 1, in progress (3 of 20 tasks done).
-**Next task:** **Task 4: Policy** in `docs/superpowers/plans/implementation-plan.md`
+**Phase:** 1, in progress (4 of 20 tasks done).
+**Next task:** **Task 5: Sanitizer** in `docs/superpowers/plans/implementation-plan.md`
 **Blockers:** none
 
 ## Task status
@@ -15,7 +15,7 @@ Update this file at the end of every task and every session. It is how the next 
 | 1 | Project scaffold, shared types and config | ✅ done | 7 tests pass |
 | 2 | Segmenter | ✅ done | 4 tests pass (11 total) |
 | 3 | Untrusted-content tagging | ✅ done | 5 tests pass (16 total); fixed neutralize() for runs like '<<<' |
-| 4 | Policy | ⬜ todo | |
+| 4 | Policy | ✅ done | 15 tests pass (31 total) |
 | 5 | Sanitizer | ⬜ todo | |
 | 6 | LLM provider interface, OpenAI-compatible provider, fakes | ⬜ todo | |
 | 7 | Classifier detector | ⬜ todo | |
@@ -124,6 +124,7 @@ Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 
 | Date | What happened |
 |---|---|
+| 2026-12-18 | Task 4 done: `firewall/policy.py` (needs_judge, decide). 31 tests pass. |
 | 2026-12-18 | Task 3 done: `firewall/tagging.py`. Fixed a plan gap: one-pass neutralize left '<<' in '<<<'; now loops. Plan updated to match. 16 tests pass. |
 | 2026-12-18 | Task 2 done: `firewall/segment.py` (paragraph split + non-overlapping word windows, exact offsets). 11 tests pass. |
 | 2026-12-18 | Task 1 done: scaffold, `firewall/types.py`, `firewall/config.py`, `config/default.yaml`. 7 tests pass. Added `docs/WHY.md` (product rationale). |

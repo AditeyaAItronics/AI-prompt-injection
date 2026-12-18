@@ -647,7 +647,7 @@ git push
   - `needs_judge(score: float, low: float, high: float) -> bool`
   - `decide(score: float, judge: JudgeResult | None, low: float, high: float) -> Verdict`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/test_policy.py`:
 
@@ -685,12 +685,12 @@ def test_needs_judge(score, expected):
     assert needs_judge(score, LOW, HIGH) is expected
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/test_policy.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'firewall.policy'`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `firewall/policy.py`:
 
@@ -718,12 +718,12 @@ def decide(score: float, judge: Optional[JudgeResult], low: float, high: float) 
     return _JUDGE_TO_VERDICT[judge.verdict]
 ```
 
-- [ ] **Step 4: Run the tests and check they pass**
+- [x] **Step 4: Run the tests and check they pass**
 
 Run: `python -m pytest tests/test_policy.py -v`
 Expected: 15 passed
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A
