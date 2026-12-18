@@ -851,7 +851,7 @@ git push
   - `FakeLLMProvider(responses: list[str | Exception] | None = None, model="fake-llm", reachable=True)`, which records `.calls`
   - `FakeClassifier(rules: dict[str, float] | None = None, default=0.0, fail=False, model="fake-classifier")` with `score(texts) -> list[float]`. A text's score is the highest score among the rules whose key (lowercase) appears in it, otherwise `default`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/test_llm_provider.py`:
 
@@ -922,12 +922,12 @@ def test_fake_classifier_rules():
         FakeClassifier(fail=True).score(["x"])
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/test_llm_provider.py -v`
 Expected: FAIL with `ModuleNotFoundError`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `firewall/llm/base.py`:
 
@@ -1052,12 +1052,12 @@ class FakeClassifier:
         return out
 ```
 
-- [ ] **Step 4: Run the tests and check they pass**
+- [x] **Step 4: Run the tests and check they pass**
 
 Run: `python -m pytest tests/test_llm_provider.py -v`
 Expected: 5 passed
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A
