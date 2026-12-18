@@ -1219,7 +1219,7 @@ git push
   - `parse_judge_output(raw: str) -> JudgeResult`, which raises `ValueError`
   - `Judge(provider: LLMProvider, timeout_s: float = 60.0, max_retries: int = 1)` with `.provider` and `judge(segment_text: str, user_task: str | None = None, source: str = "other", tool_name: str | None = None) -> JudgeResult`. After `max_retries + 1` failed attempts it raises `JudgeError`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/test_judge.py`:
 
@@ -1283,12 +1283,12 @@ def test_gives_up_after_retries():
     assert len(fake.calls) == 2
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/test_judge.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'firewall.detectors.judge'`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `firewall/detectors/judge.py`:
 
@@ -1374,12 +1374,12 @@ class Judge:
         raise JudgeError(f"judge failed after {self.max_retries + 1} attempts: {last_error}")
 ```
 
-- [ ] **Step 4: Run the tests and check they pass**
+- [x] **Step 4: Run the tests and check they pass**
 
 Run: `python -m pytest tests/test_judge.py -v`
 Expected: 10 passed
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A
