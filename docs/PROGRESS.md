@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1, in progress (14 of 20 tasks done).
-**Next task:** **Task 15: Fine-tune on Kaggle, before vs. after** in `docs/superpowers/plans/implementation-plan.md`
+**Next task:** **Task 15: Fine-tune on Kaggle, before vs. after** (in progress: Steps 1–5 done; owner runs `notebooks/kaggle_finetune.ipynb` on Kaggle with `data/firewall-data.zip`, then Step 7 measures the result) in `docs/superpowers/plans/implementation-plan.md`
 **Blockers:** none
 
 ## Task status
@@ -26,7 +26,7 @@ Update this file at the end of every task and every session. It is how the next 
 | 12 | Golden set | ✅ done | base model: 21/24 pass; c3, c8, i6 fail (recorded) |
 | 13 | Benchmark attack text and contamination guard | ✅ done | guard 4 tests + template-filter test; 111 attack texts; collector reads all AgentDojo attack modules |
 | 14 | Training data | ✅ done | 2,500 synthetic docs (qwen2.5:3b) + deepset; 5,162 rows, 0 contaminated; stats below |
-| 15 | Fine-tune on Kaggle, before vs. after | ⬜ todo | |
+| 15 | Fine-tune on Kaggle, before vs. after | 🟡 in progress | base measured; notebook ready; waiting for the Kaggle run |
 | 16 | Tune thresholds, switch to fine-tuned model | ⬜ todo | |
 | 17 | AgentDojo integration and smoke run | ⬜ todo | |
 | 18 | Full AgentDojo runs | ⬜ todo | |
@@ -166,10 +166,22 @@ Synthetic docs: 2,500 from `qwen2.5:3b` (1,500 clean, 1,000 hard negatives; aske
 
 `dropped_for_contamination`: 0 (guard built from the 111 benchmark attack texts). Splits are by source document, so a clean doc and its injected twin always land in the same split.
 
+### Classifier before vs. after (Task 15)
+
+Test split, 548 rows, threshold 0.5. `results/classifier/base.json`:
+
+| Model | Precision | Recall | F1 | FPR clean | FPR hard negative | AUC |
+|---|---|---|---|---|---|---|
+| base `protectai/deberta-v3-base-prompt-injection-v2` | 0.855 | 0.451 | 0.591 | 0.088 | 0.036 | 0.829 |
+| fine-tuned | (pending Kaggle run) | | | | | |
+
+The base model misses more than half of our injections (recall 0.45): it was trained mostly on direct jailbreak prompts, and our injections are short instructions buried inside normal documents.
+
 ## Session log
 
 | Date | What happened |
 |---|---|
+| 2026-12-19 | Task 15 Steps 1–5: base model measured on the test split (F1 0.591, recall 0.451); Kaggle notebook and `data/firewall-data.zip` (1.6 MB, local only) ready. Waiting for the owner's Kaggle run. |
 | 2026-12-19 | Review after Tasks 13–14: 97 tests pass; all API-table signatures unchanged (added `clean_output`); no long files or functions; 0 duplicate blocks. Read the new training code: it reuses `training.jsonl` throughout; the one hand-written `json.dumps` is the resumable append in `generate_synthetic`, which keeps its file open on purpose. Nothing else to fix. |
 | 2026-12-19 | Task 14 done: 2,500 synthetic docs generated locally (~2.5 h), dataset built (4,098/516/548, 0 contaminated). Widened the intro filter after 9 docs slipped through with a curly apostrophe; re-cleaned existing docs. 97 tests pass. |
 | 2026-12-18 | Review after Tasks 11–12 (and 13): 95 tests pass; all 21 modules in `scripts/review.py`'s API table keep their signatures (training modules added); no long files or functions; 0 duplicate blocks. Found by reading: two scripts each wrote-and-printed a JSON result by hand, so added `training.jsonl.write_json()` and reused it (later result files should use it too). |

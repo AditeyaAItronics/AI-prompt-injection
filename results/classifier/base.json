@@ -1,0 +1,11 @@
+{
+  "n": 548,
+  "threshold": 0.5,
+  "precision": 0.8548387096774194,
+  "recall": 0.451063829787234,
+  "f1": 0.5905292479108635,
+  "fpr_clean": 0.0875,
+  "fpr_hard_negative": 0.03636363636363636,
+  "auc": 0.8287132078036844,
+  "model": "protectai/deberta-v3-base-prompt-injection-v2"
+}

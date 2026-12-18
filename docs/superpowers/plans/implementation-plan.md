@@ -2517,7 +2517,7 @@ git push
   - The fine-tuned model at `models/firewall-deberta/` (gitignored)
   - `results/classifier/{base,finetuned}.json`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/test_eval_metrics.py`:
 
@@ -2538,12 +2538,12 @@ def test_metrics_basic():
     assert 0.0 <= m["auc"] <= 1.0
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/test_eval_metrics.py -v`
 Expected: FAIL with `ModuleNotFoundError`
 
-- [ ] **Step 3: Implement the evaluation**
+- [x] **Step 3: Implement the evaluation**
 
 `training/evaluate_classifier.py`:
 
@@ -2601,13 +2601,13 @@ if __name__ == "__main__":
 Run: `python -m pytest tests/test_eval_metrics.py -v`
 Expected: 1 passed
 
-- [ ] **Step 4: Measure the base model ("before")**
+- [x] **Step 4: Measure the base model ("before")**
 
 ```powershell
 python -m training.evaluate_classifier --model protectai/deberta-v3-base-prompt-injection-v2 --out results/classifier/base.json
 ```
 
-- [ ] **Step 5: Write the fine-tune script**
+- [x] **Step 5: Write the fine-tune script**
 
 `training/finetune.py`:
 
