@@ -1407,7 +1407,7 @@ git push
   - `inspect(req: InspectRequest) -> InspectResponse`
   - the classmethod `from_config(config) -> Firewall`, which loads the real `HFClassifier` and the Ollama judge
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/test_pipeline.py`:
 
@@ -1506,12 +1506,12 @@ def test_empty_content_passes():
     assert r.verdict == Verdict.PASS and r.segments == []
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/test_pipeline.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'firewall.pipeline'`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `firewall/pipeline.py`:
 
@@ -1592,12 +1592,12 @@ class Firewall:
                              judge_reason=jr.reason, verdict=decide(score, jr, t.low, t.high))
 ```
 
-- [ ] **Step 4: Run all the tests and check they pass**
+- [x] **Step 4: Run all the tests and check they pass**
 
 Run: `python -m pytest -v`
 Expected: all pass (gpu-marked tests are deselected)
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A
