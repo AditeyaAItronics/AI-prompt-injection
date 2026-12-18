@@ -4,8 +4,8 @@ Update this file at the end of every task and every session. It is how the next 
 
 ## Current status
 
-**Phase:** 1, in progress (6 of 20 tasks done).
-**Next task:** **Task 7: Classifier detector** in `docs/superpowers/plans/implementation-plan.md`
+**Phase:** 1, in progress (7 of 20 tasks done).
+**Next task:** **Task 8: LLM judge** in `docs/superpowers/plans/implementation-plan.md`
 **Blockers:** none
 
 ## Task status
@@ -18,7 +18,7 @@ Update this file at the end of every task and every session. It is how the next 
 | 4 | Policy | ✅ done | 15 tests pass (31 total) |
 | 5 | Sanitizer | ✅ done | 4 tests pass (35 total) |
 | 6 | LLM provider interface, OpenAI-compatible provider, fakes | ✅ done | 5 tests pass (40 total) |
-| 7 | Classifier detector | ⬜ todo | |
+| 7 | Classifier detector | 🟡 in progress | 5 tests pass; real-model (gpu) check pending torch install |
 | 8 | LLM judge | ⬜ todo | |
 | 9 | Firewall pipeline | ⬜ todo | |
 | 10 | FastAPI service | ⬜ todo | |
@@ -124,6 +124,7 @@ Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 
 | Date | What happened |
 |---|---|
+| 2026-12-18 | Task 7 code done: `firewall/detectors/classifier.py` (torch imported lazily). Non-GPU tests pass; real-model check pending. |
 | 2026-12-18 | Review after Tasks 5–6: 40 tests pass; all 9 modules keep their public signatures; largest file 74 lines; no duplicate blocks. Fakes mirror the provider signature by design. Nothing to fix. |
 | 2026-12-18 | Task 6 done: `firewall/llm/base.py`, `firewall/llm/openai_compat.py`, `firewall/fakes.py`. 40 tests pass. |
 | 2026-12-18 | Task 5 done: `firewall/sanitize.py` (rebuild; reuses split_segments offsets). 35 tests pass. |

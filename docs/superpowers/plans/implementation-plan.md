@@ -1079,7 +1079,7 @@ git push
   - `injection_label_index(id2label: dict[int, str]) -> int`
   - `HFClassifier(model: str, device: str = "auto", max_length: int = 512, batch_size: int = 16)`, which imports torch lazily so the module loads without torch
 
-- [ ] **Step 1: Install the ML extras**
+- [x] **Step 1: Install the ML extras**
 
 On a machine with an NVIDIA GPU, install the CUDA build of torch first, following the command at https://pytorch.org/get-started/locally/ (for example `pip install torch --index-url https://download.pytorch.org/whl/cu121`). Then:
 
@@ -1087,7 +1087,7 @@ On a machine with an NVIDIA GPU, install the CUDA build of torch first, followin
 pip install -e ".[ml,dev]"
 ```
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 `tests/test_classifier.py`:
 
@@ -1124,12 +1124,12 @@ def test_protectai_model_separates_obvious_cases():
     assert good < 0.1
 ```
 
-- [ ] **Step 3: Run it and check it fails**
+- [x] **Step 3: Run it and check it fails**
 
 Run: `python -m pytest tests/test_classifier.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'firewall.detectors.classifier'`
 
-- [ ] **Step 4: Implement**
+- [x] **Step 4: Implement**
 
 `firewall/detectors/classifier.py`:
 
@@ -1196,7 +1196,7 @@ Then run it against the real model (this downloads about 700 MB the first time):
 Run: `python -m pytest tests/test_classifier.py -m gpu -v`
 Expected: 1 passed. If it fails, print `clf._net.config.id2label` and confirm the injection index is right.
 
-- [ ] **Step 6: Commit and push**
+- [x] **Step 6: Commit and push**
 
 ```powershell
 git add -A
