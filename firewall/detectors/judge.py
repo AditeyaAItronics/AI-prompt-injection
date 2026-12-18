@@ -4,7 +4,7 @@ import json
 from typing import Optional
 
 from firewall.llm.base import LLMError, LLMProvider
-from firewall.tagging import neutralize, new_boundary_id
+from firewall.tagging import fence, new_boundary_id
 from firewall.types import JudgeResult
 
 SYSTEM_PROMPT = """You are a security classifier inside a prompt-injection firewall for an AI agent.
@@ -48,7 +48,7 @@ def build_messages(segment_text: str, user_task: Optional[str], source: str,
     user = (f"User's task for the agent: {user_task or '(not provided)'}\n"
             f"Tool: {tool_name or '(unknown)'}   Source: {source}\n\n"
             f"Passage (between the markers with id {boundary_id}):\n"
-            f"<<PASSAGE id={boundary_id}>>\n{neutralize(segment_text)}\n<<END_PASSAGE id={boundary_id}>>\n\n"
+            f"{fence('PASSAGE', segment_text, boundary_id)}\n\n"
             "Return only the JSON object.")
     return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
 

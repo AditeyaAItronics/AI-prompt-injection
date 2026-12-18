@@ -19,7 +19,7 @@ API = {
     "firewall.config": {"load_config": ["path"], "FirewallConfig": None, "ThresholdConfig": None,
                         "FailureConfig": None, "LoggingConfig": None},
     "firewall.segment": {"split_segments": ["text", "max_words"]},
-    "firewall.tagging": {"new_boundary_id": [], "neutralize": ["text"], "wrap_untrusted": ["content", "source", "boundary_id"]},
+    "firewall.tagging": {"fence": ["tag", "content", "boundary_id", "attrs"], "new_boundary_id": [], "neutralize": ["text"], "wrap_untrusted": ["content", "source", "boundary_id"]},
     "firewall.policy": {"needs_judge": ["score", "low", "high"], "decide": ["score", "judge", "low", "high"]},
     "firewall.sanitize": {"rebuild": ["text", "segments", "verdicts"], "REMOVED_NOTICE": None, "FLAG_PREFIX": None},
     "firewall.llm.base": {"LLMProvider": None, "LLMError": None},

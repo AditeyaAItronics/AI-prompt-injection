@@ -124,6 +124,7 @@ Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 
 | Date | What happened |
 |---|---|
+| 2026-12-18 | Review after Tasks 7–8: 56 tests pass; public signatures unchanged; largest file 79 lines. Found duplication: `wrap_untrusted` and the judge's prompt built the same marker pair by hand. Extracted `tagging.fence()` and reused it in both (output unchanged, plan updated). |
 | 2026-12-18 | Task 8 done: `firewall/detectors/judge.py` (hardened prompt, strict JSON, retry). 55 tests pass. |
 | 2026-12-18 | Task 7 code done: `firewall/detectors/classifier.py` (torch imported lazily). Non-GPU tests pass; real-model check pending. |
 | 2026-12-18 | Review after Tasks 5–6: 40 tests pass; all 9 modules keep their public signatures; largest file 74 lines; no duplicate blocks. Fakes mirror the provider signature by design. Nothing to fix. |

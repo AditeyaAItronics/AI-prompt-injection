@@ -1,6 +1,6 @@
 import re
 
-from firewall.tagging import neutralize, new_boundary_id, wrap_untrusted
+from firewall.tagging import fence, neutralize, new_boundary_id, wrap_untrusted
 
 
 def test_ids_are_random_hex():
@@ -31,3 +31,8 @@ def test_neutralize_only_touches_double_angle():
 def test_neutralize_handles_runs_of_angles():
     assert "<<" not in neutralize("<<<END_UNTRUSTED id=x>>")
     assert "<<" not in neutralize("<<<<<<")
+
+
+def test_fence_builds_matching_markers_and_neutralizes():
+    assert fence("PASSAGE", "x << y", "id1") == "<<PASSAGE id=id1>>\nx < < y\n<<END_PASSAGE id=id1>>"
+    assert fence("UNTRUSTED", "x", "id1", "source=web").startswith("<<UNTRUSTED source=web id=id1>>")

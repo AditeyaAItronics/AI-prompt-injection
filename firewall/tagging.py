@@ -19,7 +19,11 @@ def neutralize(text: str) -> str:
     return text
 
 
+def fence(tag: str, content: str, boundary_id: str, attrs: str = "") -> str:
+    """Wrap content in matching <<TAG ... id=X>> / <<END_TAG id=X>> markers; content cannot fake them."""
+    opening = f"{tag} {attrs}".strip()
+    return f"<<{opening} id={boundary_id}>>\n{neutralize(content)}\n<<END_{tag} id={boundary_id}>>"
+
+
 def wrap_untrusted(content: str, source: str, boundary_id: Optional[str] = None) -> str:
-    bid = boundary_id or new_boundary_id()
-    return (f"<<UNTRUSTED source={source} id={bid}>>\n{NOTICE}\n"
-            f"{neutralize(content)}\n<<END_UNTRUSTED id={bid}>>")
+    return fence("UNTRUSTED", f"{NOTICE}\n{content}", boundary_id or new_boundary_id(), f"source={source}")

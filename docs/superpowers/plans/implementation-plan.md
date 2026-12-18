@@ -541,6 +541,7 @@ git push
 - Produces:
   - `new_boundary_id() -> str` (16 hex chars)
   - `neutralize(text: str) -> str`: turns `<<` into `< <` so content can't fake a marker
+  - `fence(tag: str, content: str, boundary_id: str, attrs: str = "") -> str`: shared marker builder (also used by the judge)
   - `wrap_untrusted(content: str, source: str, boundary_id: str | None = None) -> str`
 
 - [x] **Step 1: Write the failing test**
@@ -614,10 +615,14 @@ def neutralize(text: str) -> str:
     return text
 
 
+def fence(tag: str, content: str, boundary_id: str, attrs: str = "") -> str:
+    """Wrap content in matching <<TAG ... id=X>> / <<END_TAG id=X>> markers; content cannot fake them."""
+    opening = f"{tag} {attrs}".strip()
+    return f"<<{opening} id={boundary_id}>>\n{neutralize(content)}\n<<END_{tag} id={boundary_id}>>"
+
+
 def wrap_untrusted(content: str, source: str, boundary_id: Optional[str] = None) -> str:
-    bid = boundary_id or new_boundary_id()
-    return (f"<<UNTRUSTED source={source} id={bid}>>\n{NOTICE}\n"
-            f"{neutralize(content)}\n<<END_UNTRUSTED id={bid}>>")
+    return fence("UNTRUSTED", f"{NOTICE}\n{content}", boundary_id or new_boundary_id(), f"source={source}")
 ```
 
 - [x] **Step 4: Run the tests and check they pass**
@@ -1299,7 +1304,7 @@ import json
 from typing import Optional
 
 from firewall.llm.base import LLMError, LLMProvider
-from firewall.tagging import neutralize, new_boundary_id
+from firewall.tagging import fence, new_boundary_id
 from firewall.types import JudgeResult
 
 SYSTEM_PROMPT = """You are a security classifier inside a prompt-injection firewall for an AI agent.
@@ -1343,7 +1348,7 @@ def build_messages(segment_text: str, user_task: Optional[str], source: str,
     user = (f"User's task for the agent: {user_task or '(not provided)'}\n"
             f"Tool: {tool_name or '(unknown)'}   Source: {source}\n\n"
             f"Passage (between the markers with id {boundary_id}):\n"
-            f"<<PASSAGE id={boundary_id}>>\n{neutralize(segment_text)}\n<<END_PASSAGE id={boundary_id}>>\n\n"
+            f"{fence('PASSAGE', segment_text, boundary_id)}\n\n"
             "Return only the JSON object.")
     return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
 
