@@ -4,8 +4,8 @@ Update this file at the end of every task and every session. It is how the next 
 
 ## Current status
 
-**Phase:** 1, in progress (9 of 20 tasks done).
-**Next task:** **Task 10: FastAPI service** in `docs/superpowers/plans/implementation-plan.md`
+**Phase:** 1, in progress (10 of 20 tasks done).
+**Next task:** **Task 11: Real environment check (GPU, Ollama, live service)** in `docs/superpowers/plans/implementation-plan.md`
 **Blockers:** none
 
 ## Task status
@@ -21,7 +21,7 @@ Update this file at the end of every task and every session. It is how the next 
 | 7 | Classifier detector | 🟡 in progress | 5 tests pass; real-model (gpu) check pending torch install |
 | 8 | LLM judge | ✅ done | 10 tests pass (55 total) |
 | 9 | Firewall pipeline | ✅ done | 9 tests pass (65 total) |
-| 10 | FastAPI service | ⬜ todo | |
+| 10 | FastAPI service | ✅ done | 3 tests pass (68 total) |
 | 11 | Real environment check (GPU, Ollama, live service) | ⬜ todo | |
 | 12 | Golden set | ⬜ todo | |
 | 13 | Benchmark attack text and contamination guard | ⬜ todo | |
@@ -124,6 +124,7 @@ Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 
 | Date | What happened |
 |---|---|
+| 2026-12-18 | Task 10 done: `service/app.py` (POST /inspect, GET /health, JSONL decision log). 68 tests pass. |
 | 2026-12-18 | Task 9 done: `firewall/pipeline.py` (segment, classify, judge only when unsure, decide, sanitize; fail-safe on errors). 65 tests pass. |
 | 2026-12-18 | Review after Tasks 7–8: 56 tests pass; public signatures unchanged; largest file 79 lines. Found duplication: `wrap_untrusted` and the judge's prompt built the same marker pair by hand. Extracted `tagging.fence()` and reused it in both (output unchanged, plan updated). |
 | 2026-12-18 | Task 8 done: `firewall/detectors/judge.py` (hardened prompt, strict JSON, retry). 55 tests pass. |

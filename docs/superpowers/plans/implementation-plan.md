@@ -1621,7 +1621,7 @@ git push
   - Endpoints: `POST /inspect` returns `InspectResponse`; `GET /health` returns `{"status": "ok"|"degraded", "classifier_model", "judge_model", "judge_enabled"}`
   - Start the server with `uvicorn service.app:create_app --factory --port 8000`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/test_service.py`:
 
@@ -1669,12 +1669,12 @@ def test_health_ok_and_degraded(tmp_path):
     assert client(tmp_path, judge=False).get("/health").json()["judge_enabled"] is False
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/test_service.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'service.app'`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `service/app.py`:
 
@@ -1742,12 +1742,12 @@ def create_app(firewall: Optional[Firewall] = None, config: Optional[FirewallCon
     return app
 ```
 
-- [ ] **Step 4: Run all the tests and check they pass**
+- [x] **Step 4: Run all the tests and check they pass**
 
 Run: `python -m pytest -v`
 Expected: all pass
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A
