@@ -170,6 +170,7 @@ Synthetic docs: 2,500 from `qwen2.5:3b` (1,500 clean, 1,000 hard negatives; aske
 
 | Date | What happened |
 |---|---|
+| 2026-12-19 | Review after Tasks 13–14: 97 tests pass; all API-table signatures unchanged (added `clean_output`); no long files or functions; 0 duplicate blocks. Read the new training code: it reuses `training.jsonl` throughout; the one hand-written `json.dumps` is the resumable append in `generate_synthetic`, which keeps its file open on purpose. Nothing else to fix. |
 | 2026-12-19 | Task 14 done: 2,500 synthetic docs generated locally (~2.5 h), dataset built (4,098/516/548, 0 contaminated). Widened the intro filter after 9 docs slipped through with a curly apostrophe; re-cleaned existing docs. 97 tests pass. |
 | 2026-12-18 | Review after Tasks 11–12 (and 13): 95 tests pass; all 21 modules in `scripts/review.py`'s API table keep their signatures (training modules added); no long files or functions; 0 duplicate blocks. Found by reading: two scripts each wrote-and-printed a JSON result by hand, so added `training.jsonl.write_json()` and reused it (later result files should use it too). |
 | 2026-12-18 | Tasks 11–12 done: Ollama + `qwen2.5:3b` installed; env check, live service and golden set run. Base-model baseline: golden 21/24 (c3, c8, i6 fail); check_env `borderline` → BLOCK. Recorded, not tuned away. |

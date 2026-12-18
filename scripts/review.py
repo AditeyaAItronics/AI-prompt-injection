@@ -34,7 +34,7 @@ API = {
     "training.benchmark_attacks": {"attack_templates": ["module"], "agentdojo_texts": [], "injecagent_texts": []},
     "training.injections": {"make_injection": ["rng"], "inject": ["text", "rng", "position"], "GOALS": None, "FRAMINGS": None},
     "training.build_dataset": {"dedupe": ["rows"], "group_split": ["rows", "ratios", "seed"], "make_injected_rows": ["base_rows", "rng"], "load_deepset": []},
-    "training.generate_synthetic": {"jobs": ["n_clean", "n_hard", "seed"]},
+    "training.generate_synthetic": {"jobs": ["n_clean", "n_hard", "seed"], "clean_output": ["text", "kind"]},
     "training.evaluate_classifier": {"compute_metrics": ["scores", "labels", "kinds", "threshold"]},
     "training.finetune": {"parse_args": ["argv"], "label_rows": ["rows", "inj", "limit"], "training_args": ["args", "fp16"], "version_kwargs": ["params"]},
 }
