@@ -19,7 +19,7 @@ It is built in two phases:
 1. `docs/PROGRESS.md`: **current status, the next task, and notes from earlier sessions.** Always read this first.
 2. `docs/superpowers/plans/implementation-plan.md`: the phase 1 step-by-step build plan (Tasks 1–20, with checkboxes). The first task with unticked boxes is where work resumes.
 3. `docs/superpowers/specs/planforbuild.md`: the approved phase 1 design (the *why*). The plan implements it.
-4. `docs/superpowers/specs/phase2-product.md`: the phase 2 design, which turns the firewall into a multi-tenant product (hosted API, SDK, React dashboard, ADK chatbot playground, Clerk, Railway). **Start phase 2 only after phase 1's Task 20.** Its task plan is written separately; PROGRESS.md says whether it exists yet.
+4. `docs/superpowers/specs/phase2-product.md`: the phase 2 design, which turns the firewall into a multi-tenant product (hosted API, SDK, React dashboard, ADK chatbot playground, Clerk, Railway). **Start phase 2 only after phase 1's Task 20.** Its task plan is `docs/superpowers/plans/phase2-plan.md` (Tasks P1–P21).
 5. `docs/ERRORS.md`: **error reference** (how every failure is handled, the single source of truth) and the **development issues log** (problems already hit, and their fixes). Check it before debugging anything.
 6. `README.md`: the public face of the project.
 

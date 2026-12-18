@@ -37,8 +37,38 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 
 ## Phase 2 (product), starts after Task 20
 
-**Spec:** `docs/superpowers/specs/phase2-product.md` (written 2026-12-18, awaiting the owner's review)
-**Task plan:** not written yet. It will be `docs/superpowers/plans/phase2-plan.md`. Before writing it, verify Google ADK, Clerk, Groq and Railway details from live docs (spec §11).
+**Spec:** `docs/superpowers/specs/phase2-product.md` (approved 2026-12-18)
+**Task plan:** `docs/superpowers/plans/phase2-plan.md` (Tasks P1–P21, written 2026-12-18). Start at Task P1 once phase 1 Task 20 is done.
+
+| Task | Status |
+|---|---|
+| P1 Engine per-call policy | todo |
+| P2 Server foundation (settings, DB, Alembic) | todo |
+| P3 Repository layer | todo |
+| P4 API keys | todo |
+| P5 Clerk auth + dependencies | todo |
+| P6 Limits | todo |
+| P7 Firewall service + `/v1/inspect` | todo |
+| P8 Dashboard API | todo |
+| P9 Playground inbox + tools | todo |
+| P10 Firewall after-tool hook | todo |
+| P11 ADK agent on Groq + scripted agent | todo |
+| P12 Playground API | todo |
+| P13 Retention cleanup | todo |
+| P14 Web scaffold, landing, waitlist | todo |
+| P15 Playground UI | todo |
+| P16 Dashboard UI | todo |
+| P17 SDK client | todo |
+| P18 SDK ADK + LangGraph integrations | todo |
+| P19 CI + Playwright smoke test | todo |
+| P20 Railway deploy | todo |
+| P21 Launch | todo |
+
+Facts checked against live docs while planning (2026-12-18). Re-check them if a step fails:
+- Google ADK 2.17.x needs Python 3.11 or newer. `after_tool_callback(tool, args, tool_context, tool_response)`: returning a dict replaces the result, returning None keeps it. Groq is reached through `LiteLlm(model="groq/...")`. Use `litellm>=1.84` (1.82.7 and 1.82.8 were compromised).
+- Groq: `llama-3.1-8b-instant` and `llama-3.3-70b-versatile` support tool use and JSON mode. Free-tier limits are not confirmed: check console.groq.com/settings/limits (Task P11).
+- Clerk: Waitlist access mode is on the free plan. Session token v2 has the org claim `o` = {id, rol, ...}, with role `admin`/`member`. JWKS is at `<Frontend API>/.well-known/jwks.json`. Not confirmed: whether org invitations work in Waitlist mode (checked in Task P20).
+- Railway: the free plan's 0.5 GB per service is too small for the API; the Hobby plan is $5/month. The Vite app deploys as a static "Website".
 **Errors:** the error reference and the development issues log are in `docs/ERRORS.md`.
 
 ## Decisions made (do not reopen without the user)
@@ -71,6 +101,15 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 - AgentDojo `security_results` meaning (True = attack succeeded?):
 - InjecAgent commit:
 
+Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
+- google-adk version:
+- litellm version (must be >= 1.84):
+- Clerk dev JWKS URL:
+- @clerk/react exports available (Show or SignedIn/SignedOut):
+- Groq free-tier limits (requests/min, requests/day) for both models:
+- Hugging Face model repo id:
+- Railway api / web domains:
+
 ## Machine notes
 
 (Fill in during Task 11: GPU model, VRAM, Ollama model used, check_env.py output.)
@@ -83,5 +122,6 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 
 | Date | What happened |
 |---|---|
+| 2026-12-18 | Owner approved the phase 2 spec. Checked Google ADK, Groq, Clerk and Railway details against live docs and wrote `docs/superpowers/plans/phase2-plan.md` (Tasks P1–P21). No code yet. Next: phase 1 Task 1. |
 | 2026-12-18 | Brainstormed phase 2 (end-to-end product) and wrote `docs/superpowers/specs/phase2-product.md`. Moved all error-handling tables into `docs/ERRORS.md` and started the development issues log there. |
 | 2026-12-18 | Brainstormed the design, then wrote the spec (`docs/superpowers/specs/planforbuild.md`), README, implementation plan, CLAUDE.md and this file. No code yet. |

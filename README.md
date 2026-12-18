@@ -145,6 +145,7 @@ AI-prompt-injection/
 
 - 📐 [Design](docs/superpowers/specs/planforbuild.md): architecture, data flow, error handling, training and evaluation in detail.
 - 🚀 [Phase 2 product design](docs/superpowers/specs/phase2-product.md): multi-tenant API, SDK, dashboard and chatbot playground.
+- 🧭 [Phase 2 implementation plan](docs/superpowers/plans/phase2-plan.md): step-by-step build tasks P1–P21.
 - 🧯 [Errors](docs/ERRORS.md): how every failure is handled, plus a log of development issues and fixes.
 - 🛠️ [Implementation plan](docs/superpowers/plans/implementation-plan.md): 20 test-first tasks, with code.
 - 📈 [Progress log](docs/PROGRESS.md): what's done, what's next, and recorded findings.
