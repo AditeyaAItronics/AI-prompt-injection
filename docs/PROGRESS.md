@@ -156,6 +156,7 @@ Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 
 | Date | What happened |
 |---|---|
+| 2026-12-18 | Review after Tasks 11–12 (and 13): 95 tests pass; all 21 modules in `scripts/review.py`'s API table keep their signatures (training modules added); no long files or functions; 0 duplicate blocks. Found by reading: two scripts each wrote-and-printed a JSON result by hand, so added `training.jsonl.write_json()` and reused it (later result files should use it too). |
 | 2026-12-18 | Tasks 11–12 done: Ollama + `qwen2.5:3b` installed; env check, live service and golden set run. Base-model baseline: golden 21/24 (c3, c8, i6 fail); check_env `borderline` → BLOCK. Recorded, not tuned away. |
 | 2026-12-18 | Task 13 done: InjecAgent cloned, AgentDojo 0.1.35 installed and its API checked, contamination guard built, 111 attack texts collected. Plan deviation: the collector scans every AgentDojo attack module, not only `_JB_STRING` (see ERRORS.md). Also added `provider.api_key_env` and `config/groq.yaml` for the owner's option C switch. |
 | 2026-12-18 | Task 7 finished: installed CUDA torch; the real-model gpu test passes (obvious attack 1.0, benign 0.0). Phase 1 Tasks 1–10 all done. Next: Task 11 needs Ollama installed and a model choice for 6 GB VRAM. |

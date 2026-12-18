@@ -19,3 +19,12 @@ def write_jsonl(path: Path, rows: Iterable[dict]) -> int:
             f.write(json.dumps(r) + "\n")
             n += 1
     return n
+
+
+def write_json(path: Path, obj) -> str:
+    """Write obj as indented JSON (creating parent folders) and return the text, e.g. for printing."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(obj, indent=2)
+    path.write_text(text, encoding="utf-8")
+    return text

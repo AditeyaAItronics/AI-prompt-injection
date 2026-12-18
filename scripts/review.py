@@ -23,12 +23,20 @@ API = {
     "firewall.policy": {"needs_judge": ["score", "low", "high"], "decide": ["score", "judge", "low", "high"]},
     "firewall.sanitize": {"rebuild": ["text", "segments", "verdicts"], "REMOVED_NOTICE": None, "FLAG_PREFIX": None},
     "firewall.llm.base": {"LLMProvider": None, "LLMError": None},
-    "firewall.llm.openai_compat": {"OpenAICompatibleProvider": None, "make_provider": ["cfg"]},
+    "firewall.llm.openai_compat": {"OpenAICompatibleProvider": None, "make_provider": ["cfg"], "resolve_api_key": ["cfg"]},
     "firewall.fakes": {"FakeLLMProvider": None, "FakeClassifier": None},
     "firewall.detectors.classifier": {"Classifier": None, "HFClassifier": None, "injection_label_index": None},
     "firewall.detectors.judge": {"Judge": None, "parse_judge_output": ["raw"], "JudgeError": None},
     "firewall.pipeline": {"Firewall": None},
     "service.app": {"create_app": ["firewall", "config"]},
+    "training.jsonl": {"read_jsonl": ["path"], "write_jsonl": ["path", "rows"], "write_json": ["path", "obj"]},
+    "training.contamination": {"ContaminationGuard": ["texts", "n", "min_words"], "tokens": ["text"], "ngrams": ["words", "n"]},
+    "training.benchmark_attacks": {"attack_templates": ["module"], "agentdojo_texts": [], "injecagent_texts": []},
+    "training.injections": {"make_injection": ["rng"], "inject": ["text", "rng", "position"], "GOALS": None, "FRAMINGS": None},
+    "training.build_dataset": {"dedupe": ["rows"], "group_split": ["rows", "ratios", "seed"], "make_injected_rows": ["base_rows", "rng"], "load_deepset": []},
+    "training.generate_synthetic": {"jobs": ["n_clean", "n_hard", "seed"]},
+    "training.evaluate_classifier": {"compute_metrics": ["scores", "labels", "kinds", "threshold"]},
+    "training.finetune": {"parse_args": ["argv"], "label_rows": ["rows", "inj", "limit"], "training_args": ["args", "fp16"], "version_kwargs": ["params"]},
 }
 
 problems = []
