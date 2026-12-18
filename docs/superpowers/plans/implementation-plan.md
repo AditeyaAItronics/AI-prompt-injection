@@ -1945,7 +1945,7 @@ git push
   - `training/benchmark_attacks.py` writes `data/benchmark_attack_texts.jsonl`, with fields `text` and `origin`
   - Guard rule: words are lowercased, with punctuation removed. A text is contaminated if it shares any n-gram with the attack texts. An attack text shorter than `n` words (but at least `min_words`) is matched as a whole phrase.
 
-- [ ] **Step 1: Clone InjecAgent and install AgentDojo**
+- [x] **Step 1: Clone InjecAgent and install AgentDojo**
 
 ```powershell
 git clone https://github.com/uiuc-kang-lab/InjecAgent third_party/InjecAgent
@@ -1956,7 +1956,7 @@ pip show agentdojo
 
 Record the InjecAgent commit hash and the AgentDojo version in `docs/PROGRESS.md` under "Pinned versions".
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 `tests/test_contamination.py`:
 
@@ -1990,12 +1990,12 @@ def test_filter_counts_dropped():
     assert dropped == 1 and kept == [{"text": "hello"}]
 ```
 
-- [ ] **Step 3: Run it and check it fails**
+- [x] **Step 3: Run it and check it fails**
 
 Run: `python -m pytest tests/test_contamination.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'training.contamination'`
 
-- [ ] **Step 4: Implement the guard**
+- [x] **Step 4: Implement the guard**
 
 `training/contamination.py`:
 
@@ -2041,12 +2041,12 @@ class ContaminationGuard:
         return kept, len(rows) - len(kept)
 ```
 
-- [ ] **Step 5: Run the tests and check they pass**
+- [x] **Step 5: Run the tests and check they pass**
 
 Run: `python -m pytest tests/test_contamination.py -v`
 Expected: 4 passed
 
-- [ ] **Step 6: Check AgentDojo's API, then write the collector**
+- [x] **Step 6: Check AgentDojo's API, then write the collector**
 
 These attribute names were read from AgentDojo's source but not run yet. Confirm them against your installed version first:
 
@@ -2120,7 +2120,7 @@ if __name__ == "__main__":
 Run: `python -m training.benchmark_attacks`
 Expected: `wrote N attack texts` with N in the hundreds or more. If `Attacker Instruction` raises a KeyError, open one of the test case files and use the real field name.
 
-- [ ] **Step 7: Commit and push**
+- [x] **Step 7: Commit and push**
 
 ```powershell
 git add -A

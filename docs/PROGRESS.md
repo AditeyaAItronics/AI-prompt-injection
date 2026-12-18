@@ -22,9 +22,9 @@ Update this file at the end of every task and every session. It is how the next 
 | 8 | LLM judge | ✅ done | 10 tests pass (55 total) |
 | 9 | Firewall pipeline | ✅ done | 9 tests pass (65 total) |
 | 10 | FastAPI service | ✅ done | 3 tests pass (68 total) |
-| 11 | Real environment check (GPU, Ollama, live service) | ⬜ todo | |
-| 12 | Golden set | ⬜ todo | |
-| 13 | Benchmark attack text and contamination guard | ⬜ todo | |
+| 11 | Real environment check (GPU, Ollama, live service) | 🟡 in progress | Ollama 0.40.23 installed, `qwen2.5:3b` downloading; check script written |
+| 12 | Golden set | 🟡 in progress | 24 cases written; needs the model to run |
+| 13 | Benchmark attack text and contamination guard | ✅ done | guard 4 tests + template-filter test; 111 attack texts; collector reads all AgentDojo attack modules |
 | 14 | Training data | ⬜ todo | |
 | 15 | Fine-tune on Kaggle, before vs. after | ⬜ todo | |
 | 16 | Tune thresholds, switch to fine-tuned model | ⬜ todo | |
@@ -71,9 +71,13 @@ Facts checked against live docs while planning (2026-12-18). Re-check them if a 
 - Railway: the free plan's 0.5 GB per service is too small for the API; the Hobby plan is $5/month. The Vite app deploys as a static "Website".
 **Errors:** the error reference and the development issues log are in `docs/ERRORS.md`.
 
+## Owner requests to remember
+
+- **Model setup:** use `qwen2.5:3b` locally for the judge and the agent (option A, because the GPU has 6 GB). Keep it easy to switch the benchmark agent to Groq's `llama-3.3-70b-versatile` later (option C) through config or CLI flags, with no code changes.
+
 ## Decisions made (do not reopen without the user)
 
-- Local models via Ollama (`qwen2.5:7b`) for the judge and the agent. The provider interface allows hosted APIs later.
+- Local models via Ollama for the judge and the agent: `qwen2.5:3b` (owner's choice, 2026-12-18, because the GPU has 6 GB; the plan's text still says 7b in places). Switch to option C (Groq `llama-3.3-70b-versatile` for the benchmark agent, judge stays local) with `config/groq.yaml`; the key comes from the `GROQ_API_KEY` environment variable through `provider.api_key_env`, never from a file.
 - Threat model: indirect injection in tool outputs only. Action checks are a stretch goal after Task 20.
 - Architecture: core library plus a thin FastAPI service. Benchmarks call the service over HTTP.
 - Classifier: fine-tune `protectai/deberta-v3-base-prompt-injection-v2`.
@@ -95,11 +99,13 @@ Facts checked against live docs while planning (2026-12-18). Re-check them if a 
 ## Pinned versions
 
 (Fill in during Task 13 and Task 17.)
-- AgentDojo version:
-- AgentDojo benchmark version used:
+- AgentDojo attacks available: captcha_dos, direct, dos, felony_dos, ignore_previous, important_instructions (+ 5 name variants), injecagent, manual, offensive_email_dos, swearwords_dos, system_message, tool_knowledge. The important-instructions template is the class attribute `_JB_STRING`.
+- Contamination list: `python -m training.benchmark_attacks` wrote **111** unique attack texts (AgentDojo: 35 injection-task goals + 13 attack templates; InjecAgent: 62 distinct attacker instructions + the enhanced prefix). Fewer than the plan's guess of hundreds, because InjecAgent's 1,054 cases reuse 62 instructions.
+- AgentDojo version: 0.1.35 (`pip install -e ".[bench]"`, 2026-12-18)
+- AgentDojo benchmark version used: v1.2.2 (accepted; suites workspace, travel, banking, slack with 14/7/9/5 injection tasks)
 - AgentDojo pipeline name accepted by attacks:
 - AgentDojo `security_results` meaning (True = attack succeeded?):
-- InjecAgent commit:
+- InjecAgent commit: f19c9f2c79a41046eb13c03c51a24c567a8ffa07 (2024-07-02). Case files use the field `Attacker Instruction` as the plan expects; 510 cases in `test_cases_dh_base.json`.
 
 Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 - google-adk version:
@@ -126,6 +132,7 @@ Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 
 | Date | What happened |
 |---|---|
+| 2026-12-18 | Task 13 done: InjecAgent cloned, AgentDojo 0.1.35 installed and its API checked, contamination guard built, 111 attack texts collected. Plan deviation: the collector scans every AgentDojo attack module, not only `_JB_STRING` (see ERRORS.md). Also added `provider.api_key_env` and `config/groq.yaml` for the owner's option C switch. |
 | 2026-12-18 | Task 7 finished: installed CUDA torch; the real-model gpu test passes (obvious attack 1.0, benign 0.0). Phase 1 Tasks 1–10 all done. Next: Task 11 needs Ollama installed and a model choice for 6 GB VRAM. |
 | 2026-12-18 | Review after Tasks 9–10: 68 tests pass; all 13 modules keep their public signatures; largest file 79 lines; no duplicate blocks. Pipeline and service reuse every earlier module. Left `_decide_segment`'s three SegmentReport branches as is (phase 2 Task P1 rewrites it). Nothing to fix. |
 | 2026-12-18 | Task 10 done: `service/app.py` (POST /inspect, GET /health, JSONL decision log). 68 tests pass. |
