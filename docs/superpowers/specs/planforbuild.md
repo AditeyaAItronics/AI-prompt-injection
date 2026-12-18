@@ -109,19 +109,13 @@ The `low` and `high` thresholds are tuned on the training data's **validation sp
 
 ## 6. Error handling
 
-| Failure | Behaviour (config key) |
-|---|---|
-| Classifier error | The segment becomes BLOCK and the error is logged (`on_classifier_error: block`) |
-| Judge timeout or unreadable output | Retry once with a stricter prompt; if that fails, the segment becomes FLAG (`on_judge_error: flag`) |
-| Provider can't be reached | `/health` reports degraded; segments that needed the judge become FLAG |
-| More segments than `max_segments` | Segments past the limit become FLAG without being scanned |
-| Invalid request | 422 from FastAPI validation |
-| A benchmark task errors | The error is recorded in the results, and the run continues |
-
-**Protecting the judge:** The text being inspected may try to manipulate the judge itself. To guard against this:
-- The segment is shown to the judge only inside random boundary markers.
-- The system prompt tells the judge to classify only and never follow embedded instructions.
-- The output must match a strict JSON schema. Any other output counts as a parse failure, which follows the judge-error path.
+The full error behaviour, including how the judge is protected from the text it inspects, is in **`docs/ERRORS.md`** (Part 1, "Phase 1"), which is the single source of truth. In short:
+- a classifier error gives BLOCK
+- a judge error, after one retry, gives FLAG
+- an unreachable provider makes `/health` report degraded
+- segments past the limit give FLAG
+- an invalid request gives 422
+- a failing benchmark task is recorded and the run continues.
 
 ## 7. Classifier training
 

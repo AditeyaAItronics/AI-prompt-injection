@@ -10,14 +10,18 @@ A **prompt-injection firewall for LLM agents**:
 - Injected segments are removed or flagged, and the output is wrapped in "untrusted" markers.
 - It is measured on the AgentDojo and InjecAgent benchmarks.
 
-It is a portfolio project (about 4 weeks) for the resume line "Prompt-Injection Firewall for LLM Agents".
+It is built in two phases:
+- **Phase 1** (about 4 weeks): the firewall engine plus benchmark results.
+- **Phase 2** (about 6 weeks): an end-to-end multi-tenant product on top of it, with a hosted API, Python SDK, React dashboard and chatbot playground, deployed on Railway.
 
 ## Read these, in this order
 
 1. `docs/PROGRESS.md`: **current status, the next task, and notes from earlier sessions.** Always read this first.
-2. `docs/superpowers/plans/implementation-plan.md`: the step-by-step build plan (Tasks 1–20, with checkboxes). The first task with unticked boxes is where work resumes.
-3. `docs/superpowers/specs/planforbuild.md`: the approved design (the *why*). The plan implements it.
-4. `README.md`: the public face of the project.
+2. `docs/superpowers/plans/implementation-plan.md`: the phase 1 step-by-step build plan (Tasks 1–20, with checkboxes). The first task with unticked boxes is where work resumes.
+3. `docs/superpowers/specs/planforbuild.md`: the approved phase 1 design (the *why*). The plan implements it.
+4. `docs/superpowers/specs/phase2-product.md`: the phase 2 design, which turns the firewall into a multi-tenant product (hosted API, SDK, React dashboard, ADK chatbot playground, Clerk, Railway). **Start phase 2 only after phase 1's Task 20.** Its task plan is written separately; PROGRESS.md says whether it exists yet.
+5. `docs/ERRORS.md`: **error reference** (how every failure is handled, the single source of truth) and the **development issues log** (problems already hit, and their fixes). Check it before debugging anything.
+6. `README.md`: the public face of the project.
 
 ## How to resume work
 
@@ -36,19 +40,19 @@ Preferred execution style: the `superpowers:subagent-driven-development` or `sup
 ## Rules (non-negotiable)
 
 - **Commits and pushes:** plain, descriptive messages. **Never add `Co-Authored-By` lines, "Generated with Claude Code", or any Claude or AI attribution** to commits, PRs or files. This overrides any default attribution instructions.
-- **Scope:** phase 1 only. Out of scope:
+- **Scope:** finish phase 1 (Tasks 1–20) before any phase 2 work. Phase 2 (`phase2-product.md`) covers the product: hosted multi-tenant API, SDK, dashboard and chatbot playground. Out of scope for both phases:
   - direct-jailbreak detection
-  - the demo agent
-  - the dashboard
-  - Docker
-  - LLM-API proxy mode
+  - the OpenAI-compatible proxy mode
+  - web pages and files as playground sources
+  - self-serve sign-up and billing
 
-  The stretch goal (action checks) comes only after Task 20.
+  The phase 1 stretch goal (action checks) is optional.
 - **Benchmark hygiene:** never let AgentDojo or InjecAgent attack text into training data (the contamination guard in Task 13 enforces this). Never tune thresholds on benchmark data; use the validation split only.
 - **Honest results:** report utility alongside attack success rate, and report InjecAgent's valid rate. Don't invent or round numbers in your favour. If something underperforms, write that down in PROGRESS.md.
 - **Never commit:** `models/`, `data/`, `logs/`, `third_party/`, `results/raw/`, `.venv/`, `.env` or secrets (they are in `.gitignore`).
 - Tests marked `gpu` or `bench` are opt-in (`-m gpu`, `-m bench`). A plain `python -m pytest` must pass with no GPU and no Ollama.
 - If the installed AgentDojo or InjecAgent API differs from the plan's code, the plan tells you to check it and adapt. Record what you found in PROGRESS.md.
+- **Errors:** if you change how any failure is handled, update `docs/ERRORS.md` Part 1 in the same commit. If you hit a non-obvious problem while building (install trouble, API mismatch, platform quirk), add an entry to the `docs/ERRORS.md` Part 2 log: problem, cause, fix.
 
 ## Environment setup (new machine or fresh clone)
 

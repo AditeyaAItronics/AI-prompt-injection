@@ -129,15 +129,23 @@ AI-prompt-injection/
 
 **Stretch:** Action checks that review the agent's tool calls after it reads flagged content, with stricter rules for risky actions (send, pay, delete, share).
 
-**Future work**
-- A demo agent protected live by the firewall
-- A dashboard of blocked and flagged content
-- Docker packaging
+**Phase 2: an end-to-end product**
+- [ ] **Hosted multi-tenant firewall API** with per-organization API keys, policies and usage limits (invite-only access)
+- [ ] **Python SDK** (`promptfirewall`) with ready-made **Google ADK** and **LangGraph** integrations
+- [ ] **Web dashboard** (React): decisions, stats, API keys, settings, false-positive feedback
+- [ ] **Chatbot playground:** an AI email assistant built with Google ADK. Flip the firewall off and watch a hidden attack succeed, flip it on and watch it get blocked, or plant your own malicious email
+- [ ] Deployed on Railway
+
+**Later**
 - An OpenAI-compatible proxy mode
+- Web pages and files as playground sources
+- Self-serve sign-up and billing
 
 ## Documentation
 
 - 📐 [Design](docs/superpowers/specs/planforbuild.md): architecture, data flow, error handling, training and evaluation in detail.
+- 🚀 [Phase 2 product design](docs/superpowers/specs/phase2-product.md): multi-tenant API, SDK, dashboard and chatbot playground.
+- 🧯 [Errors](docs/ERRORS.md): how every failure is handled, plus a log of development issues and fixes.
 - 🛠️ [Implementation plan](docs/superpowers/plans/implementation-plan.md): 20 test-first tasks, with code.
 - 📈 [Progress log](docs/PROGRESS.md): what's done, what's next, and recorded findings.
 
