@@ -55,6 +55,7 @@ Preferred execution style: the `superpowers:subagent-driven-development` or `sup
 - **Review every two tasks:** after every two completed tasks (phase 1 and phase 2), stop and review before continuing:
   1. **Regression:** run the full test suite and confirm earlier modules still work: no changed public signatures, no broken callers, no deleted behaviour.
   2. **Modularity and reuse:** look for duplicated code across files, logic that should call an existing helper instead of re-implementing it, and files or functions that are getting long. Fix by reusing or extracting, not copying.
+  `scripts/review.py` automates the checks (public API signatures, long files and functions, duplicate blocks). Run `python -m pytest` then `python scripts/review.py`, and add each new module's public names to its `API` table.
   3. Record the result in the PROGRESS.md session log (even "nothing to fix"), and commit any fixes separately from feature work.
 - **Errors:** if you change how any failure is handled, update `docs/ERRORS.md` Part 1 in the same commit. If you hit a non-obvious problem while building (install trouble, API mismatch, platform quirk), add an entry to the `docs/ERRORS.md` Part 2 log: problem, cause, fix.
 

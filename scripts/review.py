@@ -1,0 +1,81 @@
+"""Review checks run after every two tasks.
+1. Public API of earlier modules still importable with the same signatures.
+2. File and function length report (flags files > 200 lines, functions > 40 lines).
+3. Duplicate-code scan: identical 4-line windows (normalized) across or within source files.
+Run from the repo root: python scripts/review.py   (after python -m pytest). Add new modules to API as tasks create them."""
+import ast
+import importlib
+import inspect
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, ".")
+
+# name -> expected parameter names (the contract later tasks and phase 2 rely on)
+API = {
+    "firewall.types": {"worst": ["verdicts"], "Verdict": None, "Segment": None, "JudgeResult": None,
+                       "InspectRequest": None, "SegmentReport": None, "InspectResponse": None},
+    "firewall.config": {"load_config": ["path"], "FirewallConfig": None, "ThresholdConfig": None,
+                        "FailureConfig": None, "LoggingConfig": None},
+    "firewall.segment": {"split_segments": ["text", "max_words"]},
+    "firewall.tagging": {"new_boundary_id": [], "neutralize": ["text"], "wrap_untrusted": ["content", "source", "boundary_id"]},
+    "firewall.policy": {"needs_judge": ["score", "low", "high"], "decide": ["score", "judge", "low", "high"]},
+    "firewall.sanitize": {"rebuild": ["text", "segments", "verdicts"], "REMOVED_NOTICE": None, "FLAG_PREFIX": None},
+    "firewall.llm.base": {"LLMProvider": None, "LLMError": None},
+    "firewall.llm.openai_compat": {"OpenAICompatibleProvider": None, "make_provider": ["cfg"]},
+    "firewall.fakes": {"FakeLLMProvider": None, "FakeClassifier": None},
+    "firewall.detectors.classifier": {"Classifier": None, "HFClassifier": None, "injection_label_index": None},
+    "firewall.detectors.judge": {"Judge": None, "parse_judge_output": ["raw"], "JudgeError": None},
+    "firewall.pipeline": {"Firewall": None},
+    "service.app": {"create_app": ["firewall", "config"]},
+}
+
+problems = []
+print("== 1. Public API ==")
+for mod_name, names in API.items():
+    if not Path(mod_name.replace(".", "/") + ".py").exists():
+        continue  # not built yet
+    mod = importlib.import_module(mod_name)
+    for name, params in names.items():
+        if not hasattr(mod, name):
+            problems.append(f"MISSING {mod_name}.{name}")
+            continue
+        if params is not None:
+            got = list(inspect.signature(getattr(mod, name)).parameters)
+            if got[:len(params)] != params:
+                problems.append(f"SIGNATURE {mod_name}.{name}: expected {params}, got {got}")
+    print(f"  ok  {mod_name}")
+
+print("== 2. Lengths ==")
+src = sorted(p for d in ("firewall", "service", "bench", "training") for p in Path(d).rglob("*.py"))
+for p in src:
+    text = p.read_text(encoding="utf-8")
+    n = len(text.splitlines())
+    flag = "  <-- long file" if n > 200 else ""
+    if n:
+        print(f"  {n:4d}  {p}{flag}")
+    if n > 200:
+        problems.append(f"LONG FILE {p} ({n} lines)")
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            length = node.end_lineno - node.lineno + 1
+            if length > 40:
+                problems.append(f"LONG FUNCTION {p}:{node.lineno} {node.name} ({length} lines)")
+
+print("== 3. Duplicate 4-line blocks ==")
+windows = defaultdict(list)
+for p in src:
+    lines = [l.strip() for l in p.read_text(encoding="utf-8").splitlines()]
+    for i in range(len(lines) - 3):
+        block = lines[i:i + 4]
+        if sum(1 for l in block if l and not l.startswith(("#", "from ", "import ", '"""', ")", "]", "}"))) < 4:
+            continue
+        windows["\n".join(block)].append(f"{p}:{i + 1}")
+dups = {k: v for k, v in windows.items() if len(v) > 1}
+for k, v in dups.items():
+    problems.append("DUPLICATE block at " + ", ".join(v))
+print(f"  {len(dups)} duplicate block(s)")
+
+print("== Result ==")
+print("\n".join("  " + x for x in problems) if problems else "  no problems found")
