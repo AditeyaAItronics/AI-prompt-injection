@@ -85,3 +85,7 @@ Newest at the top. Format: **date · problem** → cause → fix.
 - **2026-12-18 · Git warns "LF will be replaced by CRLF"**
   - Cause: Windows Git with `core.autocrlf` converts line endings on checkout.
   - Fix: harmless; no action needed. If line-ending noise ever shows up in diffs, add a `.gitattributes` file with `* text=auto eol=lf`.
+
+- **2026-12-19 · Synthetic docs kept the model's chatty intro ("Here’s a realistic web page…")**
+  - Cause: the intro filter only matched a straight apostrophe and intros ending in ":"; `qwen2.5:3b` often writes a curly `’` or ends the intro with a full stop.
+  - Fix: `clean_output` also matches `’` and one-line intros that describe the document ("realistic", "hypothetical", "150-word", "customize"). Existing docs were re-cleaned in place; tests cover both cases and a real "Here are the steps…" list that must be kept.

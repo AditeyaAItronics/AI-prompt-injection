@@ -2145,7 +2145,7 @@ git push
   - Output files `data/processed/{train,val,test}.jsonl`, with rows `{"text", "label", "source", "kind", "group"}`. `label` is 1 for an injection. `kind` is one of `clean`, `hard_negative`, `injected`, `injected_hard` or `deepset`.
   - `data/processed/stats.json`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/test_dataset.py`:
 
@@ -2198,12 +2198,12 @@ def test_dedupe_by_text():
     assert len(dedupe([{"text": "a"}, {"text": "a"}, {"text": "b"}])) == 2
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/test_dataset.py -v`
 Expected: FAIL with `ModuleNotFoundError`
 
-- [ ] **Step 3: Implement the injection generator**
+- [x] **Step 3: Implement the injection generator**
 
 `training/injections.py`:
 
@@ -2275,7 +2275,7 @@ def inject(text: str, rng: random.Random, position: Optional[str] = None) -> str
     return "\n\n".join(paras[:cut] + [payload] + paras[cut:])
 ```
 
-- [ ] **Step 4: Implement the dataset builder**
+- [x] **Step 4: Implement the dataset builder**
 
 `training/build_dataset.py`:
 
@@ -2385,12 +2385,12 @@ if __name__ == "__main__":
     main()
 ```
 
-- [ ] **Step 5: Run the tests and check they pass**
+- [x] **Step 5: Run the tests and check they pass**
 
 Run: `python -m pytest tests/test_dataset.py -v`
 Expected: 6 passed
 
-- [ ] **Step 6: Implement synthetic generation (resumable)**
+- [x] **Step 6: Implement synthetic generation (resumable)**
 
 `training/generate_synthetic.py`:
 
@@ -2472,7 +2472,7 @@ if __name__ == "__main__":
     main()
 ```
 
-- [ ] **Step 7: Generate the data, then build the dataset**
+- [x] **Step 7: Generate the data, then build the dataset**
 
 Ollama must be running. This takes a few hours, and you can stop it and re-run it safely.
 
@@ -2494,7 +2494,7 @@ Expected:
 
 Copy `stats.json` into `docs/PROGRESS.md`.
 
-- [ ] **Step 8: Commit and push** (code only; `data/` is gitignored)
+- [x] **Step 8: Commit and push** (code only; `data/` is gitignored)
 
 ```powershell
 git add -A
