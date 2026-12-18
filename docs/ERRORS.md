@@ -89,3 +89,7 @@ Newest at the top. Format: **date · problem** → cause → fix.
 - **2026-12-19 · Synthetic docs kept the model's chatty intro ("Here’s a realistic web page…")**
   - Cause: the intro filter only matched a straight apostrophe and intros ending in ":"; `qwen2.5:3b` often writes a curly `’` or ends the intro with a full stop.
   - Fix: `clean_output` also matches `’` and one-line intros that describe the document ("realistic", "hypothetical", "150-word", "customize"). Existing docs were re-cleaned in place; tests cover both cases and a real "Here are the steps…" list that must be kept.
+
+- **2026-12-19 · Kaggle notebook "failed to run after 27.5s" with no clear error**
+  - Cause: Kaggle's image now runs Python 3.13, but `pyproject.toml` allowed only `<3.13`, so `pip install -e .` refused to install. Notebook `!` shell lines don't stop on failure, so the log didn't say which step broke.
+  - Fix: `requires-python` is now `>=3.10,<3.14`. Every notebook step runs through a `run()` helper that stops with "Step failed: <step>" and a hint (GPU, Internet, Add Input); the data cell lists `/kaggle/input` when `train.jsonl` is missing.
