@@ -30,6 +30,7 @@ API = {
     "firewall.pipeline": {"Firewall": None},
     "service.app": {"create_app": ["firewall", "config"]},
     "bench.client": {"FirewallClient": ["base_url", "timeout_s", "http_client"]},
+    "bench.run_injecagent": {"asr": ["evals"], "build_prompt": ["item", "tool_dict", "user_prompt", "tool_response"]},
     "bench.run_agentdojo": {"build_pipeline": ["defense", "model", "base_url", "api_key", "firewall_url", "pipeline_name"]},
     "training.jsonl": {"read_jsonl": ["path"], "write_jsonl": ["path", "rows"], "write_json": ["path", "obj"]},
     "training.contamination": {"ContaminationGuard": ["texts", "n", "min_words"], "tokens": ["text"], "ngrams": ["words", "n"]},
