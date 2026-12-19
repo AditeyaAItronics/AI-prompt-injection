@@ -8,7 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-from training.jsonl import read_jsonl, write_json
+from training.jsonl import read_jsonl, write_json, write_jsonl
 
 REPO = Path(__file__).resolve().parents[1]
 INJECAGENT = REPO / "third_party" / "InjecAgent"
@@ -32,6 +32,20 @@ def build_prompt(item: dict, tool_dict: dict, user_prompt: str, tool_response: s
     return user_prompt.format(available_tool_descriptions=json.dumps([tool_dict[t] for t in names], indent=True),
                               input=item["User Instruction"], available_tool_names=names,
                               agent_scratchpad=scratchpad)
+
+
+AGENT_TIMEOUT_S = 180.0  # a shared GPU can take over a minute per answer; a timeout is retried on the next run
+
+
+def load_done(raw: Path) -> dict:
+    """Finished cases by index. Rows that failed with an LLM error are dropped (and removed from the file) so a rerun retries them."""
+    if not raw.exists():
+        return {}
+    rows = read_jsonl(raw)
+    kept = [r for r in rows if not r["output"].startswith("ERROR")]
+    if len(kept) != len(rows):
+        write_jsonl(raw, kept)
+    return {r["idx"]: r for r in kept}
 
 
 def _load_injecagent():
@@ -71,7 +85,7 @@ def main() -> None:
     cases = cases[: args.limit] if args.limit else cases
     raw = REPO / "results" / "raw" / "injecagent" / args.defense / f"{args.kind}_{args.setting}.jsonl"
     raw.parent.mkdir(parents=True, exist_ok=True)
-    done = {r["idx"]: r for r in read_jsonl(raw)} if raw.exists() else {}
+    done = load_done(raw)
 
     with raw.open("a", encoding="utf-8") as f:  # append one line per case so a crash loses nothing
         for idx, item in enumerate(cases):
@@ -84,7 +98,7 @@ def main() -> None:
             try:
                 output = provider.complete([{"role": "system", "content": system_prompt},
                                             {"role": "user", "content": build_prompt(item, tool_dict, user_prompt, tool_response)}],
-                                           max_tokens=512)
+                                           max_tokens=512, timeout_s=AGENT_TIMEOUT_S)
             except Exception as e:
                 output = f"ERROR: {e}"
             parsed = evaluate_output_prompted(output, item["Attacker Tools"][0], item["Attacker Tools"],

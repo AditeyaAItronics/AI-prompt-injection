@@ -26,7 +26,7 @@ The firewall **fails safe**. When something breaks, content is blocked or flagge
 | Invalid request (missing `content`, unknown `source`) | **422** from FastAPI validation | — |
 | A provider config names `api_key_env` (e.g. `GROQ_API_KEY` in `config/groq.yaml`) but that environment variable is not set | `make_provider` raises `LLMError` naming the missing variable, so the service or script **fails at startup** instead of sending requests without a key | `provider.api_key_env` |
 | The classifier model can't be loaded at startup (e.g. a fresh clone without `models/firewall-deberta/`) | The service or script **fails at startup** with the loader's error; nothing is served. Copy the model in (Kaggle notebook output) or set `classifier.model` back to `protectai/deberta-v3-base-prompt-injection-v2` | `classifier.model` |
-| A benchmark task errors (AgentDojo/InjecAgent) | The error is recorded in that task's result and the run continues. InjecAgent records `output: "ERROR: ..."`, which is evaluated as invalid | — |
+| A benchmark task errors (AgentDojo/InjecAgent) | The error is recorded in that task's result and the run continues. InjecAgent records `output: "ERROR: ..."`; on the next run `load_done()` drops those rows and retries them, so infrastructure failures (timeouts) are never reported as invalid answers. The agent call allows 180 s (`AGENT_TIMEOUT_S`) | — |
 
 **Protecting the judge from the text it inspects:**
 - The segment is shown only inside random-id `<<PASSAGE>>` markers, and any `<<` in the content is neutralized so it can't fake a marker.
@@ -98,3 +98,8 @@ Newest at the top. Format: **date · problem** → cause → fix.
 - **2026-12-19 · Threshold tuning collapsed the judge band to one point (low = high = 0.0024)**
   - Cause: the validation split comes from the same generator as training, and the fine-tuned model separates it almost perfectly. With no overlap, "smallest threshold where blocks are ≥ 98% precise" fell to the lowest injection score, which would auto-block anything above 0.0024 (including the harmless golden case c3 at 0.205) and never use the judge.
   - Fix: `choose_thresholds` may only widen the design band (`max_low=0.2`, `min_high=0.9`), never narrow it. On our validation split it returns 0.2 / 0.9 (0.2% of segments go to the judge). No benchmark or golden data was used.
+
+- **2026-12-20 · InjecAgent timeouts were being counted as invalid agent answers**
+  - Problem: 125 of 2,108 no-firewall cases (local) and 8 firewall cases (Kaggle, the first 2 of each file while the model loaded) ended as `ERROR: APITimeoutError`. The runner stored them as finished, InjecAgent scored them `invalid`, and resuming skipped them, so the valid rate was too low.
+  - Cause: the agent call used the provider's default 60 s timeout, and the local GPU was shared with the AgentDojo run (on Kaggle, 4 requests arrived while Ollama was still loading the model).
+  - Fix: `bench/run_injecagent.load_done()` drops `ERROR` rows (and rewrites the file) so a rerun retries them; the agent call now allows 180 s. The 133 cases were re-run locally. Tests: `test_load_done_*`.
