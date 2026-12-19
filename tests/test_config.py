@@ -11,7 +11,7 @@ def test_repo_default_yaml_loads():
     assert cfg.failure.on_classifier_error == Verdict.BLOCK
     assert cfg.failure.on_judge_error == Verdict.FLAG
     assert cfg.provider.base_url == "http://localhost:11434/v1"
-    assert cfg.classifier.model == "protectai/deberta-v3-base-prompt-injection-v2"
+    assert cfg.classifier.model == "models/firewall-deberta"
 
 
 def test_partial_yaml_keeps_other_defaults(tmp_path):

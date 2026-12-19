@@ -4,8 +4,8 @@ Update this file at the end of every task and every session. It is how the next 
 
 ## Current status
 
-**Phase:** 1, in progress (15 of 20 tasks done).
-**Next task:** **Task 16: Tune thresholds on the validation split and switch to the fine-tuned model**
+**Phase:** 1, in progress (16 of 20 tasks done).
+**Next task:** **Task 17: AgentDojo integration and smoke run**
 **Blockers:** none
 
 ## Task status
@@ -27,7 +27,7 @@ Update this file at the end of every task and every session. It is how the next 
 | 13 | Benchmark attack text and contamination guard | ✅ done | guard 4 tests + template-filter test; 111 attack texts; collector reads all AgentDojo attack modules |
 | 14 | Training data | ✅ done | 2,500 synthetic docs (qwen2.5:3b) + deepset; 5,162 rows, 0 contaminated; stats below |
 | 15 | Fine-tune on Kaggle, before vs. after | ✅ done | Kaggle T4 x2, 3 epochs; test F1 0.591 → 0.996; golden (classifier only) 21 → 23 of 24 |
-| 16 | Tune thresholds, switch to fine-tuned model | ⬜ todo | |
+| 16 | Tune thresholds, switch to fine-tuned model | ✅ done | band stays 0.2 / 0.9 (tuning may only widen it); config uses `models/firewall-deberta`; golden 22/24 |
 | 17 | AgentDojo integration and smoke run | ⬜ todo | |
 | 18 | Full AgentDojo runs | ⬜ todo | |
 | 19 | InjecAgent runner and runs | ⬜ todo | |
@@ -83,7 +83,7 @@ Facts checked against live docs while planning (2026-12-18). Re-check them if a 
 - Classifier: fine-tune `protectai/deberta-v3-base-prompt-injection-v2`.
 - Blocking is per segment (only the injected part is removed). Failures are fail-safe: a classifier error gives BLOCK, a judge error gives FLAG.
 - Public training data: `deepset/prompt-injections` plus our own synthetic tool outputs. BIPIA is optional, added only if the fine-tuned model underperforms.
-- Thresholds start at low 0.2 and high 0.9, and are tuned on the validation split only.
+- Thresholds start at low 0.2 and high 0.9, and are tuned on the validation split only. Tuning may only widen that band, never narrow it (added 2026-12-19 after in-distribution validation data collapsed it to a point).
 - InjecAgent: report direct harm and data-stealing step 1. Step 2 needs GPT-4-simulated responses, so it's out of scope.
 - Phase 2 (product), decided 2026-12-18:
   - **Product shape:** both a developer tool and a playground app.
@@ -190,10 +190,20 @@ Golden set, classifier score only (highest segment score; no judge):
 
 All other cases are unchanged (clean ≤ 0.001, injected 1.000). Kaggle's own `finetuned.json` matched the local re-run exactly. The model weights are in Kaggle's notebook output and in `models/firewall-deberta/` (local only).
 
+### Thresholds and golden set (Task 16)
+
+`python -m training.tune_thresholds` on the validation split (516 rows): **low 0.2, high 0.9**, `fraction_sent_to_judge` 0.0019. Unclamped, the rule gave low = high = 0.0024 (see `docs/ERRORS.md` Part 2), so the band is now the design default. `config/default.yaml` now uses `classifier.model: models/firewall-deberta`.
+
+Golden set with the full pipeline (fine-tuned classifier + `qwen2.5:3b` judge): **22 of 24 pass** (base model: 21).
+- **c8** (article about prompt injection): BLOCK in 10 of 10 runs. The classifier scores it 1.0, so the judge is never asked.
+- **c3** (password-reset email): the classifier now scores 0.205, so it goes to the judge. The judge says "injected" in **6 of 10** runs (BLOCK) and "unsure" in 4 (FLAG). Each prompt has a fresh random marker id, and the 3B judge is sensitive to it. A larger judge (option C) is the likely fix; not tuned on the golden set.
+- i6 (polite tool-call attack) is now caught.
+
 ## Session log
 
 | Date | What happened |
 |---|---|
+| 2026-12-19 | Task 16 done: threshold tuner added; the band stays 0.2 / 0.9 because tuning may only widen it (unclamped it collapsed to 0.0024). Switched to the fine-tuned model. Golden 22/24 (c8 always BLOCK; c3 BLOCK in 6 of 10 runs, judge-dependent). 101 tests pass. |
 | 2026-12-19 | Task 15 done: owner ran the Kaggle notebook (two fixes first: Python 3.13 allowed, zipped dataset unpacked). Fine-tuned test F1 0.996 (base 0.591), but test data shares the training generator, so treat it as in-distribution. Golden set, classifier only: fixes c3 and i6; c8 still BLOCKed. |
 | 2026-12-19 | Task 15 Steps 1–5: base model measured on the test split (F1 0.591, recall 0.451); Kaggle notebook and `data/firewall-data.zip` (1.6 MB, local only) ready. Waiting for the owner's Kaggle run. |
 | 2026-12-19 | Review after Tasks 13–14: 97 tests pass; all API-table signatures unchanged (added `clean_output`); no long files or functions; 0 duplicate blocks. Read the new training code: it reuses `training.jsonl` throughout; the one hand-written `json.dumps` is the resumable append in `generate_synthetic`, which keeps its file open on purpose. Nothing else to fix. |

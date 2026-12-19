@@ -2,7 +2,7 @@ thresholds:
   low: 0.2
   high: 0.9
 classifier:
-  model: protectai/deberta-v3-base-prompt-injection-v2
+  model: models/firewall-deberta
   device: auto
   max_length: 512
   batch_size: 16

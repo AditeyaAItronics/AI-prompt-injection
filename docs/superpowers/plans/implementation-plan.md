@@ -2733,12 +2733,13 @@ git push
 - Test: `tests/test_tune_thresholds.py`
 
 **Interfaces:**
-- Produces: `choose_thresholds(scores: list[float], labels: list[int], max_missed_injection_rate: float = 0.02, min_block_precision: float = 0.98) -> tuple[float, float]`
+- Produces: `choose_thresholds(scores: list[float], labels: list[int], max_missed_injection_rate: float = 0.02, min_block_precision: float = 0.98, max_low: float = 0.2, min_high: float = 0.9) -> tuple[float, float]`
+  - *(Added while building: the result is clamped so it can only widen the 0.2 / 0.9 band. See `docs/ERRORS.md` Part 2, 2026-12-19.)*
   - `low` is the largest candidate threshold where at most 2% of injections score below it.
   - `high` is the smallest candidate threshold where at least 98% of the samples scoring above it are injections.
   - It guarantees `low <= high`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/test_tune_thresholds.py`:
 
@@ -2765,12 +2766,12 @@ def test_overlap_sends_the_mixed_region_to_the_judge():
     assert low <= high
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/test_tune_thresholds.py -v`
 Expected: FAIL with `ModuleNotFoundError`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `training/tune_thresholds.py`:
 
@@ -2824,12 +2825,12 @@ if __name__ == "__main__":
     main()
 ```
 
-- [ ] **Step 4: Run the tests and check they pass**
+- [x] **Step 4: Run the tests and check they pass**
 
 Run: `python -m pytest tests/test_tune_thresholds.py -v`
 Expected: 2 passed
 
-- [ ] **Step 5: Tune, update the config and re-run the golden set**
+- [x] **Step 5: Tune, update the config and re-run the golden set**
 
 ```powershell
 python -m training.tune_thresholds
@@ -2846,7 +2847,7 @@ python -m pytest tests/test_golden.py -m gpu -v
 
 Expected: the unit tests pass, and the golden set has fewer failures than the base-model run in Task 12. Record the results.
 
-- [ ] **Step 6: Commit and push**
+- [x] **Step 6: Commit and push**
 
 ```powershell
 git add -A
