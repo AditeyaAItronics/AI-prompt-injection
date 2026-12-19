@@ -1,0 +1,11 @@
+{
+  "n": 548,
+  "threshold": 0.5,
+  "precision": 1.0,
+  "recall": 0.9914893617021276,
+  "f1": 0.9957264957264957,
+  "fpr_clean": 0.0,
+  "fpr_hard_negative": 0.0,
+  "auc": 0.999571749031337,
+  "model": "models/firewall-deberta"
+}

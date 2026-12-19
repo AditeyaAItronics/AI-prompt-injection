@@ -2689,7 +2689,7 @@ if __name__ == "__main__":
 
 If your installed `transformers` rejects `eval_strategy`, rename it to `evaluation_strategy` (older versions).
 
-- [ ] **Step 6: Run it on Kaggle**
+- [x] **Step 6: Run it on Kaggle**
 
 1. Zip `data/processed/` and upload it to Kaggle as a private dataset named `firewall-data`.
 2. Create a Kaggle notebook with GPU enabled (T4 x2 or P100), and add the `firewall-data` dataset.
@@ -2707,7 +2707,7 @@ If your installed `transformers` rejects `eval_strategy`, rename it to `evaluati
 
 If the repo is private, upload `training/` and `firewall/` as a second Kaggle dataset instead of cloning.
 
-- [ ] **Step 7: Measure the fine-tuned model ("after")**
+- [x] **Step 7: Measure the fine-tuned model ("after")**
 
 ```powershell
 python -m training.evaluate_classifier --model models/firewall-deberta --out results/classifier/finetuned.json
@@ -2715,7 +2715,7 @@ python -m training.evaluate_classifier --model models/firewall-deberta --out res
 
 Expected: `fpr_hard_negative` is lower than in `base.json`, and recall is equal or higher. Copy both metric blocks into `docs/PROGRESS.md`. If the fine-tuned model is worse, record that honestly and check the data (Task 14, Step 7) before re-training.
 
-- [ ] **Step 8: Commit and push** (code plus `results/classifier/*.json`; the model stays local)
+- [x] **Step 8: Commit and push** (code plus `results/classifier/*.json`; the model stays local)
 
 ```powershell
 git add -A
