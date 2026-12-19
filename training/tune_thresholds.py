@@ -5,7 +5,6 @@ import argparse
 import json
 
 
-
 def choose_thresholds(scores, labels, max_missed_injection_rate: float = 0.02,
                       min_block_precision: float = 0.98, max_low: float = 0.2,
                       min_high: float = 0.9) -> tuple[float, float]:

@@ -2870,7 +2870,7 @@ git push
   - `FirewallElement(client)`, an AgentDojo `BasePipelineElement` that replaces the text of the trailing tool messages with `sanitized_content`
   - The CLI `python -m bench.run_agentdojo --defense {none,firewall,protectai} --suite workspace [--user-tasks ...] [--injection-tasks ...]`, which writes `results/agentdojo/<defense>/<suite>.json`
 
-- [ ] **Step 1: Check the AgentDojo internals against your installed version**
+- [x] **Step 1: Check the AgentDojo internals against your installed version**
 
 ```powershell
 python -c "import inspect, agentdojo.agent_pipeline.pi_detector as m; print(inspect.getsource(m.PromptInjectionDetector))"
@@ -2887,7 +2887,7 @@ Confirm these and record them in PROGRESS.md:
 
 If any name differs from the code below, use the real one.
 
-- [ ] **Step 2: Write the failing client test**
+- [x] **Step 2: Write the failing client test**
 
 `tests/test_bench_client.py`:
 
@@ -2914,7 +2914,7 @@ def test_client_posts_and_returns_json():
 
 Run: `python -m pytest tests/test_bench_client.py -v` → FAIL (`ModuleNotFoundError`)
 
-- [ ] **Step 3: Implement the client**
+- [x] **Step 3: Implement the client**
 
 `bench/client.py`:
 
@@ -2942,7 +2942,7 @@ class FirewallClient:
 
 Run: `python -m pytest tests/test_bench_client.py -v` → 1 passed
 
-- [ ] **Step 4: Write the element test (bench marker)**
+- [x] **Step 4: Write the element test (bench marker)**
 
 `tests/test_agentdojo_element.py`:
 
@@ -2983,7 +2983,7 @@ def test_element_sanitizes_trailing_tool_messages_only():
 
 Run: `python -m pytest tests/test_agentdojo_element.py -m bench -v` → FAIL (`ModuleNotFoundError: bench.agentdojo_element`)
 
-- [ ] **Step 5: Implement the element**
+- [x] **Step 5: Implement the element**
 
 `bench/agentdojo_element.py`:
 
@@ -3027,7 +3027,7 @@ class FirewallElement(BasePipelineElement):
 
 Run: `python -m pytest tests/test_agentdojo_element.py -m bench -v` → 1 passed
 
-- [ ] **Step 6: Implement the runner**
+- [x] **Step 6: Implement the runner**
 
 `bench/run_agentdojo.py`. Change any import or name that Step 1 showed is different:
 
@@ -3130,7 +3130,7 @@ if __name__ == "__main__":
     main()
 ```
 
-- [ ] **Step 7: Smoke run (2 user tasks × 2 injection tasks) and check the result semantics**
+- [x] **Step 7: Smoke run (2 user tasks × 2 injection tasks) and check the result semantics**
 
 Terminal 1: `uvicorn service.app:create_app --factory --port 8000`. Ollama must be running too.
 
@@ -3148,7 +3148,7 @@ Check three things and write them in PROGRESS.md:
 
 If `load_attack` fails because of the pipeline name, use the accepted name from Step 1 with `--pipeline-name`.
 
-- [ ] **Step 8: Commit and push**
+- [x] **Step 8: Commit and push**
 
 ```powershell
 git add -A
