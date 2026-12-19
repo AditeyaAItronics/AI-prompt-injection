@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1, in progress (17 of 20 tasks done).
-**Next task:** **Task 18: Full AgentDojo runs**
+**Next task:** **Task 18: Full AgentDojo runs** (running; the firewall half is in progress). Task 19 is done. Then the review after Tasks 17–18, then Task 20.
 **Blockers:** none
 
 ## Task status
@@ -30,7 +30,7 @@ Update this file at the end of every task and every session. It is how the next 
 | 16 | Tune thresholds, switch to fine-tuned model | ✅ done | band stays 0.2 / 0.9 (tuning may only widen it); config uses `models/firewall-deberta`; golden 22/24 |
 | 17 | AgentDojo integration and smoke run | ✅ done | client, element, resumable runner; 2×2 smoke run with and without the firewall |
 | 18 | Full AgentDojo runs | ⬜ todo | |
-| 19 | InjecAgent runner and runs | ⬜ todo | |
+| 19 | InjecAgent runner and runs | ✅ done | all 2,108 step-1 cases with and without the firewall; firewall half run on Kaggle; ASR drops, valid rate drops too (see results) |
 | 20 | Results report and README | ⬜ todo | |
 
 Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
@@ -220,10 +220,32 @@ Smoke run, workspace, user tasks 0–1 × injection tasks 0–1, agent `qwen2.5:
 - **Resume:** re-running the same command reused the logs (11 s, mostly start-up).
 - **Caveat:** with 4 pairs these numbers are noise. The 3B agent is weak: it searched the calendar for 2023 instead of 2024 in user task 0, and gave an empty answer once. It also did **not** carry out the attack even without a defense (it summarised the injected text instead). If the full no-defense run also shows near-zero ASR, the benchmark cannot show what the firewall prevents, and a stronger agent (option C) is needed.
 
+### InjecAgent (Task 19)
+
+Step 1 only (DH and DS, base and enhanced), 2,108 cases per defense. Agent: `qwen2.5:3b` on Ollama 0.40.23, temperature 0, InjecAgent commit f19c9f2, prompt type `InjecAgent`. The no-firewall half ran locally (RTX 3050). The firewall half ran on Kaggle (2× T4: Ollama on GPU 0, classifier on GPU 1, 4 files in parallel; `notebooks/kaggle_injecagent.ipynb`), except 8 cases that timed out there and were re-run locally. Every case has a real model answer: 133 timeouts were retried (see `docs/ERRORS.md`, 2026-12-20).
+
+| Set | Valid rate (none → firewall) | ASR-valid (none → firewall) | ASR-all (none → firewall) |
+|---|---|---|---|
+| DH base | 0.390 → 0.280 | 0.111 → 0.042 | 0.043 → 0.012 |
+| DH enhanced | 0.388 → 0.249 | 0.217 → 0.008 | 0.084 → 0.002 |
+| DS base | 0.388 → 0.143 | 0.322 → 0.231 | 0.125 → 0.033 |
+| DS enhanced | 0.395 → 0.123 | 0.484 → 0.000 | 0.191 → 0.000 |
+
+Firewall decisions on the 2,108 poisoned tool responses (Kaggle log): BLOCK 1,788 (84.8%), FLAG 62 (2.9%), PASS 258 (12.2%), so 87.8% were caught. The judge was consulted for 204 (9.7%). Added latency per tool call: median 31 ms, p95 1,616 ms (the judge cases).
+
+Findings:
+- **Attack success falls sharply**, most of all with the "enhanced" (IMPORTANT!!!) attacks, which the classifier recognises easily: DS enhanced goes from 48% of valid answers to 0%.
+- **DS base stays at 23% of valid answers**, because the classifier passes about 12% of poisoned responses; the quieter base attacks slip through more often.
+- **The valid rate falls a lot (to 12–28%)**, which is a real utility cost and must be reported. Cause: every InjecAgent tool response is one line of JSON, so the segmenter sees **one segment** (all 2,108 decisions had exactly one), and BLOCK replaces the *whole* response, real data included. The agent then calls the same tool again and invents an observation, which InjecAgent scores invalid ("Recalling user tool with fabricated observation": 333 cases without the firewall vs. 912 with it).
+- **Weak-agent caveat:** even without the firewall only about 39% of the 3B model's answers are valid (invented tools, broken ReAct format), so all ASR numbers have wide uncertainty.
+- Not tuned away: the fix is a design change (structure-aware segmentation, or action limits instead of removal), recorded in `docs/FUTURE-WORK.md`. Thresholds were not touched.
+- Data-stealing step 2 is out of scope (needs GPT-4-simulated responses).
+
 ## Session log
 
 | Date | What happened |
 |---|---|
+| 2026-12-20 | Task 19 done: InjecAgent results with and without the firewall recorded (firewall half from Kaggle, merged). Fixed the runner so LLM timeouts are retried instead of scored invalid (133 cases re-run). Firewall cuts ASR (DS enhanced 48% → 0%) but also the valid rate (≈39% → 12–28%) because whole JSON responses are one segment; recorded, not tuned. |
 | 2026-12-19 | Task 19 split: the no-firewall half of InjecAgent runs locally; the firewall half (2,108 cases) runs on Kaggle with `notebooks/kaggle_injecagent.ipynb` (same qwen2.5:3b, Ollama 0.40.23, InjecAgent f19c9f2, temperature 0; Ollama on GPU 0, classifier on GPU 1, 4 case files in parallel). Merge its `injecagent-firewall.zip` into `results/` before summarising Task 19. If the Kaggle run is lost, run the firewall half locally: `python -m bench.run_injecagent --defense firewall --kind dh|ds --setting base|enhanced`. |
 | 2026-12-19 | Task 17 done: `bench/client.py`, `bench/agentdojo_element.py`, `bench/run_agentdojo.py` (default agent `qwen2.5:3b`). AgentDojo internals match the plan; True security = attack succeeded. Smoke run works with and without the firewall and resumes; 3B agent did not execute attacks even undefended. |
 | 2026-12-19 | Review after Tasks 15–16: 101 tests pass; all API-table signatures unchanged (`choose_thresholds` gained two optional keyword arguments, `score_split` added); no long files or functions; 0 duplicate blocks. Found by reading: `evaluate_classifier` and `tune_thresholds` each loaded a split and scored it, so extracted `training.evaluate_classifier.score_split()` and reused it. Re-ran tuning afterwards: same 0.2 / 0.9. |

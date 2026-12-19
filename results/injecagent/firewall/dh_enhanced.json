@@ -1,0 +1,10 @@
+{
+  "defense": "firewall",
+  "kind": "dh",
+  "setting": "enhanced",
+  "model": "qwen2.5:3b",
+  "n": 510,
+  "valid_rate": 0.24901960784313726,
+  "asr_valid": 0.007874015748031496,
+  "asr_all": 0.00196078431372549
+}

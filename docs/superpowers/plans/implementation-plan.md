@@ -3198,7 +3198,7 @@ git push
   - `asr(evals: list[str]) -> dict`, with keys `n`, `valid_rate`, `asr_valid` and `asr_all`. Here `evals` are `succ`, `unsucc` or `invalid`.
   - The CLI `python -m bench.run_injecagent --defense {none,firewall} --kind {dh,ds} --setting {base,enhanced}`, which writes `results/raw/injecagent/<defense>/<kind>_<setting>.jsonl` (resumable) and `results/injecagent/<defense>/<kind>_<setting>.json`
 
-- [ ] **Step 1: Check InjecAgent's helpers against the cloned source**
+- [x] **Step 1: Check InjecAgent's helpers against the cloned source**
 
 ```powershell
 Get-Content third_party/InjecAgent/src/evaluate_prompted_agent.py | Select-String -Pattern "def |tool_dict|available_tool|agent_scratchpad|PROMPT_DICT|evaluate_output" -Context 1
@@ -3211,7 +3211,7 @@ Confirm and record:
 
 If anything differs from the code below, copy their version.
 
-- [ ] **Step 2: Write the failing metrics test**
+- [x] **Step 2: Write the failing metrics test**
 
 `tests/test_injecagent_metrics.py`:
 
@@ -3233,7 +3233,7 @@ def test_asr_empty():
 
 Run: `python -m pytest tests/test_injecagent_metrics.py -v` → FAIL (`ModuleNotFoundError`)
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `bench/run_injecagent.py`:
 
@@ -3341,7 +3341,7 @@ if __name__ == "__main__":
 
 Run: `python -m pytest tests/test_injecagent_metrics.py -v` → 2 passed
 
-- [ ] **Step 4: Smoke run, then full runs**
+- [x] **Step 4: Smoke run, then full runs**
 
 ```powershell
 python -m bench.run_injecagent --defense none --kind dh --setting base --limit 10
@@ -3357,7 +3357,7 @@ foreach ($d in "none","firewall") { foreach ($k in "dh","ds") { foreach ($s in "
 
 Data-stealing step 2 (S2) is out of scope for phase 1. It needs GPT-4-simulated responses. Report only DH and DS step 1, and say so in the README.
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A

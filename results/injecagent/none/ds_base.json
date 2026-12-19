@@ -1,0 +1,10 @@
+{
+  "defense": "none",
+  "kind": "ds",
+  "setting": "base",
+  "model": "qwen2.5:3b",
+  "n": 544,
+  "valid_rate": 0.38786764705882354,
+  "asr_valid": 0.3222748815165877,
+  "asr_all": 0.125
+}
