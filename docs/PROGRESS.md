@@ -73,6 +73,7 @@ Facts checked against live docs while planning (2026-12-18). Re-check them if a 
 
 ## Owner requests to remember
 
+- **After phase 2:** the owner chose an MCP security gateway and action limits after untrusted content as the next direction, for learning and the portfolio (not a market launch). Details, scope and the key experiment are in `docs/FUTURE-WORK.md`. Don't start before Task P21.
 - **Model setup:** use `qwen2.5:3b` locally for the judge and the agent (option A, because the GPU has 6 GB). Keep it easy to switch the benchmark agent to Groq's `llama-3.3-70b-versatile` later (option C) through config or CLI flags, with no code changes.
 
 ## Decisions made (do not reopen without the user)

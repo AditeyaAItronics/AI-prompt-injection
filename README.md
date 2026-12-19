@@ -150,6 +150,7 @@ AI-prompt-injection/
 - 🧯 [Errors](docs/ERRORS.md): how every failure is handled, plus a log of development issues and fixes.
 - 🛠️ [Implementation plan](docs/superpowers/plans/implementation-plan.md): 20 test-first tasks, with code.
 - 📈 [Progress log](docs/PROGRESS.md): what's done, what's next, and recorded findings.
+- 🔭 [Future work](docs/FUTURE-WORK.md): after phase 2, an MCP security gateway and action limits after untrusted content.
 
 ## Author
 

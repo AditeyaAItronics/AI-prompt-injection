@@ -22,6 +22,7 @@ It is built in two phases:
 4. `docs/superpowers/specs/phase2-product.md`: the phase 2 design, which turns the firewall into a multi-tenant product (hosted API, SDK, React dashboard, ADK chatbot playground, Clerk, Railway). **Start phase 2 only after phase 1's Task 20.** Its task plan is `docs/superpowers/plans/phase2-plan.md` (Tasks P1–P21).
 5. `docs/ERRORS.md`: **error reference** (how every failure is handled, the single source of truth) and the **development issues log** (problems already hit, and their fixes). Check it before debugging anything.
 6. `README.md`: the public face of the project.
+7. `docs/FUTURE-WORK.md`: what comes after phase 2 (an MCP security gateway and action limits). Only after Task P21.
 
 ## How to resume work
 
