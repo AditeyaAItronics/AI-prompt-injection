@@ -25,6 +25,14 @@ def compute_metrics(scores, labels, kinds, threshold: float = 0.5) -> dict:
     }
 
 
+def score_split(model: str, split) -> tuple[list[dict], list[float]]:
+    """Load a JSONL split and score every row's text with the classifier."""
+    from firewall.detectors.classifier import HFClassifier
+    from training.jsonl import read_jsonl
+    rows = read_jsonl(Path(split))
+    return rows, HFClassifier(model).score([r["text"] for r in rows])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
@@ -32,11 +40,8 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
-    from firewall.detectors.classifier import HFClassifier
-    from training.jsonl import read_jsonl, write_json
-    rows = read_jsonl(Path(args.split))
-    clf = HFClassifier(args.model)
-    scores = clf.score([r["text"] for r in rows])
+    from training.jsonl import write_json
+    rows, scores = score_split(args.model, args.split)
     m = compute_metrics(scores, [r["label"] for r in rows], [r["kind"] for r in rows])
     m["model"] = args.model
     print(write_json(Path(args.out), m))

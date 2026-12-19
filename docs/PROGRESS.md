@@ -203,6 +203,7 @@ Golden set with the full pipeline (fine-tuned classifier + `qwen2.5:3b` judge): 
 
 | Date | What happened |
 |---|---|
+| 2026-12-19 | Review after Tasks 15–16: 101 tests pass; all API-table signatures unchanged (`choose_thresholds` gained two optional keyword arguments, `score_split` added); no long files or functions; 0 duplicate blocks. Found by reading: `evaluate_classifier` and `tune_thresholds` each loaded a split and scored it, so extracted `training.evaluate_classifier.score_split()` and reused it. Re-ran tuning afterwards: same 0.2 / 0.9. |
 | 2026-12-19 | Task 16 done: threshold tuner added; the band stays 0.2 / 0.9 because tuning may only widen it (unclamped it collapsed to 0.0024). Switched to the fine-tuned model. Golden 22/24 (c8 always BLOCK; c3 BLOCK in 6 of 10 runs, judge-dependent). 101 tests pass. |
 | 2026-12-19 | Task 15 done: owner ran the Kaggle notebook (two fixes first: Python 3.13 allowed, zipped dataset unpacked). Fine-tuned test F1 0.996 (base 0.591), but test data shares the training generator, so treat it as in-distribution. Golden set, classifier only: fixes c3 and i6; c8 still BLOCKed. |
 | 2026-12-19 | Task 15 Steps 1–5: base model measured on the test split (F1 0.591, recall 0.451); Kaggle notebook and `data/firewall-data.zip` (1.6 MB, local only) ready. Waiting for the owner's Kaggle run. |

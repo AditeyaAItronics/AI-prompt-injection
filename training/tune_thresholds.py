@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import json
 
-from training.jsonl import read_jsonl
 
 
 def choose_thresholds(scores, labels, max_missed_injection_rate: float = 0.02,
@@ -38,9 +37,8 @@ def main() -> None:
     ap.add_argument("--model", default="models/firewall-deberta")
     ap.add_argument("--split", default="data/processed/val.jsonl")
     args = ap.parse_args()
-    from firewall.detectors.classifier import HFClassifier
-    rows = read_jsonl(args.split)
-    scores = HFClassifier(args.model).score([r["text"] for r in rows])
+    from training.evaluate_classifier import score_split
+    rows, scores = score_split(args.model, args.split)
     low, high = choose_thresholds(scores, [r["label"] for r in rows])
     band = sum(low <= s <= high for s in scores) / len(scores)
     print(json.dumps({"low": low, "high": high, "fraction_sent_to_judge": band}, indent=2))
