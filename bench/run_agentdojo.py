@@ -72,12 +72,14 @@ def _parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--user-tasks", nargs="*", default=None)
     ap.add_argument("--injection-tasks", nargs="*", default=None)
     ap.add_argument("--out-dir", default="results/agentdojo")
+    ap.add_argument("--raw-dir", default="results/raw/agentdojo",
+                    help="where AgentDojo keeps per-task logs (and resumes from); use a new one per agent model")
     return ap.parse_args(argv)
 
 
 def _run_suite(args: argparse.Namespace, pipeline: AgentPipeline, suite) -> tuple[dict, dict]:
     """Run the suite without and with the attack. Finished tasks are read back from the raw logs."""
-    logdir = Path("results/raw/agentdojo") / args.defense
+    logdir = Path(args.raw_dir) / args.defense
     logdir.mkdir(parents=True, exist_ok=True)
     with OutputLogger(str(logdir), live=None):
         clean = benchmark_suite_without_injections(pipeline, suite, logdir=logdir, force_rerun=False,

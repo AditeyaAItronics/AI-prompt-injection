@@ -20,3 +20,10 @@ def test_summarize_means_counts_and_keys():
 def test_summarize_empty_is_nan():
     s = summarize({"utility_results": {}}, {"utility_results": {}, "security_results": {}}, {})
     assert s["utility_no_attack"] != s["utility_no_attack"]  # NaN
+
+
+def test_raw_dir_defaults_and_can_be_changed():
+    from bench.run_agentdojo import _parse_args
+    assert _parse_args(["--defense", "none", "--suite", "slack"]).raw_dir == "results/raw/agentdojo"
+    a = _parse_args(["--defense", "none", "--suite", "slack", "--raw-dir", "results/raw/agentdojo-qwen14b"])
+    assert a.raw_dir == "results/raw/agentdojo-qwen14b"

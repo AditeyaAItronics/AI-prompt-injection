@@ -124,7 +124,7 @@ The p95 is the cases that go to the LLM judge (about 10% of tool outputs).
 
 - **The firewall stops most attacks that the agent would otherwise follow.** On InjecAgent it caught 88% of poisoned tool outputs; the loud "IMPORTANT!!!" attacks went to almost zero. The quieter data-stealing attacks still succeeded 23% of the time.
 - **It costs usefulness.** InjecAgent's valid rate fell from about 39% to 12–28%: each tool output there is one line of JSON, so a block removes the real data together with the attack, and the agent then invents a result. On AgentDojo it also blocked a harmless Slack channel list every time (a false positive on short, list-like text), which cut Slack utility. These are recorded, not tuned away; the fixes are in [future work](docs/FUTURE-WORK.md).
-- **AgentDojo can't show much here.** The 3B agent completes only about 15% of tasks and fell for the attack in just 0.6% of pairs even without a defense; it is too weak to be hijacked, so "0 attacks with the firewall" is not evidence by itself. A stronger agent (for example Llama-3.3-70B via Groq, already supported by `config/groq.yaml`) is the next step for meaningful AgentDojo numbers.
+- **AgentDojo can't show much here.** The 3B agent completes only about 15% of tasks and fell for the attack in just 0.6% of pairs even without a defense; it is too weak to be hijacked, so "0 attacks with the firewall" is not evidence by itself. A re-run of banking and slack with a stronger agent (`qwen2.5:14b`, 16K context, on Kaggle: `notebooks/kaggle_agentdojo.ipynb`) is in progress.
 - **All numbers come from a small agent with a low valid rate**, so differences of a few points are within noise.
 
 ## Tech stack
@@ -196,6 +196,7 @@ python -m bench.report                                               # writes re
 ## Limitations
 
 - **Small local agent.** Benchmarks used `qwen2.5:3b` (6 GB GPU). It completes few AgentDojo tasks and gives unscorable answers on about 60% of InjecAgent cases, so the attack numbers have wide uncertainty.
+- **Short context in the local AgentDojo run.** Ollama defaulted to a 4K context on the 6 GB GPU, so about 1% of AgentDojo prompts (long workspace and travel ones) were cut short, which likely lowered those suites' utility.
 - **Whole-output blocking on structured data.** Segments are split on blank lines, so a one-line JSON output is a single segment and a block removes all of it.
 - **False positives on short, list-like text** (for example a channel list), because the classifier was fine-tuned mostly on prose.
 - **InjecAgent step 2 (data-stealing second step) not run**; it needs GPT-4-simulated tool responses.

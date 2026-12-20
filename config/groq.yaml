@@ -4,7 +4,12 @@
 # Firewall judge on Groq:   $env:FIREWALL_CONFIG = "config/groq.yaml"
 # Benchmark agent on Groq:  pass this file as the agent config in Tasks 17-18
 #                           (the judge can stay local on qwen2.5:3b via config/default.yaml).
+#
+# Checked 2026-12-20 on the owner's free account: llama-3.3-70b-versatile is no longer offered.
+# Chat models available: openai/gpt-oss-120b, openai/gpt-oss-20b, qwen/qwen3.8-27b, each at
+# 100 requests per day and 8K tokens per minute. Fine for occasional judge calls; far too small
+# for a full benchmark run (about 15,000 requests). See docs/ERRORS.md, 2026-12-20.
 provider:
   base_url: https://api.groq.com/openai/v1
   api_key_env: GROQ_API_KEY
-  model: llama-3.3-70b-versatile
+  model: openai/gpt-oss-120b

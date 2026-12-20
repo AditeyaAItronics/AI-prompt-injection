@@ -63,6 +63,14 @@ The firewall **fails safe**. When something breaks, content is blocked or flagge
 
 Newest at the top. Format: **date · problem** → cause → fix.
 
+- **2026-12-20 · Local Ollama cut long AgentDojo prompts (4K context)**
+  - Cause: Ollama picks the context window from the GPU's memory when `OLLAMA_CONTEXT_LENGTH` is not set; on the 6 GB RTX 3050 it chose 4,096 tokens (server log: "vram-based default context ... default_num_ctx=4096"). AgentDojo prompts carry every tool's description plus the conversation. During the phase 1 runs, 113 requests (4K–13.4K tokens, all in the workspace and travel suites) were cut to 2,050 tokens ("truncating input prompt"), and 1,190 times a conversation outgrew the window while answering and its oldest part was dropped ("context shift"). That is about 1% of ~10,500 requests; it likely lowered workspace and travel utility for the 3B agent. InjecAgent prompts are shorter (no truncation warnings at InjecAgent-only times).
+  - Fix: recorded as a caveat on the 3B AgentDojo results (not re-run). `notebooks/kaggle_agentdojo.ipynb` sets `OLLAMA_CONTEXT_LENGTH=16384` and stops if Ollama loads a smaller context. For any local re-run, set `OLLAMA_CONTEXT_LENGTH` before starting Ollama and check the CONTEXT column of `ollama ps`.
+
+- **2026-12-20 · Groq free tier no longer offers Llama 3.3 70B; limits too small for benchmarks**
+  - Cause: on the owner's free account (checked with the models list and the `x-ratelimit-*` headers of a 5-token call) the chat models are `openai/gpt-oss-120b`, `openai/gpt-oss-20b` and `qwen/qwen3.8-27b`, at 100 requests per day and 8K tokens per minute. A full AgentDojo run with and without the firewall is about 15,000 requests (about 5 months at that rate).
+  - Fix: `config/groq.yaml` now names `openai/gpt-oss-120b`. The stronger-agent AgentDojo re-run uses `qwen2.5:14b` on Kaggle instead (`notebooks/kaggle_agentdojo.ipynb`). **Phase 2 impact:** `phase2-plan.md` names `groq/llama-3.3-70b-versatile` and `llama-3.1-8b-instant`; re-check the available models and limits at Task P1/P11 before relying on them.
+
 - **2026-12-18 · `TrainingArguments` rejected `warmup_ratio`**
   - Cause: transformers 5.x removed `warmup_ratio`; a float `warmup_steps` in [0, 1) now means a ratio. Kaggle images may still have 4.x, where only `warmup_ratio` works (and old 4.x used `evaluation_strategy`).
   - Fix: `training/finetune.py` `version_kwargs()` picks the keyword names the installed version accepts. Caught by `tests/test_finetune.py` and a local GPU smoke run before any Kaggle time was spent.

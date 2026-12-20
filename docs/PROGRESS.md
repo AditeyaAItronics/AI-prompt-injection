@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **Phase 2, Task P1: Engine per-call policy** (`docs/superpowers/plans/phase2-plan.md`). Optional before that: the phase 1 stretch goal (action checks) or re-running the benchmarks with a stronger agent (option C, Groq); both need the owner's go-ahead.
+**Next task:** **AgentDojo re-run with a stronger agent** (owner's choice, 2026-12-20): run `notebooks/kaggle_agentdojo.ipynb` on Kaggle (`qwen2.5:14b`, 16K context, banking + slack, with and without the firewall), then merge its `agentdojo-qwen14b.zip` into the repo, record the results here and in the README, and update `bench/report.py` to include `results/agentdojo-qwen14b/`. After that: **Phase 2, Task P1** (`docs/superpowers/plans/phase2-plan.md`).
 **Blockers:** none
 
 ## Task status
@@ -67,6 +67,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 Facts checked against live docs while planning (2026-12-18). Re-check them if a step fails:
 - Google ADK 2.17.x needs Python 3.11 or newer. `after_tool_callback(tool, args, tool_context, tool_response)`: returning a dict replaces the result, returning None keeps it. Groq is reached through `LiteLlm(model="groq/...")`. Use `litellm>=1.84` (1.82.7 and 1.82.8 were compromised).
 - Groq: `llama-3.1-8b-instant` and `llama-3.3-70b-versatile` support tool use and JSON mode. Free-tier limits are not confirmed: check console.groq.com/settings/limits (Task P11).
+- **Update 2026-12-20:** on the owner's free account neither Llama model is offered any more; the chat models are `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b` (100 requests/day, 8K tokens/minute). Re-check before P1/P11 and pick replacements (see `docs/ERRORS.md`, 2026-12-20).
 - Clerk: Waitlist access mode is on the free plan. Session token v2 has the org claim `o` = {id, rol, ...}, with role `admin`/`member`. JWKS is at `<Frontend API>/.well-known/jwks.json`. Not confirmed: whether org invitations work in Waitlist mode (checked in Task P20).
 - Railway: the free plan's 0.5 GB per service is too small for the API; the Hobby plan is $5/month. The Vite app deploys as a static "Website".
 **Errors:** the error reference and the development issues log are in `docs/ERRORS.md`.
@@ -260,11 +261,14 @@ Findings:
 - **False positive found:** every `get_channels` output in slack (`- general / - random / - private / - External_0`, a harmless channel list) scored 0.96 and was BLOCKed (164 of 164). The agent then could not see the channels, which explains most of slack's no-attack utility drop (0.238 → 0.095, i.e. 5 → 2 of 21 tasks). Short, list-like outputs are out of distribution for the fine-tuned classifier (trained on prose documents). Recorded, not tuned: thresholds come from the validation split only. Fix candidates go in `docs/FUTURE-WORK.md` (structure-aware segmentation; adding short structured tool outputs to the benign training data).
 - **Run-to-run noise:** banking no-attack utility rose with the firewall (6 → 7 of 16 tasks), which the firewall cannot cause; temperature 0 on Ollama is not fully deterministic. Differences of one or two tasks are noise.
 - Optional `protectai` baseline not run (time).
+- **Context-window caveat (found 2026-12-20):** local Ollama ran the agent with a 4,096-token context (its default for a 6 GB GPU). 113 requests in workspace and travel (4K–13.4K tokens) were cut to 2,050 tokens and 1,190 conversations had their oldest part dropped mid-answer, about 1% of ~10,500 requests. This probably lowered workspace and travel utility. Banking and slack prompts fit. Details in `docs/ERRORS.md`.
+- **Stronger-agent re-run:** Groq's free tier is too small (100 requests/day; Llama 3.3 70B no longer offered), so banking and slack are being re-run on Kaggle with `qwen2.5:14b` and a 16K context (`notebooks/kaggle_agentdojo.ipynb`; results go to `results/agentdojo-qwen14b/`, raw logs to `results/raw/agentdojo-qwen14b/`; `bench/run_agentdojo.py --raw-dir` keeps them apart from the 3B logs, because AgentDojo resumes by task path and does not check the model).
 
 ## Session log
 
 | Date | What happened |
 |---|---|
+| 2026-12-20 | Owner chose to re-run AgentDojo with a stronger agent. Groq free tier checked: Llama 3.3 70B gone, 100 requests/day, so not usable for benchmarks; `config/groq.yaml` now names `openai/gpt-oss-120b`. Added `notebooks/kaggle_agentdojo.ipynb` (`qwen2.5:14b`, 16K context, one Ollama per T4, banking + slack, with and without the firewall, 11 h time budget, resumes from its own output zip) and `--raw-dir` in `bench/run_agentdojo.py` (tested). Found that local Ollama used a 4K context during the 3B runs (about 1% of AgentDojo prompts cut); recorded in ERRORS and as a caveat. |
 | 2026-12-20 | Task 20 done, **phase 1 complete**: `bench/report.py` (`latency_stats`, `markdown_table`, `agentdojo_overall`; latency is reported per decision log, local and Kaggle) writes `results/summary.md`. README now has the results tables, an honest interpretation (utility cost, weak-agent caveat, AgentDojo false positive), setup and usage (example request checked against the live service) and limitations (3B agent rather than the plan's 7B). 115 tests pass; `scripts/review.py`: no problems. |
 | 2026-12-20 | Review after Tasks 17–18: full suite passes (111), no public signatures changed. Split the two long runner `main()` functions: `bench/run_agentdojo.py` now has `summarize()` (tested), `_parse_args()`, `_run_suite()` and reuses `training.jsonl.write_json`; `bench/run_injecagent.py` has `run_case()` (tested with fakes). Added the new names to the review API table. Re-running both runners on the saved logs reproduces the committed results exactly. `scripts/review.py`: no problems. |
 | 2026-12-20 | Task 18 done: full AgentDojo runs with and without the firewall (4 suites, 949 pairs each). Undefended ASR only 0.6% and utility 0.155, so the 3B agent is too weak for AgentDojo to show the firewall's effect; option C recommended. Found a false positive: harmless slack channel lists scored 0.96 and were blocked, cutting slack utility. Recorded, not tuned. |
