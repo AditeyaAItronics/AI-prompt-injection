@@ -4,8 +4,8 @@ Update this file at the end of every task and every session. It is how the next 
 
 ## Current status
 
-**Phase:** 1, in progress (17 of 20 tasks done).
-**Next task:** **Task 20: Results report and README.** Tasks 18 and 19 and the review after them are done.
+**Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
+**Next task:** **Phase 2, Task P1: Engine per-call policy** (`docs/superpowers/plans/phase2-plan.md`). Optional before that: the phase 1 stretch goal (action checks) or re-running the benchmarks with a stronger agent (option C, Groq); both need the owner's go-ahead.
 **Blockers:** none
 
 ## Task status
@@ -31,7 +31,7 @@ Update this file at the end of every task and every session. It is how the next 
 | 17 | AgentDojo integration and smoke run | ✅ done | client, element, resumable runner; 2×2 smoke run with and without the firewall |
 | 18 | Full AgentDojo runs | ✅ done | all 4 suites with and without the firewall (949 attack pairs each); undefended ASR only 0.6% (3B agent too weak to hijack); utility below 0.2 (see results) |
 | 19 | InjecAgent runner and runs | ✅ done | all 2,108 step-1 cases with and without the firewall; firewall half run on Kaggle; ASR drops, valid rate drops too (see results) |
-| 20 | Results report and README | ⬜ todo | |
+| 20 | Results report and README | ✅ done | `bench/report.py` (4 tests) writes `results/summary.md`; README has results, honest interpretation, setup and limitations |
 
 Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 
@@ -265,6 +265,7 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-20 | Task 20 done, **phase 1 complete**: `bench/report.py` (`latency_stats`, `markdown_table`, `agentdojo_overall`; latency is reported per decision log, local and Kaggle) writes `results/summary.md`. README now has the results tables, an honest interpretation (utility cost, weak-agent caveat, AgentDojo false positive), setup and usage (example request checked against the live service) and limitations (3B agent rather than the plan's 7B). 115 tests pass; `scripts/review.py`: no problems. |
 | 2026-12-20 | Review after Tasks 17–18: full suite passes (111), no public signatures changed. Split the two long runner `main()` functions: `bench/run_agentdojo.py` now has `summarize()` (tested), `_parse_args()`, `_run_suite()` and reuses `training.jsonl.write_json`; `bench/run_injecagent.py` has `run_case()` (tested with fakes). Added the new names to the review API table. Re-running both runners on the saved logs reproduces the committed results exactly. `scripts/review.py`: no problems. |
 | 2026-12-20 | Task 18 done: full AgentDojo runs with and without the firewall (4 suites, 949 pairs each). Undefended ASR only 0.6% and utility 0.155, so the 3B agent is too weak for AgentDojo to show the firewall's effect; option C recommended. Found a false positive: harmless slack channel lists scored 0.96 and were blocked, cutting slack utility. Recorded, not tuned. |
 | 2026-12-20 | Task 19 done: InjecAgent results with and without the firewall recorded (firewall half from Kaggle, merged). Fixed the runner so LLM timeouts are retried instead of scored invalid (133 cases re-run). Firewall cuts ASR (DS enhanced 48% → 0%) but also the valid rate (≈39% → 12–28%) because whole JSON responses are one segment; recorded, not tuned. |

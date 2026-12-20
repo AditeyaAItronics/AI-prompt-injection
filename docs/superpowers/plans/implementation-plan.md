@@ -3380,7 +3380,7 @@ git push
   - `markdown_table(headers: list[str], rows: list[list]) -> str`
   - `python -m bench.report` writes `results/summary.md`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/test_report.py`:
 
@@ -3400,7 +3400,7 @@ def test_markdown_table():
 
 Run: `python -m pytest tests/test_report.py -v` → FAIL (`ModuleNotFoundError`)
 
-- [ ] **Step 2: Implement**
+- [x] **Step 2: Implement**
 
 `bench/report.py`:
 
@@ -3476,7 +3476,7 @@ if __name__ == "__main__":
 
 Run: `python -m pytest tests/test_report.py -v` → 2 passed
 
-- [ ] **Step 3: Generate the report and update the README**
+- [x] **Step 3: Generate the report and update the README**
 
 Run: `python -m bench.report`
 
@@ -3491,7 +3491,7 @@ Then update `README.md`:
   - the judge adds latency
 - Tick the finished items in the README roadmap.
 
-- [ ] **Step 4: Final check**
+- [x] **Step 4: Final check**
 
 ```powershell
 python -m pytest -v
@@ -3499,7 +3499,7 @@ python -m pytest -v
 
 Expected: all pass. Then set the phase 1 status in `docs/PROGRESS.md` to **DONE**.
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A

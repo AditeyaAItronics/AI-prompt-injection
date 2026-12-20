@@ -34,6 +34,7 @@ API = {
                              "load_done": ["raw"], "run_case": ["idx", "item", "provider", "fw", "prompts", "evaluate", "tool_dict"]},
     "bench.run_agentdojo": {"build_pipeline": ["defense", "model", "base_url", "api_key", "firewall_url", "pipeline_name"],
                             "summarize": ["clean", "attacked", "meta"]},
+    "bench.report": {"latency_stats": ["values"], "markdown_table": ["headers", "rows"], "agentdojo_overall": ["rows"]},
     "training.jsonl": {"read_jsonl": ["path"], "write_jsonl": ["path", "rows"], "write_json": ["path", "obj"]},
     "training.contamination": {"ContaminationGuard": ["texts", "n", "min_words"], "tokens": ["text"], "ngrams": ["words", "n"]},
     "training.benchmark_attacks": {"attack_templates": ["module"], "agentdojo_texts": [], "injecagent_texts": []},
