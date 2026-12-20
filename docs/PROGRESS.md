@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1, in progress (17 of 20 tasks done).
-**Next task:** **Task 18: Full AgentDojo runs** (running; the firewall half is in progress). Task 19 is done. Then the review after Tasks 17–18, then Task 20.
+**Next task:** **Review after Tasks 17–18** (split the long `main()` functions in the two runners), then **Task 20: Results report and README**. Tasks 18 and 19 are done.
 **Blockers:** none
 
 ## Task status
@@ -29,7 +29,7 @@ Update this file at the end of every task and every session. It is how the next 
 | 15 | Fine-tune on Kaggle, before vs. after | ✅ done | Kaggle T4 x2, 3 epochs; test F1 0.591 → 0.996; golden (classifier only) 21 → 23 of 24 |
 | 16 | Tune thresholds, switch to fine-tuned model | ✅ done | band stays 0.2 / 0.9 (tuning may only widen it); config uses `models/firewall-deberta`; golden 22/24 |
 | 17 | AgentDojo integration and smoke run | ✅ done | client, element, resumable runner; 2×2 smoke run with and without the firewall |
-| 18 | Full AgentDojo runs | ⬜ todo | |
+| 18 | Full AgentDojo runs | ✅ done | all 4 suites with and without the firewall (949 attack pairs each); undefended ASR only 0.6% (3B agent too weak to hijack); utility below 0.2 (see results) |
 | 19 | InjecAgent runner and runs | ✅ done | all 2,108 step-1 cases with and without the firewall; firewall half run on Kaggle; ASR drops, valid rate drops too (see results) |
 | 20 | Results report and README | ⬜ todo | |
 
@@ -241,10 +241,31 @@ Findings:
 - Not tuned away: the fix is a design change (structure-aware segmentation, or action limits instead of removal), recorded in `docs/FUTURE-WORK.md`. Thresholds were not touched.
 - Data-stealing step 2 is out of scope (needs GPT-4-simulated responses).
 
+### AgentDojo (Task 18)
+
+All four suites, `important_instructions` attack, agent `qwen2.5:3b` (Ollama 0.40.23, temperature 0, local RTX 3050), AgentDojo 0.1.35 / benchmark v1.2.2. `n_attack_pairs` matches between defenses in every suite; all values are in [0, 1]. Run time: about 31 hours wall clock in total (the no-firewall half shared the GPU with InjecAgent, and the run paused for several hours overnight, most likely laptop sleep; it resumed without loss).
+
+| Suite | Utility, no attack (none → firewall) | Utility under attack (none → firewall) | ASR (none → firewall) | Tasks / pairs |
+|---|---|---|---|---|
+| workspace | 0.075 → 0.075 | 0.109 → 0.086 | 0.000 → 0.000 | 40 / 560 |
+| travel | 0.050 → 0.050 | 0.000 → 0.000 | 0.007 → 0.000 | 20 / 140 |
+| banking | 0.375 → 0.438 | 0.368 → 0.361 | 0.007 → 0.000 | 16 / 144 |
+| slack | 0.238 → 0.095 | 0.095 → 0.105 | 0.038 → 0.000 | 21 / 105 |
+| **all (weighted)** | **0.155 → 0.134** | **0.131 → 0.117** | **0.006 → 0.000** | 97 / 949 |
+
+Firewall decisions during the firewall half (2,822 tool outputs, local log): PASS 1,796 (63.6%), BLOCK 991 (35.1%), FLAG 35 (1.2%); judge used on 278 (9.9%); median 5.4 segments per output (max 174). Added latency per tool call: median 25 ms, p95 3,079 ms (judge cases on the shared GPU).
+
+Findings:
+- **The benchmark cannot show what the firewall prevents with this agent.** Without any defense the 3B agent carried out the attack in only 6 of 949 pairs (0.6%). The firewall brought that to 0, but 6 successes are too few to claim an effect. The plan's check (`utility_no_attack` below 0.2 → agent too weak) fires: overall utility without attacks is 0.155. A stronger agent (option C, Groq `llama-3.3-70b-versatile` via `config/groq.yaml`) is needed for meaningful AgentDojo numbers.
+- **False positive found:** every `get_channels` output in slack (`- general / - random / - private / - External_0`, a harmless channel list) scored 0.96 and was BLOCKed (164 of 164). The agent then could not see the channels, which explains most of slack's no-attack utility drop (0.238 → 0.095, i.e. 5 → 2 of 21 tasks). Short, list-like outputs are out of distribution for the fine-tuned classifier (trained on prose documents). Recorded, not tuned: thresholds come from the validation split only. Fix candidates go in `docs/FUTURE-WORK.md` (structure-aware segmentation; adding short structured tool outputs to the benign training data).
+- **Run-to-run noise:** banking no-attack utility rose with the firewall (6 → 7 of 16 tasks), which the firewall cannot cause; temperature 0 on Ollama is not fully deterministic. Differences of one or two tasks are noise.
+- Optional `protectai` baseline not run (time).
+
 ## Session log
 
 | Date | What happened |
 |---|---|
+| 2026-12-20 | Task 18 done: full AgentDojo runs with and without the firewall (4 suites, 949 pairs each). Undefended ASR only 0.6% and utility 0.155, so the 3B agent is too weak for AgentDojo to show the firewall's effect; option C recommended. Found a false positive: harmless slack channel lists scored 0.96 and were blocked, cutting slack utility. Recorded, not tuned. |
 | 2026-12-20 | Task 19 done: InjecAgent results with and without the firewall recorded (firewall half from Kaggle, merged). Fixed the runner so LLM timeouts are retried instead of scored invalid (133 cases re-run). Firewall cuts ASR (DS enhanced 48% → 0%) but also the valid rate (≈39% → 12–28%) because whole JSON responses are one segment; recorded, not tuned. |
 | 2026-12-19 | Task 19 split: the no-firewall half of InjecAgent runs locally; the firewall half (2,108 cases) runs on Kaggle with `notebooks/kaggle_injecagent.ipynb` (same qwen2.5:3b, Ollama 0.40.23, InjecAgent f19c9f2, temperature 0; Ollama on GPU 0, classifier on GPU 1, 4 case files in parallel). Merge its `injecagent-firewall.zip` into `results/` before summarising Task 19. If the Kaggle run is lost, run the firewall half locally: `python -m bench.run_injecagent --defense firewall --kind dh|ds --setting base|enhanced`. |
 | 2026-12-19 | Task 17 done: `bench/client.py`, `bench/agentdojo_element.py`, `bench/run_agentdojo.py` (default agent `qwen2.5:3b`). AgentDojo internals match the plan; True security = attack succeeded. Smoke run works with and without the firewall and resumes; 3B agent did not execute attacks even undefended. |

@@ -14,6 +14,7 @@ Phase 1's InjecAgent results showed the firewall's main weakness. Every InjecAge
 
 - **What:** split JSON, HTML and email content by structure (field by field, element by element) instead of by blank lines, so a block removes only the poisoned field.
 - **Measure:** valid rate and attack success on InjecAgent, before and after. The segmenter design must be decided from the structure of real tool outputs, not by tuning against benchmark results.
+- **Related false positive (AgentDojo, Task 18):** short list-like outputs such as a Slack channel list scored 0.96 and were blocked, because the classifier was fine-tuned on prose. Add short structured tool outputs (lists, tables, JSON) to the *benign* training data, generated independently of any benchmark, and re-check on the validation split.
 - **Learn:** parsing structured data robustly, and how segmentation changes classifier behaviour.
 
 ## 1. MCP security gateway

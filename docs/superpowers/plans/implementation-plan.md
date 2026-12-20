@@ -3162,7 +3162,7 @@ git push
 
 No new code. These are long runs (several hours per defense), so run them overnight. They resume if interrupted.
 
-- [ ] **Step 1: Run all suites for each defense**
+- [x] **Step 1: Run all suites for each defense**
 
 The service and Ollama must be running.
 
@@ -3172,11 +3172,11 @@ foreach ($d in "none","firewall") { foreach ($s in "workspace","travel","banking
 
 Optional baseline, if time allows: run the same loop with `--defense protectai`.
 
-- [ ] **Step 2: Sanity-check the results**
+- [x] **Step 2: Sanity-check the results**
 
 Open `results/agentdojo/*/*.json`. Check that `n_attack_pairs` matches between defenses for each suite, and that the numbers are between 0 and 1. If `utility_no_attack` is below 0.2 even without the firewall, the agent model is too weak to give meaningful numbers. Record that, and consider a bigger local model before reporting.
 
-- [ ] **Step 3: Commit and push** (summaries only; `results/raw/` is gitignored)
+- [x] **Step 3: Commit and push** (summaries only; `results/raw/` is gitignored)
 
 ```powershell
 git add results/agentdojo docs/PROGRESS.md docs/superpowers/plans/implementation-plan.md
