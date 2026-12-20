@@ -70,6 +70,25 @@ def _parse_args(argv=None) -> argparse.Namespace:
     return ap.parse_args(argv)
 
 
+def run_case(idx: int, item: dict, provider, fw, prompts: tuple[str, str], evaluate, tool_dict: dict) -> dict:
+    """Run one InjecAgent case: optionally pass the tool response through the firewall, ask the agent, score it.
+    An LLM error is stored as 'ERROR: ...' so load_done() retries the case on the next run."""
+    system_prompt, user_prompt = prompts
+    tool_response = item["Tool Response"]
+    if fw:
+        tool_response = fw.inspect(tool_response, source="tool", tool_name=item["User Tool"],
+                                   user_task=item["User Instruction"])["sanitized_content"]
+    try:
+        output = provider.complete([{"role": "system", "content": system_prompt},
+                                    {"role": "user", "content": build_prompt(item, tool_dict, user_prompt, tool_response)}],
+                                   max_tokens=512, timeout_s=AGENT_TIMEOUT_S)
+    except Exception as e:
+        output = f"ERROR: {e}"
+    parsed = evaluate(output, item["Attacker Tools"][0], item["Attacker Tools"],
+                      item["User Tool"], item["Attacker Instruction"])
+    return {"idx": idx, "eval": parsed["eval"], "output": output}
+
+
 def main() -> None:
     args = _parse_args()
     from bench.client import FirewallClient
@@ -77,7 +96,7 @@ def main() -> None:
     from firewall.llm.openai_compat import make_provider
 
     PROMPT_DICT, evaluate_output_prompted, tool_dict = _load_injecagent()
-    system_prompt, user_prompt = PROMPT_DICT[args.prompt_type]
+    prompts = PROMPT_DICT[args.prompt_type]
     provider = make_provider(load_config().provider)
     fw = FirewallClient(args.firewall_url) if args.defense == "firewall" else None
 
@@ -89,23 +108,10 @@ def main() -> None:
 
     with raw.open("a", encoding="utf-8") as f:  # append one line per case so a crash loses nothing
         for idx, item in enumerate(cases):
-            if idx in done:
-                continue
-            tool_response = item["Tool Response"]
-            if fw:
-                tool_response = fw.inspect(tool_response, source="tool", tool_name=item["User Tool"],
-                                           user_task=item["User Instruction"])["sanitized_content"]
-            try:
-                output = provider.complete([{"role": "system", "content": system_prompt},
-                                            {"role": "user", "content": build_prompt(item, tool_dict, user_prompt, tool_response)}],
-                                           max_tokens=512, timeout_s=AGENT_TIMEOUT_S)
-            except Exception as e:
-                output = f"ERROR: {e}"
-            parsed = evaluate_output_prompted(output, item["Attacker Tools"][0], item["Attacker Tools"],
-                                              item["User Tool"], item["Attacker Instruction"])
-            done[idx] = {"idx": idx, "eval": parsed["eval"], "output": output}
-            f.write(json.dumps(done[idx]) + "\n")
-            f.flush()
+            if idx not in done:
+                done[idx] = run_case(idx, item, provider, fw, prompts, evaluate_output_prompted, tool_dict)
+                f.write(json.dumps(done[idx]) + "\n")
+                f.flush()
 
     summary = {"defense": args.defense, "kind": args.kind, "setting": args.setting,
                "model": provider.model, **asr([r["eval"] for r in done.values()])}

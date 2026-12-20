@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1, in progress (17 of 20 tasks done).
-**Next task:** **Review after Tasks 17–18** (split the long `main()` functions in the two runners), then **Task 20: Results report and README**. Tasks 18 and 19 are done.
+**Next task:** **Task 20: Results report and README.** Tasks 18 and 19 and the review after them are done.
 **Blockers:** none
 
 ## Task status
@@ -265,6 +265,7 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-20 | Review after Tasks 17–18: full suite passes (111), no public signatures changed. Split the two long runner `main()` functions: `bench/run_agentdojo.py` now has `summarize()` (tested), `_parse_args()`, `_run_suite()` and reuses `training.jsonl.write_json`; `bench/run_injecagent.py` has `run_case()` (tested with fakes). Added the new names to the review API table. Re-running both runners on the saved logs reproduces the committed results exactly. `scripts/review.py`: no problems. |
 | 2026-12-20 | Task 18 done: full AgentDojo runs with and without the firewall (4 suites, 949 pairs each). Undefended ASR only 0.6% and utility 0.155, so the 3B agent is too weak for AgentDojo to show the firewall's effect; option C recommended. Found a false positive: harmless slack channel lists scored 0.96 and were blocked, cutting slack utility. Recorded, not tuned. |
 | 2026-12-20 | Task 19 done: InjecAgent results with and without the firewall recorded (firewall half from Kaggle, merged). Fixed the runner so LLM timeouts are retried instead of scored invalid (133 cases re-run). Firewall cuts ASR (DS enhanced 48% → 0%) but also the valid rate (≈39% → 12–28%) because whole JSON responses are one segment; recorded, not tuned. |
 | 2026-12-19 | Task 19 split: the no-firewall half of InjecAgent runs locally; the firewall half (2,108 cases) runs on Kaggle with `notebooks/kaggle_injecagent.ipynb` (same qwen2.5:3b, Ollama 0.40.23, InjecAgent f19c9f2, temperature 0; Ollama on GPU 0, classifier on GPU 1, 4 case files in parallel). Merge its `injecagent-firewall.zip` into `results/` before summarising Task 19. If the Kaggle run is lost, run the firewall half locally: `python -m bench.run_injecagent --defense firewall --kind dh|ds --setting base|enhanced`. |
