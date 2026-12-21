@@ -1258,7 +1258,7 @@ git push
     - `require_api_key_tenant`, which returns a `uuid.UUID`
     - `optional_principal`, which returns a `Principal | None`
 
-- [ ] **Step 1: Check Clerk's token format in the dashboard** *(owner, still to do: the code and tests don't need it; needed before P14)*
+- [x] **Step 1: Check Clerk's token format in the dashboard** *(owner, still to do: the code and tests don't need it; needed before P14)*
 
 In the Clerk dashboard (create a **development** application now if you have none):
 1. **Configure → Organizations:** enable Organizations.
