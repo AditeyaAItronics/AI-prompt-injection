@@ -4,8 +4,10 @@ from __future__ import annotations
 import threading
 import time
 from collections import defaultdict, deque
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from typing import Optional
+
+from server.db.models import utcnow
 
 
 class RateLimiter:
@@ -28,7 +30,7 @@ class RateLimiter:
 
 
 def _today() -> str:
-    return datetime.now(timezone.utc).date().isoformat()
+    return utcnow().date().isoformat()
 
 
 class LLMBudget:
@@ -61,6 +63,6 @@ class LLMBudget:
 
 
 def seconds_until_utc_midnight(now: Optional[datetime] = None) -> int:
-    now = now or datetime.now(timezone.utc).replace(tzinfo=None)
+    now = now or utcnow()
     tomorrow = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
     return int((tomorrow - now).total_seconds())
