@@ -42,7 +42,7 @@ The firewall **fails safe**. When something breaks, content is blocked or flagge
 | A signed-in user has no active organization | **403**, with the message "create or select an organization" |
 | Accessing another tenant's resource | **404**, never 403, so nobody learns that it exists |
 | Per-tenant, per-visitor, per-IP or global limit exceeded | **429** with a `Retry-After` header |
-| Groq unavailable, rate-limited, or the global daily cap is reached | The firewall **still answers**: classifier only, unsure → **FLAG**, `judge_unavailable: true`. The playground shows "demo busy, try again shortly" |
+| Groq unavailable, rate-limited, or a daily cap is reached (one per model: judge and agent) | Judge cap or judge errors: the firewall **still answers**: classifier only, unsure → **FLAG**, `judge_unavailable: true`. Agent cap: the playground returns 503 "demo busy, try again tomorrow"; Groq errors during a chat show "demo busy, try again shortly" |
 | Database unavailable | **503**. Requests are refused (fail closed), because keys and tenants can't be checked |
 | Clerk public keys (JWKS) can't be fetched | Use the cached keys; with no cache, **401** |
 | An agent or tool error during a playground chat | A friendly reply; the trace shows the failing step |

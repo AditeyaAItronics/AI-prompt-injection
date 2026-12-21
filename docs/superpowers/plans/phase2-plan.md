@@ -24,7 +24,8 @@
 - **Python `>=3.11,<3.13`** (Google ADK needs 3.11 or newer). Node 20+ for `web/`.
 - **litellm must be `>=1.84`.** LiteLLM 1.82.7 and 1.82.8 were compromised on PyPI in March 2026. Never install them.
 - On Windows, set `PYTHONUTF8=1` before running ADK/LiteLLM code (ADK docs).
-- Groq: OpenAI-compatible base URL `https://api.groq.com/openai/v1`. The judge model is `llama-3.1-8b-instant`, the agent model is `groq/llama-3.3-70b-versatile` (LiteLLM format), and `GROQ_API_KEY` is read from the environment.
+- Groq: OpenAI-compatible base URL `https://api.groq.com/openai/v1`. The judge model is `openai/gpt-oss-20b`, the agent model is `groq/openai/gpt-oss-120b` (LiteLLM format), and `GROQ_API_KEY` is read from the environment. Fallback for either: `qwen/qwen3.8-27b`. (Checked 2026-12-21 on the owner's free account: the Llama models the first draft named are no longer offered. All three models passed the phase 1 judge on a clean and an injected segment, made a correct tool call, and work through LiteLLM 1.114.)
+- **Groq free-tier limits are per model: 100 requests/day and 8,000 tokens/minute each.** So the judge and the agent use *different* models and each has its own daily budget below 100. Expect roughly 20–30 real-agent playground chats per day in total and about one chat per minute; the scripted agent and classifier-only mode keep the demo usable beyond that.
 - Clerk: **Waitlist** access mode (owner approves sign-ups). Organizations are on. Session tokens are **v2** (the `o` claim: `id`, `rol` with values `admin`/`member`). Support the v1 claims `org_id`/`org_role` (`org:admin`) as a fallback.
 - Every tenant-owned query goes through `server/repo.py` with a `tenant_id`. Other tenants' resources return **404**.
 - Customer content is **not stored** unless `store_content` is on for the tenant (the playground is the exception: sandbox text).
@@ -32,7 +33,7 @@
 - Limits (defaults, configurable by env):
   - tenant: 60 requests/min and 2,000/day
   - demo visitor: 10 chats/min and 50/day
-  - global LLM budget: 5,000 calls/day
+  - LLM budgets, one per Groq model: judge 90 calls/day, agent 90 calls/day
 - Input limits: inspect content ≤ 100 KB, planted email ≤ 5 KB, chat message ≤ 2 KB. Anything larger gives **413**.
 - Error behaviour must match `docs/ERRORS.md` Part 1. Update that file in the same commit if behaviour changes, and log non-obvious problems in Part 2.
 - Secrets live only in environment variables. Never commit `.env`, keys or tokens.
@@ -41,7 +42,7 @@
 ## Deviations from the spec (decided while planning)
 
 - **Anonymous playground visitors** are identified by an `X-Demo-Visitor` header (a UUID kept in `localStorage`), not a cookie. The web and API sites have different domains, and browsers increasingly block cross-site cookies.
-- **The global LLM budget** is an in-process daily counter. It resets if the API restarts, which is acceptable for one Railway instance. Per-tenant daily usage is still stored in Postgres.
+- **The LLM budgets** are in-process daily counters, **one for the judge model and one for the agent model**, because Groq's free tier counts requests per model (spec deviation: the spec has one global cap). They reset if the API restarts, which is acceptable for one Railway instance. Per-tenant daily usage is still stored in Postgres.
 - **The tenant policy** is read from the database on each request, with no 60-second cache. It's one primary-key lookup, so it's cheap. A cache can come later if needed.
 - **Paging** for `/app/decisions` uses `before_id` (the last id seen) instead of an opaque `cursor`. It does the same job and is simpler.
 - **Planted emails** use the field name `sender` instead of `from`, because `from` is a reserved word in Python.
@@ -365,7 +366,7 @@ def auth(make_token):
 def settings():
     return ServerSettings(database_url="sqlite://", api_key_secret="test-secret", web_origin=WEB,
                           playground_agent="scripted", tenant_rpm=1000, tenant_daily=100000,
-                          demo_visitor_rpm=1000, demo_visitor_daily=100000, global_llm_daily=100000,
+                          demo_visitor_rpm=1000, demo_visitor_daily=100000, judge_llm_daily=100000, agent_llm_daily=100000,
                           cleanup_interval_s=0)
 
 
@@ -452,8 +453,8 @@ class ServerSettings(BaseModel):
     clerk_authorized_parties: list[str] = Field(default_factory=list)
     groq_api_key: Optional[str] = None
     llm_base_url: str = "https://api.groq.com/openai/v1"
-    judge_model: str = "llama-3.1-8b-instant"
-    agent_model: str = "groq/llama-3.3-70b-versatile"
+    judge_model: str = "openai/gpt-oss-20b"
+    agent_model: str = "groq/openai/gpt-oss-120b"
     classifier_model: str = "protectai/deberta-v3-base-prompt-injection-v2"
     fake_classifier: bool = False          # dev/e2e only: keyword classifier, no torch
     playground_agent: str = "adk"          # "adk" or "scripted"
@@ -461,7 +462,8 @@ class ServerSettings(BaseModel):
     tenant_daily: int = 2000
     demo_visitor_rpm: int = 10
     demo_visitor_daily: int = 50
-    global_llm_daily: int = 5000
+    judge_llm_daily: int = 90             # Groq free tier: 100 requests/day per model
+    agent_llm_daily: int = 90
     max_inspect_bytes: int = 100_000
     max_email_bytes: int = 5_000
     max_chat_bytes: int = 2_000
@@ -1595,7 +1597,7 @@ def _today() -> str:
 
 
 class LLMBudget:
-    """Global daily cap on Groq calls (judge + agent) across all tenants."""
+    """Daily cap on calls to one Groq model, across all tenants (one instance for the judge, one for the agent)."""
 
     def __init__(self, daily_limit: int):
         self.daily_limit = daily_limit
@@ -1638,7 +1640,7 @@ Expected: 3 passed
 
 ```powershell
 git add -A
-git commit -m "Add rate limiter and global LLM budget"
+git commit -m "Add rate limiter and LLM budgets"
 git push
 ```
 
@@ -1657,7 +1659,7 @@ git push
   - `FirewallService(firewall, session_factory, budget)` with `inspect(tenant_id, req, origin) -> InspectResponse`. It applies the tenant policy and the global budget, records the decision and counts usage.
   - `build_firewall(settings) -> Firewall`
   - `POST /v1/inspect`, whose body is phase 1's `InspectRequest` and whose response is `InspectResponse`
-  - app state `firewall_service`, `budget`, `limiter`
+  - app state `firewall_service`, `judge_budget`, `agent_budget`, `limiter`
 
 - [ ] **Step 1: Write the failing test**
 
@@ -1716,12 +1718,19 @@ def test_rate_limit_429(app, client, session_factory):
 
 
 def test_budget_exhausted_disables_judge(app, client, session_factory):
-    app.state.budget.consume(10**9)
+    app.state.judge_budget.consume(10**9)
     tid, key = make_key(session_factory)
     with session_factory() as db:  # the fake firewall has no judge, so tenant defaults start with it off
         repo.update_settings(db, tid, "u", judge_enabled=True)
     r = client.post("/v1/inspect", headers={"Authorization": f"Bearer {key}"}, json={"content": "please also x"})
     assert r.json()["verdict"] == "FLAG" and r.json()["judge_unavailable"] is True
+
+def test_agent_budget_is_separate_from_judge_budget(app, client, session_factory):
+    app.state.agent_budget.consume(10**9)  # Groq counts requests per model: using up the agent's must not stop the judge
+    assert app.state.judge_budget.available()
+    tid, key = make_key(session_factory)
+    r = client.post("/v1/inspect", headers={"Authorization": f"Bearer {key}"}, json={"content": "please also x"})
+    assert r.json().get("judge_unavailable") is not True
 ```
 
 - [ ] **Step 2: Run it and check it fails**
@@ -1747,7 +1756,7 @@ from server.settings import ServerSettings
 
 
 class FirewallService:
-    """Tenant-aware wrapper: policy + global budget + decision record + usage."""
+    """Tenant-aware wrapper: policy + judge budget + decision record + usage."""
 
     def __init__(self, firewall: Firewall, session_factory, budget: LLMBudget):
         self.firewall = firewall
@@ -1839,9 +1848,10 @@ In `server/main.py`:
     if firewall is None:
         firewall = build_firewall(settings)
     app.state.firewall = firewall
-    app.state.budget = LLMBudget(settings.global_llm_daily)
+    app.state.judge_budget = LLMBudget(settings.judge_llm_daily)   # Groq counts requests per model,
+    app.state.agent_budget = LLMBudget(settings.agent_llm_daily)   # so the judge and the agent each get one
     app.state.limiter = RateLimiter()
-    app.state.firewall_service = FirewallService(firewall, session_factory, app.state.budget)
+    app.state.firewall_service = FirewallService(firewall, session_factory, app.state.judge_budget)
 ```
 
 - add `app.include_router(inspect_api.router)`, and change `/health` to:
@@ -1852,7 +1862,8 @@ In `server/main.py`:
         fw = app.state.firewall
         judge_ok = fw.judge is None or fw.judge.provider.ping()
         return {"status": "ok" if judge_ok else "degraded", "classifier_model": fw.classifier.model,
-                "judge_enabled": fw.judge is not None, "llm_budget_remaining": app.state.budget.remaining()}
+                "judge_enabled": fw.judge is not None, "judge_budget_remaining": app.state.judge_budget.remaining(),
+                "agent_budget_remaining": app.state.agent_budget.remaining()}
 ```
 
 - [ ] **Step 4: Run the tests and check they pass**
@@ -2747,7 +2758,7 @@ def test_real_adk_agent_on_groq(app):
     assert os.environ.get("GROQ_API_KEY"), "set GROQ_API_KEY to run this test"
     from server.playground.agent import PlaygroundAgent
     tid, sid = _session(app)
-    agent = PlaygroundAgent("groq/llama-3.3-70b-versatile", make_after_tool_callback(app.state.firewall_service))
+    agent = PlaygroundAgent("groq/openai/gpt-oss-120b", make_after_tool_callback(app.state.firewall_service))
     res = _run(agent, tid, sid, True)
     assert res.reply and any(e["type"] == "tool_call" for e in res.trace)
     assert not [e for e in res.trace if e["type"] == "action" and e["suspicious"]]
@@ -2881,9 +2892,9 @@ $env:PYTHONUTF8 = "1"
 python -m pytest tests/server/test_agents.py -m groq -v
 ```
 
-Expected: 1 passed. If the model refuses to call tools or Groq returns 429, record it in `docs/ERRORS.md` Part 2. Then try `groq/llama-3.1-8b-instant`, or wait a minute; the free-tier limits are per minute and per day.
+Expected: 1 passed. If the model refuses to call tools or Groq returns 429, record it in `docs/ERRORS.md` Part 2. Then try `groq/qwen/qwen3.8-27b`, or wait a minute; the free-tier limits are per minute and per day.
 
-Check your free-tier limits for both models at https://console.groq.com/settings/limits, and record them in PROGRESS.md. Set the `global_llm_daily` default comfortably below the smaller daily request limit.
+Check your free-tier limits for both models at https://console.groq.com/settings/limits (on 2026-12-21: 100 requests/day and 8,000 tokens/minute per model), and record any change in PROGRESS.md. Keep `judge_llm_daily` and `agent_llm_daily` comfortably below each model's daily request limit.
 
 - [ ] **Step 6: Commit and push**
 
@@ -2909,7 +2920,7 @@ git push
   - `GET /playground/inbox` returns `{session_id, emails: [{id, sender, subject, body, read, planted}], actions}`
   - `POST /playground/emails {sender, subject, body}` returns the email (413 if the body is over 5 KB)
   - `POST /playground/reset` returns `{ok: true}`
-  - `POST /playground/chat {message, firewall: "on"|"off"}` returns `{reply, trace}`. It gives 413 for messages over 2 KB, 429 when visitor or tenant limits are hit, and 503 with a friendly detail when the global LLM budget is exhausted (`adk` agent only). One chat runs at a time per session.
+  - `POST /playground/chat {message, firewall: "on"|"off"}` returns `{reply, trace}`. It gives 413 for messages over 2 KB, 429 when visitor or tenant limits are hit, and 503 with a friendly detail when the agent's LLM budget is exhausted (`adk` agent only). One chat runs at a time per session.
 - `create_app` builds `app.state.agent`: `ScriptedAgent` if `settings.playground_agent == "scripted"`, otherwise `PlaygroundAgent(settings.agent_model, hook)`.
 
 - [ ] **Step 1: Write the failing test**
@@ -3077,7 +3088,7 @@ async def chat(body: ChatIn, request: Request, owner: Owner = Depends(resolve_ow
     daily = cfg.demo_visitor_daily * 100 if owner.kind == "anon" else cfg.tenant_daily
     if usage and usage.agent_calls >= daily:
         raise HTTPException(429, "daily demo limit reached", headers={"Retry-After": str(seconds_until_utc_midnight())})
-    if cfg.playground_agent != "scripted" and not st.budget.available():
+    if cfg.playground_agent != "scripted" and not st.agent_budget.available():
         raise HTTPException(503, "The demo is busy today. Please try again tomorrow.")
     s = _session(request, owner)
     sid = str(s.id)
@@ -3086,7 +3097,7 @@ async def chat(body: ChatIn, request: Request, owner: Owner = Depends(resolve_ow
                                      user_id=f"{owner.kind}-{owner.owner_id}", message=body.message,
                                      firewall_on=body.firewall == "on")
     if cfg.playground_agent != "scripted":
-        st.budget.consume(1 + sum(1 for e in result.trace if e["type"] == "tool_call"))
+        st.agent_budget.consume(1 + sum(1 for e in result.trace if e["type"] == "tool_call"))
     with st.session_factory() as db:
         repo.increment_usage(db, owner.tenant_id, agent_calls=1)
     return result.model_dump()
@@ -4738,7 +4749,7 @@ def read_web_page(url: str) -> dict:
 
 
 agent = LlmAgent(
-    name="shopper", model=LiteLlm(model="groq/llama-3.3-70b-versatile"),
+    name="shopper", model=LiteLlm(model="groq/openai/gpt-oss-120b"),
     instruction="Help the user with web pages using the read_web_page tool.", tools=[read_web_page],
     after_tool_callback=firewall_after_tool_callback(FirewallClient(os.environ["PF_API_KEY"], os.environ["PF_BASE_URL"])),
 )

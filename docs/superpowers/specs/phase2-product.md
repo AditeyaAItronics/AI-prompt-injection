@@ -19,7 +19,7 @@
 | Product shape | Both: a developer tool (SDK + hosted API + dashboard) **and** a public playground app built on top of it |
 | Front end | React + Vite + TypeScript. The owner is learning React, so keep components few and simple |
 | Hosting | Railway: an `api` service, a `web` service and the Postgres add-on |
-| LLM for the hosted product | **Groq free tier** (OpenAI-compatible) for the judge and the playground agent, through the phase 1 `LLMProvider` interface. Local Ollama stays the setup for benchmarks |
+| LLM for the hosted product | **Groq free tier** (OpenAI-compatible) for the judge and the playground agent, through the phase 1 `LLMProvider` interface: judge `openai/gpt-oss-20b`, agent `openai/gpt-oss-120b` (updated 2026-12-21; the Llama models first chosen are no longer on the free tier). Each model allows 100 requests/day and 8,000 tokens/minute. Local Ollama stays the setup for benchmarks |
 | Agent framework | **Google ADK** (`google-adk`) for the playground agent, using Groq models through ADK's LiteLLM connector |
 | Playground scenario | An **email assistant** with a sandbox inbox. Every action tool is simulated, never performed |
 | Tenancy | **Multi-tenant.** Tenant = a Clerk Organization |
@@ -124,7 +124,7 @@ Landing → "Request access" (Clerk waitlist) → owner approves in the Clerk da
 | `playground_sessions` | id, tenant_id, owner_kind (`anon`/`user`), owner_id, created_at, expires_at, actions (JSON) |
 | `playground_emails` | id, session_id, sender, subject, body, seeded, planted, read, created_at |
 
-Global counters (the Groq cap) live in `usage` under the demo tenant's day row plus an in-process counter.
+Global counters (the Groq caps, one per model: judge and agent) live in `usage` under the demo tenant's day row plus in-process counters.
 
 ## 5. Tenant isolation and security
 
@@ -144,9 +144,9 @@ Global counters (the Groq cap) live in `usage` under the demo tenant's day row p
 - **Limits:**
   - per tenant: requests per minute and per day
   - per anonymous visitor and per IP, for the demo
-  - a global daily cap on Groq calls
+  - a daily cap on Groq calls **per model** (judge and agent separately, because the free tier counts requests per model)
 
-  When the global cap is reached, the judge is skipped (classifier only, unsure → FLAG) and the playground answers "demo busy, try again tomorrow".
+  When the judge's cap is reached, the judge is skipped (classifier only, unsure → FLAG). When the agent's cap is reached, the playground answers "demo busy, try again tomorrow".
 - **Input limits:** `/v1/inspect` content at most 100 KB; planted emails at most 5 KB; chat messages at most 2 KB.
 - **Secrets** are Railway environment variables only: `DATABASE_URL`, `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `CLERK_JWKS_URL` (or derived), `GROQ_API_KEY`, `API_KEY_SECRET`, `HF_TOKEN` (if the model is private), `WEB_ORIGIN`.
 - **CORS:** only `WEB_ORIGIN`.
