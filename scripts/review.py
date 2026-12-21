@@ -60,7 +60,7 @@ API = {
     "server.deps": {"get_db": ["request"], "optional_principal": ["request"], "require_principal": ["request"],
                     "require_tenant": ["principal", "db"], "require_admin": ["ctx"],
                     "require_api_key_tenant": ["request", "db"], "TenantContext": None},
-    "server.dashboard_api": {"router": None},
+    "server.dashboard_api": {"router": None, "DecisionOut": None, "KeyOut": None, "SettingsIn": None},
     "server.firewall_service": {"FirewallService": ["firewall", "session_factory", "budget"], "build_firewall": ["settings"]},
     "server.inspect_api": {"router": None},
     "server.limits": {"RateLimiter": None, "LLMBudget": ["daily_limit"], "seconds_until_utc_midnight": ["now"]},

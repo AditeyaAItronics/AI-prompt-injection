@@ -1900,7 +1900,7 @@ git push
   - `PUT /app/settings` (admin), with a partial body, returns the same shape; it gives 422 on invalid values
   - `POST /app/decisions/{id}/feedback {kind, share_text}` returns `DecisionOut` or 404. `share_text` stores the decision's preview text, only if a preview exists.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/server/test_dashboard_api.py`:
 
@@ -1976,12 +1976,12 @@ def test_cross_tenant_access_is_404(app, client, auth, method, path_fn, body):
     assert client.get("/app/keys", headers=other).json() == []
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/server/test_dashboard_api.py -v`
 Expected: FAIL (404 for `/app/decisions` and the other new endpoints)
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Replace `server/dashboard_api.py`:
 
@@ -2115,12 +2115,12 @@ def put_settings(body: SettingsIn, ctx: TenantContext = Depends(require_admin), 
     return _settings_out(s)
 ```
 
-- [ ] **Step 4: Run the tests and check they pass**
+- [x] **Step 4: Run the tests and check they pass**
 
 Run: `python -m pytest tests/server -v`
 Expected: all pass
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A
