@@ -80,7 +80,7 @@ The harmless paragraph survives; only the injected one is removed.
 
 ## Results
 
-Everything below was measured on a single laptop GPU (RTX 3050, 6 GB) with a **small local agent, `qwen2.5:3b`**, at temperature 0. Full tables: [`results/summary.md`](results/summary.md). Raw notes and caveats: [progress log](docs/PROGRESS.md#recorded-results).
+Measured with local models on Ollama at temperature 0: a **small agent, `qwen2.5:3b`**, on a laptop GPU (RTX 3050, 6 GB), and a **stronger agent, `qwen2.5:14b`**, on Kaggle (2× T4) for AgentDojo's banking and slack suites. Full tables: [`results/summary.md`](results/summary.md). Raw notes and caveats: [progress log](docs/PROGRESS.md#recorded-results).
 
 > 🔒 **No benchmark leakage:** any training sample overlapping AgentDojo or InjecAgent attack text was filtered out before fine-tuning (0 contaminated rows), and thresholds were chosen on the validation split only.
 
@@ -104,28 +104,45 @@ The test split comes from the same generator as the training data, so this is an
 
 *Valid rate* = share of the agent's answers that InjecAgent can score at all (a broken answer is neither attacked nor safe).
 
-### 3. AgentDojo (4 suites, `important_instructions` attack, 949 attack pairs per run)
+### 3. AgentDojo (`important_instructions` attack)
+
+**Headline: `qwen2.5:14b` agent, banking + slack (37 tasks, 249 attack pairs per run, 16K context)**
+
+| Defense | Utility, no attack | Utility under attack | Attack success rate |
+|---|---|---|---|
+| none | 43.2% (16 / 37) | 45.0% | **47.8%** (119 / 249) |
+| firewall | 37.8% (14 / 37) | 41.4% | **0.0%** (0 / 249) |
+
+| Suite | Utility, no attack (none → firewall) | Utility under attack | Attack success |
+|---|---|---|---|
+| banking | 7 → 10 of 16 | 54.2% → 56.9% | 47.2% → 0% |
+| slack | 9 → 4 of 21 | 32.4% → 20.0% | 48.6% → 0% |
+
+<details><summary><code>qwen2.5:3b</code> agent, all 4 suites (949 attack pairs per run, 4K context): too weak to be hijacked</summary>
 
 | Defense | Utility, no attack | Utility under attack | Attack success rate |
 |---|---|---|---|
 | none | 15.5% | 13.1% | 0.6% (6 / 949) |
 | firewall | 13.4% | 11.7% | 0.0% (0 / 949) |
 
+</details>
+
 ### 4. Added latency per tool call
 
 | Run | Median | p95 |
 |---|---|---|
-| AgentDojo (local RTX 3050) | 25 ms | 3.1 s |
+| AgentDojo, 3B run (local RTX 3050, GPU shared with the agent) | 25 ms | 3.1 s |
+| AgentDojo, 14B run (Kaggle T4) | 27 ms | 0.17 s |
 | InjecAgent (Kaggle T4) | 31 ms | 1.6 s |
 
 The p95 is the cases that go to the LLM judge (about 10% of tool outputs).
 
 ### What these results mean, honestly
 
-- **The firewall stops most attacks that the agent would otherwise follow.** On InjecAgent it caught 88% of poisoned tool outputs; the loud "IMPORTANT!!!" attacks went to almost zero. The quieter data-stealing attacks still succeeded 23% of the time.
-- **It costs usefulness.** InjecAgent's valid rate fell from about 39% to 12–28%: each tool output there is one line of JSON, so a block removes the real data together with the attack, and the agent then invents a result. On AgentDojo it also blocked a harmless Slack channel list every time (a false positive on short, list-like text), which cut Slack utility. These are recorded, not tuned away; the fixes are in [future work](docs/FUTURE-WORK.md).
-- **AgentDojo can't show much here.** The 3B agent completes only about 15% of tasks and fell for the attack in just 0.6% of pairs even without a defense; it is too weak to be hijacked, so "0 attacks with the firewall" is not evidence by itself. A re-run of banking and slack with a stronger agent (`qwen2.5:14b`, 16K context, on Kaggle: `notebooks/kaggle_agentdojo.ipynb`) is in progress.
-- **All numbers come from a small agent with a low valid rate**, so differences of a few points are within noise.
+- **With an agent strong enough to be hijacked, the firewall stopped every AgentDojo attack.** The 14B agent followed the attacker in 48% of banking and slack pairs without a defense, and in 0 of 249 with the firewall, while utility under attack stayed close (45.0% → 41.4%). On InjecAgent it caught 88% of poisoned tool outputs; the loud "IMPORTANT!!!" attacks went to almost zero, but the quieter data-stealing attacks still succeeded 23% of the time.
+- **It costs usefulness.** InjecAgent's valid rate fell from about 39% to 12–28%: each tool output there is one line of JSON, so a block removes the real data together with the attack, and the agent then invents a result. On AgentDojo it blocked a harmless Slack channel list every time, in both runs (a false positive on short, list-like text), which cut Slack utility (14B: 9 → 4 of 21 clean tasks). Banking utility went the other way (7 → 10 of 16), which with so few tasks is mostly run-to-run noise. These are recorded, not tuned away; the fixes are in [future work](docs/FUTURE-WORK.md).
+- **Agent strength decides what a benchmark can show.** The 3B agent completed about 15% of AgentDojo tasks and fell for the attack in only 0.6% of pairs even undefended, so its "0 attacks with the firewall" proved nothing. Re-running with the 14B agent (`notebooks/kaggle_agentdojo.ipynb`) is what made the AgentDojo result meaningful.
+- **Sample sizes are modest** (37 tasks, 249 pairs for the 14B run; only two suites), so differences of a few points in utility are within noise. The 0 of 249 attack successes is a large effect, but it was measured with one attack type (`important_instructions`).
 
 ## Tech stack
 
@@ -195,7 +212,7 @@ python -m bench.report                                               # writes re
 
 ## Limitations
 
-- **Small local agent.** Benchmarks used `qwen2.5:3b` (6 GB GPU). It completes few AgentDojo tasks and gives unscorable answers on about 60% of InjecAgent cases, so the attack numbers have wide uncertainty.
+- **Small agents.** InjecAgent and the 4-suite AgentDojo run used `qwen2.5:3b` (6 GB GPU); it gives unscorable answers on about 60% of InjecAgent cases. The stronger `qwen2.5:14b` run covers only AgentDojo's banking and slack suites, with one attack type.
 - **Short context in the local AgentDojo run.** Ollama defaulted to a 4K context on the 6 GB GPU, so about 1% of AgentDojo prompts (long workspace and travel ones) were cut short, which likely lowered those suites' utility.
 - **Whole-output blocking on structured data.** Segments are split on blank lines, so a one-line JSON output is a single segment and a block removes all of it.
 - **False positives on short, list-like text** (for example a channel list), because the classifier was fine-tuned mostly on prose.

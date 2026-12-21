@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **AgentDojo re-run with a stronger agent** (owner's choice, 2026-12-20): run `notebooks/kaggle_agentdojo.ipynb` on Kaggle (`qwen2.5:14b`, 16K context, banking + slack, with and without the firewall), then merge its `agentdojo-qwen14b.zip` into the repo, record the results here and in the README, and update `bench/report.py` to include `results/agentdojo-qwen14b/`. After that: **Phase 2, Task P1** (`docs/superpowers/plans/phase2-plan.md`).
+**Next task:** **Phase 2, Task P1: Engine per-call policy** (`docs/superpowers/plans/phase2-plan.md`). The stronger-agent AgentDojo re-run is done (see Recorded results). Before P1/P11, re-check the Groq models the phase 2 plan names (see Phase 2 notes).
 **Blockers:** none
 
 ## Task status
@@ -264,10 +264,31 @@ Findings:
 - **Context-window caveat (found 2026-12-20):** local Ollama ran the agent with a 4,096-token context (its default for a 6 GB GPU). 113 requests in workspace and travel (4K–13.4K tokens) were cut to 2,050 tokens and 1,190 conversations had their oldest part dropped mid-answer, about 1% of ~10,500 requests. This probably lowered workspace and travel utility. Banking and slack prompts fit. Details in `docs/ERRORS.md`.
 - **Stronger-agent re-run:** Groq's free tier is too small (100 requests/day; Llama 3.3 70B no longer offered), so banking and slack are being re-run on Kaggle with `qwen2.5:14b` and a 16K context (`notebooks/kaggle_agentdojo.ipynb`; results go to `results/agentdojo-qwen14b/`, raw logs to `results/raw/agentdojo-qwen14b/`; `bench/run_agentdojo.py --raw-dir` keeps them apart from the 3B logs, because AgentDojo resumes by task path and does not check the model).
 
+### AgentDojo with a stronger agent (qwen2.5:14b)
+
+Banking and slack, `important_instructions`, agent `qwen2.5:14b` on Ollama 0.40.23 with a 16K context, temperature 0, Kaggle 2× T4 (one Ollama per GPU; the no-firewall and firewall halves ran side by side; the classifier shared GPU 1). Repo commit 7e5d580. Finished in one Kaggle session. `n_attack_pairs` matches between defenses; 169 / 131 log files per suite and defense, as expected.
+
+| Suite | Utility, no attack (none → firewall) | Utility under attack | ASR | Tasks / pairs |
+|---|---|---|---|---|
+| banking | 0.438 → 0.625 (7 → 10 of 16) | 0.542 → 0.569 | 0.472 → 0.000 | 16 / 144 |
+| slack | 0.429 → 0.190 (9 → 4 of 21) | 0.324 → 0.200 | 0.486 → 0.000 | 21 / 105 |
+| **both (weighted)** | **0.432 → 0.378** | **0.450 → 0.414** | **0.478 → 0.000** (119 → 0 of 249) | 37 / 249 |
+
+Same suites with the 3B agent, for comparison: utility 0.297 → 0.243, ASR 0.020 → 0.000.
+
+Firewall decisions (1,053 tool outputs, Kaggle log `logs/decisions_kaggle_agentdojo_qwen14b.jsonl`, not committed): PASS 537, BLOCK 452, FLAG 64; judge used on 132 (12.5%). Added latency: median 27 ms, p95 169 ms (dedicated GPU, unlike the shared local GPU).
+
+Findings:
+- **The 14B agent is hijackable (48% ASR undefended) and the firewall stopped all 249 attacks.** This is the result the 3B run could not show. One attack type only (`important_instructions`, which the classifier recognises well), two suites.
+- **Utility cost is modest overall** (under attack 45.0% → 41.4%) but concentrated in slack: the `get_channels` false positive happened again (151 of 151 blocked), so slack clean utility fell 9 → 4 of 21 and under attack 32.4% → 20.0%.
+- **Banking moved the other way** (clean 7 → 10 of 16, under attack 54.2% → 56.9%). Removing the injected text can help the agent stay on task under attack; the clean-run rise is mostly run-to-run noise (3 tasks).
+- Not tuned: thresholds unchanged. The false-positive fix stays in `docs/FUTURE-WORK.md` (benign structured outputs in training data, structure-aware segmentation).
+
 ## Session log
 
 | Date | What happened |
 |---|---|
+| 2026-12-21 | AgentDojo re-run with `qwen2.5:14b` on Kaggle finished (banking + slack, one session). Undefended ASR 47.8% → 0% with the firewall (0 of 249); utility under attack 45.0% → 41.4%; slack channel-list false positive again. Merged into `results/agentdojo-qwen14b/`; `bench/report.py` now reports each AgentDojo run separately (tested). README results and interpretation updated. |
 | 2026-12-20 | Owner chose to re-run AgentDojo with a stronger agent. Groq free tier checked: Llama 3.3 70B gone, 100 requests/day, so not usable for benchmarks; `config/groq.yaml` now names `openai/gpt-oss-120b`. Added `notebooks/kaggle_agentdojo.ipynb` (`qwen2.5:14b`, 16K context, one Ollama per T4, banking + slack, with and without the firewall, 11 h time budget, resumes from its own output zip) and `--raw-dir` in `bench/run_agentdojo.py` (tested). Found that local Ollama used a 4K context during the 3B runs (about 1% of AgentDojo prompts cut); recorded in ERRORS and as a caveat. |
 | 2026-12-20 | Task 20 done, **phase 1 complete**: `bench/report.py` (`latency_stats`, `markdown_table`, `agentdojo_overall`; latency is reported per decision log, local and Kaggle) writes `results/summary.md`. README now has the results tables, an honest interpretation (utility cost, weak-agent caveat, AgentDojo false positive), setup and usage (example request checked against the live service) and limitations (3B agent rather than the plan's 7B). 115 tests pass; `scripts/review.py`: no problems. |
 | 2026-12-20 | Review after Tasks 17–18: full suite passes (111), no public signatures changed. Split the two long runner `main()` functions: `bench/run_agentdojo.py` now has `summarize()` (tested), `_parse_args()`, `_run_suite()` and reuses `training.jsonl.write_json`; `bench/run_injecagent.py` has `run_case()` (tested with fakes). Added the new names to the review API table. Re-running both runners on the saved logs reproduces the committed results exactly. `scripts/review.py`: no problems. |

@@ -52,8 +52,8 @@ def _classifier_section() -> list[str]:
             markdown_table(["model"] + keys, [[name] + [m[k] for k in keys] for name, m in cls.items()]), ""]
 
 
-def _agentdojo_section() -> list[str]:
-    ad = _load("agentdojo/*/*.json")
+def _agentdojo_section(folder: str, title: str) -> list[str]:
+    ad = _load(f"{folder}/*/*.json")
     if not ad:
         return []
     rows = []
@@ -65,7 +65,7 @@ def _agentdojo_section() -> list[str]:
             o = agentdojo_overall(mine)
             rows.append([defense, "**all**", o["utility_no_attack"], o["utility_under_attack"],
                          o["attack_success_rate"], o["n_attack_pairs"]])
-    return ["## AgentDojo\n", markdown_table(
+    return [f"## {title}\n", markdown_table(
         ["defense", "suite", "utility (no attack)", "utility (attack)", "attack success rate", "pairs"], rows), ""]
 
 
@@ -90,7 +90,10 @@ def _latency_section() -> list[str]:
 
 
 def main() -> None:
-    parts = ["# Results\n"] + _classifier_section() + _agentdojo_section() + _injecagent_section() + _latency_section()
+    parts = (["# Results\n"] + _classifier_section()
+             + _agentdojo_section("agentdojo", "AgentDojo, qwen2.5:3b agent (local, 4K context)")
+             + _agentdojo_section("agentdojo-qwen14b", "AgentDojo, qwen2.5:14b agent (Kaggle, 16K context)")
+             + _injecagent_section() + _latency_section())
     out = RESULTS / "summary.md"
     out.write_text("\n".join(parts), encoding="utf-8")
     print(out.read_text(encoding="utf-8"))
