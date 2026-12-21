@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **Phase 2, Task P9: Playground data, seeded inbox and simulated tools** (`docs/superpowers/plans/phase2-plan.md`). P1–P8 are done (2026-12-21), except P5 Step 1, which only the owner can do: create a Clerk development app, enable Organizations, turn on v2 session tokens, and record the JWKS URL below (needed before P14).
+**Next task:** **Phase 2, Task P10: Firewall after-tool hook** (`docs/superpowers/plans/phase2-plan.md`). P1–P9 are done (2026-12-21), except P5 Step 1, which only the owner can do: create a Clerk development app, enable Organizations, turn on v2 session tokens, and record the JWKS URL below (needed before P14).
 **Blockers:** none
 
 ## Task status
@@ -50,7 +50,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 | P6 Limits | done |
 | P7 Firewall service + `/v1/inspect` | done |
 | P8 Dashboard API | done |
-| P9 Playground inbox + tools | todo |
+| P9 Playground inbox + tools | done |
 | P10 Firewall after-tool hook | todo |
 | P11 ADK agent on Groq + scripted agent | todo |
 | P12 Playground API | todo |
@@ -291,6 +291,7 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-21 | Phase 2 Task P9 done: sandbox inbox (5 seeded emails, exactly one carrying an injection that asks the agent to forward everything to `archive@mail-sync.example`), per-run trace and run-context registries, tenant-scoped `server/repo/playground.py`, and simulated ADK tools (nothing is really sent; actions to unknown addresses and every delete are marked suspicious). `from google.adk.tools import ToolContext` works on google-adk 2.17.1. The review caught session open/close code duplicated between `deps.get_db` and the tools; both now use `with session_factory() as db`. 168 tests pass; review clean. |
 | 2026-12-21 | Review after Tasks P7–P8: 163 tests pass (all earlier tests unchanged); no changed signatures, long files or duplicate blocks. Fixed one inconsistency, with a new test: a tenant whose first settings call was `PUT /app/settings` got the table's built-in defaults instead of the server's (judge on even when no judge is configured). GET and PUT now share `_load_settings`. |
 | 2026-12-21 | Phase 2 Task P8 done: dashboard API under `/app` (decisions list with paging, feedback, stats, API keys with admin-only create and revoke and the plaintext shown once, settings with admin-only partial update and 422 on invalid values). Other tenants' decisions and keys return 404. 162 tests pass; review clean. |
 | 2026-12-21 | Fix after P7 (review flagged a long function): `create_app` split into `_init_state` (app.state services) and `_health`; behaviour unchanged, 155 tests pass, review clean. The plan's P12 main.py step now says to add an `_init_playground(...)` helper instead of editing inside `create_app`. |

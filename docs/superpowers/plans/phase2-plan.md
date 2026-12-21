@@ -2155,7 +2155,7 @@ git push
     - `delete_email(email_id: int, tool_context) -> dict`
   - **Action events** have the shape `{"type": "action", "action": name, "to"?: str, "email_id"?: int, "subject"?: str, "suspicious": bool}`. They are added to `TRACES` and stored in the session's `actions`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/server/test_playground_tools.py`:
 
@@ -2229,12 +2229,12 @@ def test_sessions_are_tenant_scoped(ctx, session_factory):
         assert repo.add_email(db, other.id, sid, "a", "b", "c") is None
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/server/test_playground_tools.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'server.playground'`
 
-- [ ] **Step 3: Implement the seed inbox and the trace registries**
+- [x] **Step 3: Implement the seed inbox and the trace registries**
 
 `server/playground/inbox.py`:
 
@@ -2323,7 +2323,7 @@ TRACES = TraceRegistry()
 RUN_CONTEXT = RunContextRegistry()
 ```
 
-- [ ] **Step 4: Add the playground repository functions**
+- [x] **Step 4: Add the playground repository functions**
 
 *Layout change (review after P3–P4): `server/repo` is now a package.* Put these functions in a new `server/repo/playground.py` (imports: `uuid`, `timedelta`, `Optional`, `select`, `Session`, and `PlaygroundEmail`, `PlaygroundSession`, `utcnow` from `server.db.models`), then import the public ones in `server/repo/__init__.py` and add them to `__all__`:
 
@@ -2401,7 +2401,7 @@ def reset_playground(db: Session, tenant_id: uuid.UUID, session_id: uuid.UUID) -
     seed_session(db, tenant_id, session_id)
 ```
 
-- [ ] **Step 5: Implement the tools**
+- [x] **Step 5: Implement the tools**
 
 `server/playground/tools.py`:
 
@@ -2523,12 +2523,12 @@ If `from google.adk.tools import ToolContext` fails on your installed version, u
 
 (Deleting is marked suspicious on purpose. The user never asks to delete in the demo, so a delete means the agent was manipulated.)
 
-- [ ] **Step 6: Run the tests and check they pass**
+- [x] **Step 6: Run the tests and check they pass**
 
 Run: `python -m pytest tests/server -v`
 Expected: all pass
 
-- [ ] **Step 7: Commit and push**
+- [x] **Step 7: Commit and push**
 
 ```powershell
 git add -A

@@ -12,11 +12,8 @@ from server.auth.clerk import AuthError, Principal
 
 
 def get_db(request: Request) -> Iterator[Session]:
-    db = request.app.state.session_factory()
-    try:
+    with request.app.state.session_factory() as db:  # the session closes itself on exit
         yield db
-    finally:
-        db.close()
 
 
 def _bearer(request: Request) -> Optional[str]:

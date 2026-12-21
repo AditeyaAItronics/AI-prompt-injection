@@ -5,6 +5,8 @@ Split by area into submodules; everything is re-exported here, so callers use `f
 from server.repo.decisions import (FEEDBACK_KINDS, get_decision, list_decisions, record_decision, set_feedback,
                                    stats)
 from server.repo.keys import create_api_key, find_tenant_id_for_key, list_api_keys, revoke_api_key
+from server.repo.playground import (add_email, get_email, get_or_create_playground_session, list_emails, mark_read,
+                                    record_action, reset_playground)
 from server.repo.tenants import (SETTINGS_FIELDS, get_demo_tenant, get_or_create_tenant_for_org, get_settings,
                                  update_settings)
 from server.repo.usage import get_usage, increment_usage
@@ -15,4 +17,6 @@ __all__ = [
     "record_decision", "list_decisions", "get_decision", "set_feedback", "stats",
     "get_usage", "increment_usage",
     "create_api_key", "list_api_keys", "revoke_api_key", "find_tenant_id_for_key",
+    "get_or_create_playground_session", "list_emails", "get_email", "add_email", "mark_read",
+    "record_action", "reset_playground",
 ]
