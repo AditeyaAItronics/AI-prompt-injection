@@ -4956,7 +4956,7 @@ Expected: all three jobs green. Fix any Postgres-only failures, such as JSON or 
 - Consumes: the API (`server.main:create_app`), Alembic migrations, the web app in `web/` (Tasks P14–P16), the fine-tuned classifier in `models/firewall-deberta/`
 - Produces: one command that starts the API on http://localhost:8000 and the web app on http://localhost:5173, using SQLite (`local.db`) and the Clerk **development** instance
 
-- [ ] **Step 1: Write the start script**
+- [x] **Step 1: Write the start script**
 
 `scripts/run_local.ps1`:
 ```powershell
@@ -4989,7 +4989,7 @@ npm run dev
 ```
 `CLERK_JWKS_URL` is the development instance's JWKS URL recorded in PROGRESS (P5 Step 1). `web/.env.local` holds `VITE_API_URL=http://localhost:8000` and the development `VITE_CLERK_PUBLISHABLE_KEY` (public by design).
 
-- [ ] **Step 2: Local smoke checks**
+- [x] **Step 2: Local smoke checks** *(2026-12-21: checks 1, 3 and 4 done by Claude as the owner; checks 2, 5 and 6 need a second email address and are left to the owner, see PROGRESS)*
 
 Run `powershell -File scripts/run_local.ps1`, wait for the API window to log `Application startup complete`, then:
 ```powershell
@@ -5007,11 +5007,11 @@ Then in the browser at http://localhost:5173, check each of these:
 
 Record the results, and the API's startup time (classifier load), in PROGRESS.md.
 
-- [ ] **Step 3: Document it in the README**
+- [x] **Step 3: Document it in the README**
 
 Add a **"Run it locally"** section: prerequisites (Python 3.12 venv with `.[dev,server]`, Node.js LTS, the fine-tuned model in `models/firewall-deberta/`, a Groq key, a Clerk development app), the three user environment variables above, `web/.env.local`, and `powershell -File scripts/run_local.ps1`. State plainly that there is no hosted version: the product runs on your own machine.
 
-- [ ] **Step 4: Commit and push**
+- [x] **Step 4: Commit and push**
 
 ```powershell
 git add scripts/run_local.ps1 README.md docs/PROGRESS.md

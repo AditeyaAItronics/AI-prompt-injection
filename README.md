@@ -162,6 +162,10 @@ AI-prompt-injection/
 │   ├── detectors/     # fine-tuned classifier + LLM judge
 │   └── llm/           # provider interface (Ollama now, hosted APIs later)
 ├── service/           # FastAPI app: POST /inspect, GET /health
+├── server/            # the product API: tenants, API keys, /v1/inspect, dashboard API, playground agent
+├── web/               # React app: landing, playground, dashboard (Clerk sign-in)
+├── sdk/               # promptfirewall Python SDK, Google ADK and LangGraph integrations
+├── scripts/           # run_local.ps1 (start everything), review.py (code checks)
 ├── bench/             # AgentDojo + InjecAgent adapters, resumable runners, results report
 ├── notebooks/         # Kaggle notebooks: fine-tuning, InjecAgent firewall run
 ├── results/           # benchmark and classifier summaries (results/summary.md)
@@ -209,6 +213,40 @@ python -m bench.report                                               # writes re
 ```
 
 **Use a hosted judge instead:** set `$env:GROQ_API_KEY` and `$env:FIREWALL_CONFIG = "config/groq.yaml"`. Keys are read from environment variables only.
+
+## Run it locally (the full product)
+
+There is no hosted version: the product (API, dashboard and playground) runs on your own machine, at no cost.
+
+**Prerequisites**
+
+- A Python 3.12 venv with `pip install -e ".[dev,server,ml]"` (the classifier needs torch; a GPU is not required).
+- [Node.js](https://nodejs.org) LTS, then `cd web; npm install`.
+- The fine-tuned classifier in `models/firewall-deberta/` (see above).
+- A free [Groq](https://console.groq.com/keys) API key (playground agent and judge).
+- A free [Clerk](https://clerk.com) development application with **Organizations** on and access mode **Waitlist**.
+
+**Set three user environment variables once** (secrets stay in your user environment, never in the repo), then open a new terminal:
+
+```powershell
+[Environment]::SetEnvironmentVariable("GROQ_API_KEY", "<your Groq key>", "User")
+[Environment]::SetEnvironmentVariable("CLERK_JWKS_URL", "https://<your-frontend-api>.clerk.accounts.dev/.well-known/jwks.json", "User")
+$b = New-Object byte[] 48; (New-Object Security.Cryptography.RNGCryptoServiceProvider).GetBytes($b); [Environment]::SetEnvironmentVariable("API_KEY_SECRET", [Convert]::ToBase64String($b), "User")
+```
+
+`API_KEY_SECRET` signs the API keys the dashboard creates; changing it invalidates existing keys.
+
+**Configure the web app:** copy `web/.env.example` to `web/.env.local` and fill in your Clerk publishable key (`pk_test_...`, public by design).
+
+**Start everything:**
+
+```powershell
+powershell -File scripts/run_local.ps1
+```
+
+The API opens in its own window on http://localhost:8000 and the web app runs on http://localhost:5173. The script stops with a clear message if anything is missing (a variable, the model, `web/.env.local`, or a busy port). New users join the waitlist; you approve them in the Clerk dashboard (**Users → Waitlist → Invite**).
+
+**Use the SDK** with an API key from the dashboard (Keys tab): see [`sdk/README.md`](sdk/README.md).
 
 ## Limitations
 
