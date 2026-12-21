@@ -46,7 +46,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 | P2 Server foundation (settings, DB, Alembic) | done |
 | P3 Repository layer | done |
 | P4 API keys | done |
-| P5 Clerk auth + dependencies | done (Step 1 waits for the owner) |
+| P5 Clerk auth + dependencies | done |
 | P6 Limits | done |
 | P7 Firewall service + `/v1/inspect` | done |
 | P8 Dashboard API | done |
