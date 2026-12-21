@@ -24,24 +24,32 @@ def test_cleanup_removes_expired_sessions_and_old_decisions(session_factory):
         assert db.query(Decision).count() == 0
 
 
-def test_app_startup_runs_cleanup_when_enabled(settings, session_factory, fake_firewall):
-    import time
+def test_app_startup_runs_cleanup_when_enabled(settings, session_factory, fake_firewall, monkeypatch):
+    import threading
 
     from fastapi.testclient import TestClient
 
+    from server import cleanup
     from server.main import create_app
     with session_factory() as db:
         t = repo.get_demo_tenant(db)
         s = repo.get_or_create_playground_session(db, t.id, "anon", "stale", 24)
         s.expires_at = utcnow() - timedelta(hours=1)
         db.commit()
+    done, real = threading.Event(), cleanup.run_once
+
+    def run_once(factory):
+        try:
+            return real(factory)
+        finally:
+            done.set()
+
+    # wait on a signal, not by polling the DB: the test database is one shared in-memory SQLite
+    # connection, and querying it while the worker thread deletes rows makes the test flaky
+    monkeypatch.setattr(cleanup, "run_once", run_once)
     app = create_app(settings.model_copy(update={"cleanup_interval_s": 3600}), firewall=fake_firewall,
                      session_factory=session_factory)
     with TestClient(app):
-        for _ in range(50):  # the loop runs its first pass right after startup, in a worker thread
-            with session_factory() as db:
-                if db.query(PlaygroundSession).count() == 0:
-                    break
-            time.sleep(0.05)
+        assert done.wait(5), "the cleanup loop did not run at startup"
     with session_factory() as db:
         assert db.query(PlaygroundSession).count() == 0
