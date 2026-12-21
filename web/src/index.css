@@ -88,3 +88,20 @@ textarea, input, select { font: inherit; padding: 8px; border: 1px solid #d5d9e3
 .chip { font: inherit; font-size: 0.85rem; padding: 5px 12px; border-radius: 999px; border: 1px solid #cdd6ef; background: #fff; color: #3451b2; cursor: pointer; }
 .chip:hover:not(:disabled) { background: #eef2fb; }
 .chip:disabled { opacity: 0.5; cursor: default; }
+/* trace timeline */
+.timeline { list-style: none; padding: 0; margin: 0; position: relative; }
+.timeline::before { content: ""; position: absolute; left: 15px; top: 8px; bottom: 8px; width: 2px; background: #e3e7f1; }
+.timeline > li { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; }
+.step-icon { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid #d5dbeb; z-index: 1; font-size: 0.95rem; }
+.step-body { padding-top: 5px; min-width: 0; overflow-wrap: anywhere; }
+.step-ok .step-icon { border-color: #a9dcbe; background: #e5f5ec; }
+.step-guard .step-icon { border-color: #a9dcbe; background: #e5f5ec; }
+.step-off .step-icon { border-color: #e3e7f1; background: #f5f6fa; }
+.step-off .step-body { color: #6b7390; }
+.step-danger .step-icon { border-color: #f3b4b4; background: #fde4e4; }
+.timeline details { margin-top: 4px; font-size: 0.85rem; }
+.timeline details summary { cursor: pointer; color: #3451b2; }
+.timeline details pre { margin: 4px 0 0; padding: 8px; background: #f5f6fa; border-radius: 6px; overflow-x: auto; }
+/* plant form */
+.field-label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: #4a5272; }
+.small { font-size: 0.85rem; margin: 0; }

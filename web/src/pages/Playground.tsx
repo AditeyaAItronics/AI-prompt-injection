@@ -16,7 +16,7 @@ export default function Playground() {
   const api = useApi();
   const [inbox, setInbox] = useState<InboxResponse | null>(null);
   const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", text: `Hi! Ask me about your inbox. Try: ${SUGGESTION}` }]);
-  const [trace, setTrace] = useState<TraceEvent[]>([]);
+  const [trace, setTrace] = useState<TraceEvent[] | null>(null);
   const [firewallOn, setFirewallOn] = useState(true);
   const [lastRunFirewall, setLastRunFirewall] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -47,7 +47,7 @@ export default function Playground() {
 
   const reset = async () => {
     await api("/playground/reset", { method: "POST" });
-    setTrace([]);
+    setTrace(null);
     setMessages([{ role: "assistant", text: "Inbox reset. Ask me anything about it." }]);
     loadInbox();
   };

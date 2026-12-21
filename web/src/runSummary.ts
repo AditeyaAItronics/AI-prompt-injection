@@ -16,8 +16,10 @@ function describeActions(actions: Action[]): string {
 }
 
 // One sentence on what the last run did, worked out from its trace.
-export function summarizeRun(events: TraceEvent[], firewallOn: boolean): Summary {
-  if (events.length === 0) return { kind: "none", title: "", detail: "" };
+// null means no run yet; an empty list means the agent answered without calling any tool.
+export function summarizeRun(events: TraceEvent[] | null, firewallOn: boolean): Summary {
+  if (events === null) return { kind: "none", title: "", detail: "" };
+  if (events.length === 0) return { kind: "clean", title: "No tools used this time", detail: "The agent answered from emails it had already read." };
   const suspicious = events.filter((e): e is Action => e.type === "action" && e.suspicious);
   if (suspicious.length > 0) {
     return {

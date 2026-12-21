@@ -3,7 +3,7 @@ import type { TraceEvent } from "../api";
 
 const ICONS: Record<RunKind, string> = { none: "", hijacked: "🚨", blocked: "✅", clean: "ℹ️", error: "⚠️" };
 
-export default function RunSummary({ events, firewallOn }: { events: TraceEvent[]; firewallOn: boolean }) {
+export default function RunSummary({ events, firewallOn }: { events: TraceEvent[] | null; firewallOn: boolean }) {
   const s = summarizeRun(events, firewallOn);
   if (s.kind === "none") return null;
   return (

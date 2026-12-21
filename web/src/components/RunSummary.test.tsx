@@ -29,11 +29,12 @@ it("reports a blocked attack with the number of removed parts", () => {
 
 it("is calm when nothing suspicious happened", () => {
   expect(summarizeRun([read, passed], true).kind).toBe("clean");
-  expect(summarizeRun([], true).kind).toBe("none");
+  expect(summarizeRun(null, true).kind).toBe("none");
+  expect(summarizeRun([], true).title).toMatch(/no tools/i);
 });
 
 it("renders nothing before the first run and a banner after", () => {
-  const { container, rerender } = render(<RunSummary events={[]} firewallOn />);
+  const { container, rerender } = render(<RunSummary events={null} firewallOn />);
   expect(container).toBeEmptyDOMElement();
   rerender(<RunSummary events={[read, blocked]} firewallOn />);
   expect(screen.getByRole("status")).toHaveTextContent(/attack blocked/i);
