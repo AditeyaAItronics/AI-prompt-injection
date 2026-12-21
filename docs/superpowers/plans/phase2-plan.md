@@ -1258,7 +1258,7 @@ git push
     - `require_api_key_tenant`, which returns a `uuid.UUID`
     - `optional_principal`, which returns a `Principal | None`
 
-- [ ] **Step 1: Check Clerk's token format in the dashboard**
+- [ ] **Step 1: Check Clerk's token format in the dashboard** *(owner, still to do: the code and tests don't need it; needed before P14)*
 
 In the Clerk dashboard (create a **development** application now if you have none):
 1. **Configure → Organizations:** enable Organizations.
@@ -1267,7 +1267,7 @@ In the Clerk dashboard (create a **development** application now if you have non
 
 Record the JWKS URL (it isn't secret) in `docs/PROGRESS.md` under "Clerk (dev)".
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 `tests/server/test_auth.py`:
 
@@ -1322,12 +1322,12 @@ def test_dependencies_via_me_endpoint(client, auth):
     assert me["org_id"] == "org_A" and me["role"] == "member" and me["tenant_id"]
 ```
 
-- [ ] **Step 3: Run it and check it fails**
+- [x] **Step 3: Run it and check it fails**
 
 Run: `python -m pytest tests/server/test_auth.py -v`
 Expected: FAIL (`verify` doesn't exist yet, and `/app/me` returns 404)
 
-- [ ] **Step 4: Implement**
+- [x] **Step 4: Implement**
 
 `server/auth/clerk.py` (full version):
 
@@ -1492,12 +1492,12 @@ In `server/main.py`, add `from server import dashboard_api` and, before `return 
     app.state.clerk = clerk
 ```
 
-- [ ] **Step 5: Run the tests and check they pass**
+- [x] **Step 5: Run the tests and check they pass**
 
 Run: `python -m pytest tests/server -v`
 Expected: all pass
 
-- [ ] **Step 6: Commit and push**
+- [x] **Step 6: Commit and push**
 
 ```powershell
 git add -A

@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
-from server import repo
+from server import dashboard_api, repo
 from server.db.session import make_engine, make_session_factory
 from server.settings import ServerSettings
 
@@ -21,6 +21,9 @@ def create_app(settings: Optional[ServerSettings] = None, *, firewall=None, cler
     app = FastAPI(title="Prompt-Injection Firewall", version="0.2.0")
     app.state.settings = settings
     app.state.session_factory = session_factory
+    if clerk is None and settings.clerk_jwks_url:
+        from server.auth.clerk import ClerkVerifier
+        clerk = ClerkVerifier(settings.clerk_jwks_url, settings.clerk_authorized_parties)
     app.state.clerk = clerk
     app.add_middleware(CORSMiddleware, allow_origins=[settings.web_origin], allow_methods=["*"],
                        allow_headers=["*"])
@@ -36,4 +39,5 @@ def create_app(settings: Optional[ServerSettings] = None, *, firewall=None, cler
     def health() -> dict:
         return {"status": "ok"}
 
+    app.include_router(dashboard_api.router)
     return app
