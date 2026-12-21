@@ -1,4 +1,4 @@
-"""In-process limits. One API instance on Railway, so in-memory state is enough."""
+"""In-process limits. One API process, so in-memory state is enough."""
 from __future__ import annotations
 
 import threading

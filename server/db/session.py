@@ -7,7 +7,7 @@ from sqlalchemy.pool import StaticPool
 
 
 def normalize_url(url: str) -> str:
-    """Railway gives postgres:// or postgresql://; SQLAlchemy needs the psycopg driver named."""
+    """Hosted Postgres URLs use postgres:// or postgresql://; SQLAlchemy needs the psycopg driver named."""
     if url.startswith("postgres://"):
         return "postgresql+psycopg://" + url[len("postgres://"):]
     if url.startswith("postgresql://"):

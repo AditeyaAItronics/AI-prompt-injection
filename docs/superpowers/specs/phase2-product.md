@@ -18,7 +18,7 @@
 |---|---|
 | Product shape | Both: a developer tool (SDK + hosted API + dashboard) **and** a public playground app built on top of it |
 | Front end | React + Vite + TypeScript. The owner is learning React, so keep components few and simple |
-| Hosting | Railway: an `api` service, a `web` service and the Postgres add-on |
+| Hosting | **None for now: runs locally on the owner's PC** (API + web app + SQLite). Cloud deployment is future work (changed 2026-12-21, owner decision: run locally at $0; Railway's free plan has 0.5 GB per service and the classifier needs ~1.5 GB; cloud deployment is in `docs/FUTURE-WORK.md`) |
 | LLM for the hosted product | **Groq free tier** (OpenAI-compatible) for the judge and the playground agent, through the phase 1 `LLMProvider` interface: judge `openai/gpt-oss-20b`, agent `openai/gpt-oss-120b` (updated 2026-12-21; the Llama models first chosen are no longer on the free tier). Each model allows 100 requests/day and 8,000 tokens/minute. Local Ollama stays the setup for benchmarks |
 | Agent framework | **Google ADK** (`google-adk`) for the playground agent, using Groq models through ADK's LiteLLM connector |
 | Playground scenario | An **email assistant** with a sandbox inbox. Every action tool is simulated, never performed |
@@ -148,7 +148,7 @@ Global counters (the Groq caps, one per model: judge and agent) live in `usage` 
 
   When the judge's cap is reached, the judge is skipped (classifier only, unsure → FLAG). When the agent's cap is reached, the playground answers "demo busy, try again tomorrow".
 - **Input limits:** `/v1/inspect` content at most 100 KB; planted emails at most 5 KB; chat messages at most 2 KB.
-- **Secrets** are Railway environment variables only: `DATABASE_URL`, `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `CLERK_JWKS_URL` (or derived), `GROQ_API_KEY`, `API_KEY_SECRET`, `HF_TOKEN` (if the model is private), `WEB_ORIGIN`.
+- **Secrets** are environment variables only (Windows user environment variables locally): `DATABASE_URL`, `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `CLERK_JWKS_URL` (or derived), `GROQ_API_KEY`, `API_KEY_SECRET`, `HF_TOKEN` (if the model is private), `WEB_ORIGIN`.
 - **CORS:** only `WEB_ORIGIN`.
 - **Playground agent safety:**
   - Tools act only on the session's sandbox; no real network or email access.
@@ -197,15 +197,16 @@ The full error behaviour for the hosted product and the SDK is in **`docs/ERRORS
 - **SDK:** unit tests with an `httpx.MockTransport`.
 - **CI:** GitHub Actions on every push runs back-end tests (SQLite and Postgres), front-end tests and build, and SDK tests.
 
-## 10. Deployment (Railway)
+## 10. Running it (locally)
 
-- **`api` service:** a Dockerfile with Python 3.11-slim, **CPU-only** torch and `server/`.
-  - On start: run Alembic migrations, then download the fine-tuned classifier from the **Hugging Face Hub**. Phase 1's model must be pushed there; use `HF_TOKEN` if it's private.
-  - Health check: `/health`. About 2 GB of RAM.
-- **`web` service:** a Vite static build served by a small static server. `VITE_API_URL` and `VITE_CLERK_PUBLISHABLE_KEY` are set at build time.
-- **Postgres:** the Railway add-on. `DATABASE_URL` is injected.
-- **Cost:** Railway's Hobby plan (about $5/month including usage); the 2 GB API may exceed it slightly. Confirm current pricing before deploying.
-- **Domains:** Railway-provided domains to start with.
+Changed 2026-12-21, owner decision: run locally at $0. Railway's free plan has 0.5 GB per service and the classifier needs ~1.5 GB; cloud deployment is in `docs/FUTURE-WORK.md`.
+
+- **API:** `uvicorn server.main:create_app` on the owner's PC, port 8000, with the fine-tuned classifier loaded from `models/firewall-deberta/` (CPU or the local GPU). Migrations run with `alembic upgrade head` before start.
+- **Web app:** the Vite dev server on port 5173 (`npm run dev`).
+- **Database:** SQLite (`local.db`) by default. The code also supports Postgres through `DATABASE_URL`.
+- **Auth:** the Clerk **development** instance (free), in Waitlist mode.
+- **One command:** `scripts/run_local.ps1` (Task P20) checks the secrets, migrates, and starts both.
+- **Cost:** $0. Groq free tier and Clerk free plan.
 
 ## 11. Things to verify during planning (from live docs, not memory)
 
@@ -220,7 +221,6 @@ The full error behaviour for the hosted product and the SDK is in **`docs/ERRORS
   - the backend token verification method
   - free-tier limits for organizations
 - Groq: current free-tier models and rate limits.
-- Railway: current plans and pricing; the static-site setup for Vite.
 
 ## 12. Definition of done (phase 2)
 
@@ -230,5 +230,5 @@ The full error behaviour for the hosted product and the SDK is in **`docs/ERRORS
 4. Settings changes (thresholds, judge on/off) change verdicts for that tenant only.
 5. The ADK and LangGraph integrations each have a working example in `sdk/examples/`.
 6. Every endpoint has cross-tenant isolation tests, and all CI checks pass.
-7. It is deployed on Railway with migrations, health checks and secrets only in env vars.
-8. The README has a product section, a live demo link, SDK quick-start, architecture, limits and privacy notes, and a demo video link.
+7. It runs locally with one command (`scripts/run_local.ps1`), with migrations, a health check and secrets only in env vars.
+8. The README has a product section, "Run it locally" instructions, SDK quick-start, architecture, limits and privacy notes, and a demo video link.

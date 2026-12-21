@@ -42,6 +42,14 @@ Phase 1's InjecAgent results showed the firewall's main weakness. Every InjecAge
 - **Learn:** information-flow control (tracking where data came from), policy design, human-in-the-loop confirmation, and turning a research idea into a practical system.
 - **References:** Google DeepMind's CaMeL paper ("Defeating Prompt Injections by Design"), and AgentDojo's own tool-filter baselines.
 
+## Cloud deployment (deferred 2026-12-21)
+
+Phase 2 runs locally only. To host it later:
+- **The blocker is memory.** Measured on the owner's PC: the API with Google ADK and LiteLLM needs ~324 MB, and the fp32 DeBERTa classifier ~1.5 GB on CPU. Railway's free plan gives 0.5 GB per service; Hugging Face Docker Spaces need the PRO plan.
+- **A $0 path to try:** export the classifier to ONNX with int8 quantization and serve it with onnxruntime (no PyTorch) as its own small service. Measure validation accuracy before and after; fall back to retraining DeBERTa-v3-small on Kaggle if it doesn't fit.
+- **The paid path:** Railway's Hobby plan ($5/month) with the Dockerfile and steps from the original Task P20 (Task P20 in `docs/superpowers/plans/phase2-plan.md` as of commit `33007e6`).
+- Free Postgres options: Railway Free (0.5 GB volume) or Neon Free (1 GB per project), neither needs a card.
+
 ## Considered, not chosen for now
 
 - **Automated attack testing for other people's agents:** a GitHub Action that attacks an agent on every change and reports attack success and utility.

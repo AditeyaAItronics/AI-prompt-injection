@@ -242,7 +242,7 @@ python -m bench.report                                               # writes re
 - [ ] **Python SDK** (`promptfirewall`) with ready-made **Google ADK** and **LangGraph** integrations
 - [ ] **Web dashboard** (React): decisions, stats, API keys, settings, false-positive feedback
 - [ ] **Chatbot playground:** an AI email assistant built with Google ADK. Flip the firewall off and watch a hidden attack succeed, flip it on and watch it get blocked, or plant your own malicious email
-- [ ] Deployed on Railway
+- [ ] Runs locally with one command (no hosted version for now)
 
 **Later**
 - An OpenAI-compatible proxy mode

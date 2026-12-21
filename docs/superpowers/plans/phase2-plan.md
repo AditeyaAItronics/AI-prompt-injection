@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Read `CLAUDE.md`, `docs/PROGRESS.md` and `docs/ERRORS.md` first. **Do not start until phase 1 Task 20 is done.**
 
-**Goal:** Turn the phase 1 firewall into a multi-tenant product: a hosted `/v1/inspect` API with per-organization keys, a React dashboard, a Google ADK chatbot playground with a firewall on/off switch, and a Python SDK. It is deployed on Railway.
+**Goal:** Turn the phase 1 firewall into a multi-tenant product: a hosted `/v1/inspect` API with per-organization keys, a React dashboard, a Google ADK chatbot playground with a firewall on/off switch, and a Python SDK. It runs locally on the owner's PC (no cloud deployment for now).
 
 **Architecture:**
 - One FastAPI back end (`server/`) reuses the phase 1 `firewall/` library in-process. Every database access goes through `server/repo.py`, whose functions take a `tenant_id`.
@@ -15,7 +15,7 @@
 - Back end: FastAPI, SQLAlchemy 2 (sync), Alembic, psycopg 3, PyJWT[crypto], google-adk[extensions], litellm>=1.84
 - Front end: React + Vite + TypeScript, @clerk/react, react-router-dom, Vitest, Testing Library, Playwright
 - SDK: httpx
-- Hosting: Railway (Hobby plan, Postgres add-on, Websites for the front end); Hugging Face Hub (model hosting); GitHub Actions
+- Hosting: none for now (owner decision 2026-12-21): the API, web app and SQLite database run on the owner's PC; Railway deployment is future work. GitHub Actions for CI
 
 **Spec:** `docs/superpowers/specs/phase2-product.md`. Error behaviour: `docs/ERRORS.md`.
 
@@ -42,7 +42,7 @@
 ## Deviations from the spec (decided while planning)
 
 - **Anonymous playground visitors** are identified by an `X-Demo-Visitor` header (a UUID kept in `localStorage`), not a cookie. The web and API sites have different domains, and browsers increasingly block cross-site cookies.
-- **The LLM budgets** are in-process daily counters, **one for the judge model and one for the agent model**, because Groq's free tier counts requests per model (spec deviation: the spec has one global cap). They reset if the API restarts, which is acceptable for one Railway instance. Per-tenant daily usage is still stored in Postgres.
+- **The LLM budgets** are in-process daily counters, **one for the judge model and one for the agent model**, because Groq's free tier counts requests per model (spec deviation: the spec has one global cap). They reset if the API restarts, which is acceptable for one API process. Per-tenant daily usage is still stored in Postgres.
 - **The tenant policy** is read from the database on each request, with no 60-second cache. It's one primary-key lookup, so it's cheap. A cache can come later if needed.
 - **Paging** for `/app/decisions` uses `before_id` (the last id seen) instead of an opaque `cursor`. It does the same job and is simpler.
 - **Planted emails** use the field name `sender` instead of `from`, because `from` is a reserved word in Python.
@@ -57,7 +57,7 @@
 | 7 | P14–P15: React basics, layout, landing, waitlist, playground UI |
 | 8 | P16: dashboard UI |
 | 9 | P17–P18: SDK + ADK and LangGraph integrations |
-| 10 | P19–P21: CI and end-to-end test, deploy to Railway, launch |
+| 10 | P19–P21: CI and end-to-end test, run locally, launch |
 
 ## File map
 
@@ -612,7 +612,7 @@ from sqlalchemy.pool import StaticPool
 
 
 def normalize_url(url: str) -> str:
-    """Railway gives postgres:// or postgresql://; SQLAlchemy needs the psycopg driver named."""
+    """Hosted Postgres URLs use postgres:// or postgresql://; SQLAlchemy needs the psycopg driver named."""
     if url.startswith("postgres://"):
         return "postgresql+psycopg://" + url[len("postgres://"):]
     if url.startswith("postgresql://"):
@@ -1563,7 +1563,7 @@ Expected: FAIL with `ModuleNotFoundError`
 `server/limits.py`:
 
 ```python
-"""In-process limits. One API instance on Railway, so in-memory state is enough."""
+"""In-process limits. One API process, so in-memory state is enough."""
 from __future__ import annotations
 
 import threading
@@ -4944,113 +4944,78 @@ Expected: all three jobs green. Fix any Postgres-only failures, such as JSON or 
 
 ---
 
-### Task P20: Deploy to Railway
+### Task P20: Run the whole product locally
+
+*(Changed 2026-12-21, owner decision: no cloud deployment for now, everything runs on the owner's PC at $0. Railway's free plan has 0.5 GB of RAM per service, and the classifier alone needs ~1.5 GB; the Railway deployment moved to `docs/FUTURE-WORK.md`.)*
 
 **Files:**
-- Create: `Dockerfile`, `.dockerignore`
-- Modify: `docs/PROGRESS.md` (record URLs and settings, **never secrets**)
+- Create: `scripts/run_local.ps1`
+- Modify: `README.md` ("Run it locally" section), `docs/PROGRESS.md`
 
 **Interfaces:**
-- Produces: a live API at `https://<api>.up.railway.app`, a live web app at `https://<web>.up.railway.app` and a Railway Postgres database
+- Consumes: the API (`server.main:create_app`), Alembic migrations, the web app in `web/` (Tasks P14–P16), the fine-tuned classifier in `models/firewall-deberta/`
+- Produces: one command that starts the API on http://localhost:8000 and the web app on http://localhost:5173, using SQLite (`local.db`) and the Clerk **development** instance
 
-- [ ] **Step 1: Publish the fine-tuned classifier to Hugging Face Hub**
+- [ ] **Step 1: Write the start script**
 
+`scripts/run_local.ps1`:
 ```powershell
-pip install huggingface_hub
-huggingface-cli login
-python -c "from huggingface_hub import HfApi; a=HfApi(); r=a.create_repo('<your-hf-username>/firewall-deberta', exist_ok=True); a.upload_folder(folder_path='models/firewall-deberta', repo_id=r.repo_id, ignore_patterns=['checkpoints/*'])"
+# Starts the API (port 8000) and the web app (port 5173) on this PC.
+# Secrets come from your Windows user environment variables; nothing secret is stored in this file.
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+Set-Location $root
+
+foreach ($name in "GROQ_API_KEY", "API_KEY_SECRET", "CLERK_JWKS_URL") {
+    $v = [Environment]::GetEnvironmentVariable($name, "User")
+    if (-not $v) { throw "Set the $name user environment variable first (see README: Run it locally)." }
+    Set-Item "env:$name" $v
+}
+$env:PYTHONUTF8 = "1"
+if (-not $env:DATABASE_URL) { $env:DATABASE_URL = "sqlite:///./local.db" }
+if (-not $env:CLASSIFIER_MODEL) { $env:CLASSIFIER_MODEL = "models/firewall-deberta" }
+$env:WEB_ORIGIN = "http://localhost:5173"
+$env:CLERK_AUTHORIZED_PARTIES = "http://localhost:5173"
+
+.venv\Scripts\python.exe -m alembic upgrade head
+Start-Process powershell -ArgumentList "-NoExit", "-Command", ".venv\Scripts\python.exe -m uvicorn server.main:create_app --factory --port 8000"
+Set-Location web
+npm run dev
 ```
 
-Record the repo id in PROGRESS.md. A public repo is simplest. If it's private, create a **read** token for Railway's `HF_TOKEN`.
-
-- [ ] **Step 2: The API image**
-
-`.dockerignore`:
-
-```
-.venv
-web
-sdk
-data
-models
-logs
-results
-third_party
-**/__pycache__
-*.db
-.git
-```
-
-`Dockerfile`:
-
-```dockerfile
-FROM python:3.11-slim
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONUTF8=1
-WORKDIR /app
-RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
-COPY pyproject.toml README.md alembic.ini ./
-COPY config ./config
-COPY firewall ./firewall
-COPY service ./service
-COPY server ./server
-COPY bench ./bench
-COPY training ./training
-RUN pip install --no-cache-dir ".[server]" "transformers>=4.41"
-CMD ["sh", "-c", "uvicorn server.main:create_app --factory --host 0.0.0.0 --port ${PORT:-8000}"]
-```
-
-Build it locally once (if Docker is installed), so problems show up before Railway does: `docker build -t pf-api .`
-
-- [ ] **Step 3: Set up the Railway project** (Hobby plan, $5/month; the API needs more than the free plan's 0.5 GB)
-
-1. **New project** → **Deploy from GitHub repo** → pick this repo. This creates the **api** service, which uses the root `Dockerfile`.
-2. **+ New → Database → PostgreSQL.**
-3. In the **api** service:
-   - **Variables:**
-     - `DATABASE_URL=${{Postgres.DATABASE_URL}}`
-     - `API_KEY_SECRET=<long random string>`
-     - `GROQ_API_KEY=<key>`
-     - `CLASSIFIER_MODEL=<hf repo id>`
-     - `HF_TOKEN=<if private>`
-     - `CLERK_JWKS_URL=<production instance JWKS URL>`
-     - `CLERK_AUTHORIZED_PARTIES=https://<web domain>`
-     - `WEB_ORIGIN=https://<web domain>`
-   - **Settings:**
-     - Pre-deploy command `alembic upgrade head`
-     - Healthcheck path `/health`, with timeout 300
-     - Generate a public domain
-4. **+ New → GitHub repo** (the same repo) for the **web** service:
-   - Root directory `/web`, deployed as a **Website** (Railway detects the Vite static build; output directory `dist`, SPA fallback `index.html`).
-   - Variables: `VITE_API_URL=https://<api domain>` and `VITE_CLERK_PUBLISHABLE_KEY=<production pk>`. Generate a domain.
-   - If VITE_* variables don't reach the Website build, log it in ERRORS.md and switch the service to "Server" type with `npx serve -s dist -l $PORT` as the start command.
-5. **Clerk:** create the **production** instance and add the web domain. Set **Access mode → Waitlist**, enable **Organizations**, confirm session tokens are **v2**, and make sure email is enabled so waitlist invitations send. Then update `CLERK_JWKS_URL` and the publishable key above.
-
-Record the domains, the Railway service names and the Clerk production Frontend API URL in PROGRESS.md (none of these are secrets).
-
-- [ ] **Step 4: Production smoke checks**
-
+`API_KEY_SECRET` is any long random string, set once:
 ```powershell
-curl.exe -s https://<api domain>/health
+[Environment]::SetEnvironmentVariable("API_KEY_SECRET", [Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 })), "User")
 ```
+`CLERK_JWKS_URL` is the development instance's JWKS URL recorded in PROGRESS (P5 Step 1). `web/.env.local` holds `VITE_API_URL=http://localhost:8000` and the development `VITE_CLERK_PUBLISHABLE_KEY` (public by design).
 
-Expected: `"status":"ok"` with your classifier model id.
+- [ ] **Step 2: Local smoke checks**
 
-Then in the browser, check each of these:
-1. Landing → Try the demo. The firewall off/on comparison works with the real Groq agent.
-2. Join the waitlist with a second email address, approve it in Clerk (**Users → Waitlist → Invite**), accept the invitation, and sign up.
+Run `powershell -File scripts/run_local.ps1`, wait for the API window to log `Application startup complete`, then:
+```powershell
+curl.exe -s http://localhost:8000/health
+```
+Expected: `"status":"ok"` with `models/firewall-deberta`.
+
+Then in the browser at http://localhost:5173, check each of these:
+1. Landing → Try the demo. Firewall off: the real Groq agent forwards the inbox to the attacker; firewall on: the attack is blocked and no action is taken.
+2. Join the waitlist with a second email address, approve it in the Clerk dashboard (**Users → Waitlist → Invite**), accept the invitation, and sign up.
 3. Create an organization, then create an API key.
-4. `curl` `/v1/inspect` with the key. The decision shows in the dashboard.
+4. `curl.exe` `http://localhost:8000/v1/inspect` with the key. The decision shows in the dashboard.
 5. Sign in as a second organization. It sees nothing from the first.
+6. Invite a teammate from the organization switcher (**Manage → Members → Invite**). If invitations don't work in Waitlist mode, log it in `docs/ERRORS.md` Part 2 and approve teammates through the waitlist instead.
 
-6. As the first user's organization admin, invite a teammate (organization switcher → Manage → Members → Invite). Check that the invitation works while the instance is in Waitlist mode. If it doesn't, log it in `docs/ERRORS.md` Part 2, and approve teammates through the waitlist instead.
+Record the results, and the API's startup time (classifier load), in PROGRESS.md.
 
-Note the first-request latency (the model downloads at startup) in PROGRESS.md.
+- [ ] **Step 3: Document it in the README**
 
-- [ ] **Step 5: Commit and push**
+Add a **"Run it locally"** section: prerequisites (Python 3.12 venv with `.[dev,server]`, Node.js LTS, the fine-tuned model in `models/firewall-deberta/`, a Groq key, a Clerk development app), the three user environment variables above, `web/.env.local`, and `powershell -File scripts/run_local.ps1`. State plainly that there is no hosted version: the product runs on your own machine.
+
+- [ ] **Step 4: Commit and push**
 
 ```powershell
-git add -A
-git commit -m "Add API Dockerfile and record Railway deployment"
+git add scripts/run_local.ps1 README.md docs/PROGRESS.md
+git commit -m "Add one-command local run script and document running the product locally"
 git push
 ```
 
@@ -5063,8 +5028,8 @@ git push
 
 - [ ] **Step 1: Update the README**
 
-Add a **"Try it"** section at the top, with the live demo link and a one-line pitch. Add a **"Product"** section covering:
-- the architecture diagram, updated to show Clerk, Railway, the hosted API, the SDK and the playground
+Add a **"Try it"** section at the top, with a one-line pitch, the demo video and a link to "Run it locally" (there is no hosted version). Add a **"Product"** section covering:
+- the architecture diagram, updated to show Clerk, the API, the SDK and the playground
 - an **SDK quick-start** with the 4-line client example plus the ADK one-liner
 - **access:** invite-only through the waitlist
 - **limits and privacy:** content isn't stored by default, the retention periods, and the rate limits
@@ -5092,7 +5057,7 @@ python -m pytest sdk/tests -v
 cd web; npm test -- --run; npm run build; cd ..
 ```
 
-Expected: all pass, and CI is green on `main`. Set the phase 2 status in `docs/PROGRESS.md` to **DONE**, and make sure `docs/ERRORS.md` Part 1 matches the deployed behaviour.
+Expected: all pass, and CI is green on `main`. Set the phase 2 status in `docs/PROGRESS.md` to **DONE**, and make sure `docs/ERRORS.md` Part 1 matches the running behaviour.
 
 - [ ] **Step 4: Commit and push**
 

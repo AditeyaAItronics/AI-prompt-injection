@@ -44,7 +44,7 @@ class PlaygroundAgent:
 
     def __init__(self, model: str, after_tool_callback):
         # LiteLLM downloads a price list from GitHub at import unless told to use its bundled copy;
-        # that download timed out locally and would slow every Railway start.
+        # that download timed out locally and would slow every start.
         os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
         from google.adk.agents import LlmAgent
         from google.adk.models.lite_llm import LiteLlm
