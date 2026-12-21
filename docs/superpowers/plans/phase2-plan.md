@@ -816,7 +816,7 @@ git push
   - `get_usage(db, tenant_id) -> Usage | None` (today)
   - `server.policy.policy_from_settings(s: TenantSettings) -> Policy`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/server/test_repo.py`:
 
@@ -893,12 +893,12 @@ def test_stats_and_usage(db):
     assert (u.requests, u.judge_calls) == (3, 1)
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/server/test_repo.py -v`
 Expected: FAIL with `AttributeError: module 'server.repo' has no attribute 'get_or_create_tenant_for_org'`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `server/policy.py`:
 
@@ -1075,12 +1075,12 @@ def increment_usage(db: Session, tenant_id: uuid.UUID, requests: int = 0, judge_
     return u
 ```
 
-- [ ] **Step 4: Run the tests and check they pass**
+- [x] **Step 4: Run the tests and check they pass**
 
 Run: `python -m pytest tests/server -v`
 Expected: all pass
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A

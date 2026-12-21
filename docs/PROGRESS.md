@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **Phase 2, Task P3: Repository layer (tenants, settings, decisions, usage)** (`docs/superpowers/plans/phase2-plan.md`). P1 and P2 are done, and the review after P1–P2 is recorded in the session log (2026-12-21).
+**Next task:** **Phase 2, Task P4: API keys** (`docs/superpowers/plans/phase2-plan.md`). P1–P3 are done (2026-12-21); the next two-task review is due after P4.
 **Blockers:** none
 
 ## Task status
@@ -44,7 +44,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 |---|---|
 | P1 Engine per-call policy | done |
 | P2 Server foundation (settings, DB, Alembic) | done |
-| P3 Repository layer | todo |
+| P3 Repository layer | done |
 | P4 API keys | todo |
 | P5 Clerk auth + dependencies | todo |
 | P6 Limits | todo |
@@ -291,6 +291,7 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-21 | Phase 2 Task P3 done: tenant-scoped `server/repo.py` (tenants, settings with validation, decisions with optional content storage, feedback, 7-day stats, daily usage) and `server/policy.py` (`policy_from_settings`). Deviation for reuse: the p50/p95 latency code already existed in `bench/report.py`, so `latency_stats` moved to the new `firewall/metrics.py`; `bench/report.py` re-exports it (same public name) and `repo.stats` calls it. `results/summary.md` regenerates byte-identical. 135 tests pass; review script finds no problems. |
 | 2026-12-21 | Review after Tasks P1–P2: 126 tests pass (all phase 1 tests unchanged); `scripts/review.py` now also scans `server/` (skipping generated Alembic files) and tracks the new server modules' public names; no long files or functions, no duplicate blocks. Nothing to fix. |
 | 2026-12-21 | Phase 2 Task P2 done: `server/` package with `ServerSettings.from_env()`, 7 SQLAlchemy models, `normalize_url`/`make_engine`/`make_session_factory`, the first `create_app` (CORS, 503 on database errors, demo tenant created at start-up, `/health`), a stub `ClerkVerifier`, and the Alembic setup with the initial migration (`alembic check` clean; downgrade and upgrade both tested on SQLite). Installing the `server` extra downgraded huggingface-hub and broke transformers; fixed by pinning litellm >= 1.114 (see ERRORS). |
 | 2026-12-21 | Phase 2 Task P1 done: `Policy` (thresholds, judge on/off, failure verdicts) can be passed per call to `Firewall.inspect`; `Firewall.default_policy()` reproduces the config, so phase 1 behaviour is unchanged. `InspectResponse.judge_unavailable` is true when any judge call failed. 122 tests pass; review script finds no problems; `Policy` added to its API table. |
