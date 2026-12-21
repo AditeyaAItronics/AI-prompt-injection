@@ -4360,7 +4360,7 @@ git push
   - `sanitize_strings(obj, fn, min_len=20)`, an SDK-local copy that has no server dependency
   - `UNAVAILABLE_NOTICE`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `sdk/tests/test_client.py`:
 
@@ -4412,7 +4412,7 @@ def test_sanitize_strings():
     assert sanitize_strings("x" * 25, lambda s: "Y") == "Y"
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 ```powershell
 python -m pytest sdk/tests -v
@@ -4420,7 +4420,7 @@ python -m pytest sdk/tests -v
 
 Expected: FAIL with `ModuleNotFoundError: No module named 'promptfirewall'`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `sdk/pyproject.toml`:
 
@@ -4572,16 +4572,16 @@ print(result.verdict, result.sanitized_content)
 See `examples/` for Google ADK and LangGraph integrations.
 ````
 
-- [ ] **Step 4: Run the tests and check they pass**
+- [x] **Step 4: Run the tests and check they pass**
 
 ```powershell
 pip install -e "sdk[dev]"
 python -m pytest sdk/tests -v
 ```
 
-Expected: 9 passed
+Expected: 8 passed *(the plan said 9; the tests above add up to 8: 1 + 5 parametrized + 1 + 1)*
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A

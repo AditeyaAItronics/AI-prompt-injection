@@ -82,6 +82,10 @@ API = {
     "server.firewall_service": {"FirewallService": ["firewall", "session_factory", "budget"], "build_firewall": ["settings"]},
     "server.inspect_api": {"router": None},
     "server.cleanup": {"run_once": ["session_factory"], "loop": ["session_factory", "interval_s"]},
+    "promptfirewall": {"FirewallClient": ["api_key", "base_url", "timeout_s", "http_client"],
+                       "InspectResult": None, "FirewallError": None, "FirewallUnavailable": None,
+                       "FirewallAuthError": None, "FirewallRateLimited": ["message", "retry_after"],
+                       "sanitize_strings": ["obj", "fn", "min_len"], "UNAVAILABLE_NOTICE": None},
     "server.limits": {"RateLimiter": None, "LLMBudget": ["daily_limit"], "seconds_until_utc_midnight": ["now"]},
     "training.jsonl": {"read_jsonl": ["path"], "write_jsonl": ["path", "rows"], "write_json": ["path", "obj"]},
     "training.contamination": {"ContaminationGuard": ["texts", "n", "min_words"], "tokens": ["text"], "ngrams": ["words", "n"]},
@@ -98,6 +102,8 @@ problems = []
 print("== 1. Public API ==")
 for mod_name, names in API.items():
     base = Path(mod_name.replace(".", "/"))
+    if mod_name.startswith("promptfirewall"):
+        base = Path("sdk") / base  # the SDK is its own package under sdk/
     if not (base.with_suffix(".py").exists() or (base / "__init__.py").exists()):
         print(f"  --  {mod_name} (skipped: not built yet)")
         continue  # a module may be a file or a package
@@ -113,7 +119,8 @@ for mod_name, names in API.items():
     print(f"  ok  {mod_name}")
 
 print("== 2. Lengths ==")
-src = sorted(p for d in ("firewall", "service", "bench", "training", "server") for p in Path(d).rglob("*.py")
+src = sorted(p for d in ("firewall", "service", "bench", "training", "server", "sdk/promptfirewall")
+             for p in Path(d).rglob("*.py")
              if "migrations" not in p.parts)  # Alembic files are generated
 for p in src:
     text = p.read_text(encoding="utf-8")
@@ -137,7 +144,9 @@ for p in src:
         block = lines[i:i + 4]
         if sum(1 for l in block if l and not l.startswith(("#", "from ", "import ", '"""', ")", "]", "}"))) < 4:
             continue
-        windows["\n".join(block)].append(f"{p}:{i + 1}")
+        # the SDK is a separate package that must not import the server, so copies across that line are allowed
+        package = "sdk" if p.parts[0] == "sdk" else "main"
+        windows[(package, "\n".join(block))].append(f"{p}:{i + 1}")
 dups = {k: v for k, v in windows.items() if len(v) > 1}
 for k, v in dups.items():
     problems.append("DUPLICATE block at " + ", ".join(v))
