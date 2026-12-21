@@ -1661,7 +1661,7 @@ git push
   - `POST /v1/inspect`, whose body is phase 1's `InspectRequest` and whose response is `InspectResponse`
   - app state `firewall_service`, `judge_budget`, `agent_budget`, `limiter`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/server/test_inspect_api.py`:
 
@@ -1733,12 +1733,12 @@ def test_agent_budget_is_separate_from_judge_budget(app, client, session_factory
     assert r.json().get("judge_unavailable") is not True
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/server/test_inspect_api.py -v`
 Expected: FAIL (`/v1/inspect` returns 404)
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `server/firewall_service.py`:
 
@@ -1866,12 +1866,12 @@ In `server/main.py`:
                 "agent_budget_remaining": app.state.agent_budget.remaining()}
 ```
 
-- [ ] **Step 4: Run the tests and check they pass**
+- [x] **Step 4: Run the tests and check they pass**
 
 Run: `python -m pytest tests/server -v`
 Expected: all pass
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A

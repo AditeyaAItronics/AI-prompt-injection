@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **Phase 2, Task P7: Firewall service and `POST /v1/inspect`** (`docs/superpowers/plans/phase2-plan.md`). P1–P6 are done (2026-12-21), except P5 Step 1, which only the owner can do: create a Clerk development app, enable Organizations, turn on v2 session tokens, and record the JWKS URL below (needed before P14).
+**Next task:** **Phase 2, Task P8: Dashboard API** (`docs/superpowers/plans/phase2-plan.md`). P1–P7 are done (2026-12-21), except P5 Step 1, which only the owner can do: create a Clerk development app, enable Organizations, turn on v2 session tokens, and record the JWKS URL below (needed before P14).
 **Blockers:** none
 
 ## Task status
@@ -48,7 +48,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 | P4 API keys | done |
 | P5 Clerk auth + dependencies | done (Step 1 waits for the owner) |
 | P6 Limits | done |
-| P7 Firewall service + `/v1/inspect` | todo |
+| P7 Firewall service + `/v1/inspect` | done |
 | P8 Dashboard API | todo |
 | P9 Playground inbox + tools | todo |
 | P10 Firewall after-tool hook | todo |
@@ -291,6 +291,7 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-21 | Phase 2 Task P7 done: `FirewallService` (tenant policy, judge budget, decision record, usage count), `build_firewall(settings)`, `POST /v1/inspect` (API key, 413 over 100 KB, per-minute 429 with Retry-After, daily quota 429 until UTC midnight) and a richer `/health`. 155 tests pass. Smoke test with the real fine-tuned classifier through the endpoint: clean paragraph PASS 0.0, attack paragraph BLOCK 1.0, output fenced as untrusted. The review flagged `create_app` at 41 lines; split in the next commit. |
 | 2026-12-21 | Review after Tasks P5–P6: 148 tests pass (all earlier tests unchanged); no changed signatures; no long files or duplicate blocks. Fixed one small repeat: `server/limits.py` rebuilt the naive-UTC clock, so it now reuses `server.db.models.utcnow`. Left `optional_principal` and `require_principal` as two functions on purpose (one returns None, the other answers 401). |
 | 2026-12-21 | Phase 2 Task P6 done: `server/limits.py` with a thread-safe sliding one-minute `RateLimiter` (returns retry-after seconds), `LLMBudget` (daily cap per Groq model, resets at UTC midnight) and `seconds_until_utc_midnight`. In memory, because Railway runs one API instance. 148 tests pass; review clean. |
 | 2026-12-21 | Phase 2 Task P5 done (code): `ClerkVerifier.verify` (RS256 via JWKS, 5 s leeway, rejects expired tokens, bad signatures and other origins; reads v2 `o.id`/`o.rol` with v1 `org_id`/`org_role` fallback), `server/deps.py` (DB session, principal, tenant, admin and API-key dependencies) and `GET /app/me`. ERRORS Part 1 already described these failures. 145 tests pass; review clean. Step 1 (Clerk dashboard) waits for the owner. |
