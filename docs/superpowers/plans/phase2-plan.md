@@ -4817,7 +4817,7 @@ git push
 **Interfaces:**
 - Produces: CI jobs `backend` (SQLite + Postgres), `sdk` and `web` (tests + build). `npm run e2e` runs locally against a scripted-agent API.
 
-- [ ] **Step 1: The CI workflow**
+- [x] **Step 1: The CI workflow**
 
 `.github/workflows/ci.yml`:
 
@@ -4871,7 +4871,7 @@ jobs:
           VITE_CLERK_PUBLISHABLE_KEY: pk_test_placeholder
 ```
 
-- [ ] **Step 2: The Playwright smoke test**
+- [x] **Step 2: The Playwright smoke test**
 
 ```powershell
 cd web
@@ -4930,7 +4930,7 @@ Before running, initialise the e2e database: `$env:DATABASE_URL="sqlite:///./e2e
 Run: `cd web; npm run e2e`
 Expected: 1 passed. The test is local-only; CI runs the unit tests and the build, not e2e, because e2e needs a Clerk key.
 
-- [ ] **Step 3: Push and check CI**
+- [x] **Step 3: Push and check CI**
 
 ```powershell
 cd ..
