@@ -1,4 +1,4 @@
-"""Protect a Google ADK agent with the firewall. Needs: pip install "google-adk[extensions]" "litellm>=1.114"
+"""Protect a Google ADK agent with the firewall. Needs: pip install "google-adk>=2.17" "litellm>=1.114"
 Env: GROQ_API_KEY, PF_API_KEY, PF_BASE_URL (e.g. http://127.0.0.1:8000)."""
 import asyncio
 import os

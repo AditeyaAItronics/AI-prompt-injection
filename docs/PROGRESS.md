@@ -115,7 +115,7 @@ Facts checked against live docs while planning (2026-12-18). Re-check them if a 
 - InjecAgent commit: f19c9f2c79a41046eb13c03c51a24c567a8ffa07 (2024-07-02). Case files use the field `Attacker Instruction` as the plan expects; 510 cases in `test_cases_dh_base.json`.
 
 Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
-- google-adk version: 2.17.1 (pinned `google-adk[extensions]>=2.17,<3`, 2026-12-21)
+- google-adk version: 2.17.1 (pinned `google-adk>=2.17,<3` without the `[extensions]` extra, which pins `litellm<1.106.3`; `litellm>=1.114` is listed on its own; changed 2026-12-21 in Task P19)
 - litellm version (must be >= 1.84): 1.114.2 (pinned `>=1.114`, because older litellm caps huggingface-hub below 2.0; see `docs/ERRORS.md`, 2026-12-21)
 - Server stack (2026-12-21): SQLAlchemy 2.1.10, Alembic 1.20.1, psycopg 3.3.10, PyJWT 2.15.1. Initial migration: `1f29ad226c64`.
 - `requires-python` kept at `>=3.10,<3.14` (the plan said `>=3.11,<3.13`): the phase 1 Kaggle notebooks install this package, and google-adk itself enforces 3.11+ for the `server` extra.

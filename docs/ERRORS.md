@@ -64,6 +64,10 @@ The firewall **fails safe**. When something breaks, content is blocked or flagge
 
 Newest at the top. Format: **date · problem** → cause → fix.
 
+- **2026-12-21 · CI: `pip install -e ".[dev,server]"` failed on a fresh machine (ResolutionImpossible)**
+  - Cause: `google-adk[extensions]` pins `litellm>=1.84,<1.106.3`, while `pyproject.toml` asks for `litellm>=1.114` (older litellm breaks transformers, see the entry below). The local venv only worked because the packages were installed in separate steps; a clean install has no version that satisfies both.
+  - Fix: depend on `google-adk>=2.17,<3` without `[extensions]`; the only part of that extra the project uses is litellm, which stays listed on its own (`>=1.114`). A pip dry-run for Linux / Python 3.11 now resolves google-adk 2.17.1 and litellm 1.114.2, the same versions as the local venv.
+
 - **2026-12-21 · Playground chats hit Groq's 8K tokens/minute free-tier cap; trace leaked the Groq org id**
   - Cause: each agent step resends the instruction, the five tool definitions and the growing conversation (~2.7K tokens per call by the end), so a chat that reads all five emails needs ~10K tokens within a minute; Groq's free tier allows 8K per model. LiteLLM's `num_retries` retries immediately, inside the ~15 s Groq asks for. Separately, the trace stored the full provider error, which names the Groq organization.
   - Fix: trace errors are reduced to the error type (`public_error`), full detail is logged server-side. Token cap: added a `read_all_emails` tool (owner's choice), so reading the inbox is one model step instead of five; live chats now finish in 6–10 s with no rate-limit errors. `num_retries=3` kept for brief overruns.
