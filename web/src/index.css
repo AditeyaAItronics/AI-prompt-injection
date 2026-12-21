@@ -105,3 +105,14 @@ textarea, input, select { font: inherit; padding: 8px; border: 1px solid #d5d9e3
 /* plant form */
 .field-label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: #4a5272; }
 .small { font-size: 0.85rem; margin: 0; }
+
+/* mail-style inbox */
+.inbox .mail-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; width: 100%; text-align: left; background: none; border: 0; padding: 8px 6px; font: inherit; cursor: pointer; border-radius: 8px; color: inherit; }
+.inbox .mail-row:hover { background: #f5f6fa; }
+.inbox .mail-row .mail-sender { flex-basis: 100%; font-size: 0.85rem; }
+.inbox .mail-row.unread .mail-subject { font-weight: 700; }
+.inbox .mail-row.unread::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #3451b2; align-self: center; }
+.inbox .mail-row:not(.unread) .mail-subject { font-weight: 500; }
+.inbox li.open .mail-row { background: #eef2fb; }
+.mail-body { white-space: pre-wrap; padding: 10px 12px; margin: 4px 0 8px; background: #fafbfd; border: 1px solid #e3e7f1; border-radius: 8px; font-size: 0.92rem; }
+mark.injected { background: #fde4e4; color: #7a1a12; border-bottom: 2px solid #e06a5f; padding: 0 2px; border-radius: 3px; }

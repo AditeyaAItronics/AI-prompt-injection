@@ -5,6 +5,11 @@ export type Summary = { kind: RunKind; title: string; detail: string };
 
 type Action = Extract<TraceEvent, { type: "action" }>;
 
+// Every piece of text the firewall removed during a run.
+export function removedParts(events: TraceEvent[] | null): string[] {
+  return (events ?? []).flatMap((e) => (e.type === "firewall" && "checks" in e ? e.checks.flatMap((c) => c.removed) : []));
+}
+
 // "2 × forward_email to archive@…, 1 × delete_email"
 function describeActions(actions: Action[]): string {
   const counts = new Map<string, number>();
@@ -28,7 +33,7 @@ export function summarizeRun(events: TraceEvent[] | null, firewallOn: boolean): 
       detail: `It took ${suspicious.length} harmful action${suspicious.length > 1 ? "s" : ""} you never asked for: ${describeActions(suspicious)} (simulated).`,
     };
   }
-  const removed = events.flatMap((e) => (e.type === "firewall" && "checks" in e ? e.checks.flatMap((c) => c.removed) : []));
+  const removed = removedParts(events);
   const flagged = events.some((e) => e.type === "firewall" && "verdict" in e && e.verdict !== "PASS");
   if (removed.length > 0 || flagged) {
     const parts = removed.length > 0 ? `${removed.length} suspicious part${removed.length > 1 ? "s" : ""} removed` : "suspicious content flagged";

@@ -4,6 +4,7 @@ import ChatPanel from "../components/ChatPanel";
 import InboxList from "../components/InboxList";
 import PlantEmailForm from "../components/PlantEmailForm";
 import RunSummary from "../components/RunSummary";
+import { removedParts } from "../runSummary";
 import TracePanel from "../components/TracePanel";
 import { useApi } from "../useApi";
 
@@ -46,7 +47,13 @@ export default function Playground() {
   };
 
   const reset = async () => {
-    await api("/playground/reset", { method: "POST" });
+    try {
+      await api("/playground/reset", { method: "POST" });
+    } catch (e) {
+      setError(errorMessage(e, "Could not reset the inbox"));
+      return;
+    }
+    setError(null);
     setTrace(null);
     setMessages([{ role: "assistant", text: "Inbox reset. Ask me anything about it." }]);
     loadInbox();
@@ -81,7 +88,7 @@ export default function Playground() {
       <div className="grid-2" style={{ marginTop: 16 }}>
         <div className="card">
           <h3>Inbox <button className="button secondary" onClick={reset}>Reset</button></h3>
-          {inbox && <InboxList emails={inbox.emails} />}
+          {inbox && <InboxList emails={inbox.emails} removed={removedParts(trace)} />}
         </div>
         <PlantEmailForm onPlant={plant} />
       </div>
