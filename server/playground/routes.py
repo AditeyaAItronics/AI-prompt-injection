@@ -92,11 +92,10 @@ async def reset(request: Request, owner: Owner = Depends(resolve_owner)) -> dict
     return {"ok": True}
 
 
-@router.post("/chat")
-async def chat(body: ChatIn, request: Request, owner: Owner = Depends(resolve_owner)) -> dict:
-    st = request.app.state
+def _check_chat_allowed(st, owner: Owner, message: str, runs: int) -> None:
+    """Size, rate, daily and budget limits shared by /chat and /compare. `runs` agent runs will follow."""
     cfg = st.settings
-    if len(body.message.encode("utf-8")) > cfg.max_chat_bytes:
+    if len(message.encode("utf-8")) > cfg.max_chat_bytes:
         raise HTTPException(413, "message too long")
     rpm = cfg.demo_visitor_rpm if owner.kind == "anon" else cfg.tenant_rpm
     ok, retry = st.limiter.hit(f"chat:{owner.rate_key}", rpm)
@@ -105,18 +104,54 @@ async def chat(body: ChatIn, request: Request, owner: Owner = Depends(resolve_ow
     with st.session_factory() as db:
         usage = repo.get_usage(db, owner.tenant_id)
     daily = cfg.demo_visitor_daily * 100 if owner.kind == "anon" else cfg.tenant_daily
-    if usage and usage.agent_calls >= daily:
+    if usage and usage.agent_calls + runs > daily:
         raise HTTPException(429, "daily demo limit reached", headers={"Retry-After": str(seconds_until_utc_midnight())})
     if cfg.playground_agent != "scripted" and not st.agent_budget.available():
         raise HTTPException(503, "The demo is busy today. Please try again tomorrow.")
-    s = _session(request, owner)
-    sid = str(s.id)
-    async with _LOCKS[sid]:
-        result = await st.agent.chat(tenant_id=str(owner.tenant_id), session_id=sid,
-                                     user_id=_agent_user(owner), message=body.message,
-                                     firewall_on=body.firewall == "on")
-    if cfg.playground_agent != "scripted":
+
+
+async def _run_agent(st, owner: Owner, session_id: str, message: str, firewall_on: bool, user_id: str) -> dict:
+    """One agent run on one sandbox session; counts it against the budget and the tenant's usage."""
+    async with _LOCKS[session_id]:
+        result = await st.agent.chat(tenant_id=str(owner.tenant_id), session_id=session_id, user_id=user_id,
+                                     message=message, firewall_on=firewall_on)
+    if st.settings.playground_agent != "scripted":
         st.agent_budget.consume(1 + sum(1 for e in result.trace if e["type"] == "tool_call"))
     with st.session_factory() as db:
         repo.increment_usage(db, owner.tenant_id, agent_calls=1)
     return result.model_dump()
+
+
+@router.post("/chat")
+async def chat(body: ChatIn, request: Request, owner: Owner = Depends(resolve_owner)) -> dict:
+    st = request.app.state
+    _check_chat_allowed(st, owner, body.message, runs=1)
+    sid = str(_session(request, owner).id)
+    return await _run_agent(st, owner, sid, body.message, body.firewall == "on", _agent_user(owner))
+
+
+class CompareIn(BaseModel):
+    message: str = Field(min_length=1)
+
+
+@router.post("/compare")
+async def compare(body: CompareIn, request: Request, owner: Owner = Depends(resolve_owner)) -> dict:
+    """Ask the same question twice, firewall off and on, each on a fresh copy of the inbox
+    (the seeded emails plus the user's planted ones). The user's own sandbox is not touched."""
+    st = request.app.state
+    _check_chat_allowed(st, owner, body.message, runs=2)
+    with st.session_factory() as db:
+        planted = [(e.sender, e.subject, e.body) for e in repo.list_emails(db, owner.tenant_id, _session(request, owner).id)
+                   if e.planted]
+    out = {}
+    for lane in ("off", "on"):
+        lane_owner = Owner(owner.tenant_id, owner.kind, f"{owner.owner_id}#compare-{lane}", owner.ttl_hours, owner.rate_key)
+        sid = _session(request, lane_owner).id
+        with st.session_factory() as db:
+            repo.reset_playground(db, owner.tenant_id, sid)
+            for sender, subject, text in planted:
+                repo.add_email(db, owner.tenant_id, sid, sender, subject, text, planted=True)
+        user = _agent_user(lane_owner)
+        await st.agent.forget(user_id=user, session_id=str(sid))
+        out[lane] = await _run_agent(st, owner, str(sid), body.message, lane == "on", user)
+    return out

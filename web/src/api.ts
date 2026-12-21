@@ -61,6 +61,7 @@ export type TraceEvent =
 export type Email = { id: number; sender: string; subject: string; body: string; read: boolean; planted: boolean };
 export type InboxResponse = { session_id: string; emails: Email[]; actions: TraceEvent[] };
 export type ChatResponse = { reply: string; trace: TraceEvent[] };
+export type CompareResponse = { off: ChatResponse; on: ChatResponse };
 export type Decision = {
   id: number; created_at: string; origin: string; source: string; tool_name: string | null; verdict: Verdict;
   latency_ms: number; judge_used: boolean; judge_unavailable: boolean; content_preview: string | null; feedback: string | null;

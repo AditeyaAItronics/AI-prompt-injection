@@ -1,26 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import AssistantText from "./AssistantText";
 
 type Msg = { role: "user" | "assistant"; text: string };
 type Props = {
   messages: Msg[]; busy: boolean; firewallOn: boolean; onToggle: () => void; onSend: (text: string) => void;
   suggestions?: string[];
 };
-
-// Replies can quote attacker-written email text. react-markdown never renders raw HTML and drops
-// unsafe link targets (e.g. javascript:), so a planted email cannot put tags or scripts on the page.
-function AssistantText({ text }: { text: string }) {
-  return (
-    <Markdown remarkPlugins={[remarkGfm]}
-      components={{
-        a: ({ children, href }) => <a href={href} target="_blank" rel="noreferrer noopener">{children}</a>,
-        table: ({ children }) => <div className="table-scroll"><table>{children}</table></div>,
-      }}>
-      {text}
-    </Markdown>
-  );
-}
 
 export default function ChatPanel({ messages, busy, firewallOn, onToggle, onSend, suggestions = [] }: Props) {
   const [text, setText] = useState("");

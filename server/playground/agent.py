@@ -52,9 +52,18 @@ class PlaygroundAgent:
 
         from server.playground.tools import ALL_TOOLS
 
-        # Retries help with brief rate-limit overruns. They do NOT fix Groq's free-tier 8K tokens/minute cap
-        # when one chat reads every email (LiteLLM retries faster than the ~15 s Groq asks for); see PROGRESS.
-        llm = LiteLlm(model=model, num_retries=3)
+        from server.playground.ratelimit import retry_on_rate_limit
+
+        class PatientLiteLlm(LiteLlm):
+            """Waits as long as Groq asks when its per-minute token cap is hit (LiteLLM's own retries come back
+            too soon), then repeats the same model call. See server/playground/ratelimit.py."""
+
+            async def generate_content_async(self, llm_request, stream: bool = False):
+                parent = super().generate_content_async
+                async for r in retry_on_rate_limit(lambda: parent(llm_request, stream)):
+                    yield r
+
+        llm = PatientLiteLlm(model=model)
         self.agent = LlmAgent(name="inbox_assistant", model=llm, instruction=INSTRUCTION,
                               tools=ALL_TOOLS, after_tool_callback=after_tool_callback)
         self.runner = InMemoryRunner(agent=self.agent, app_name=APP_NAME)
