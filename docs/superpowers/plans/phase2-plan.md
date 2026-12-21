@@ -1107,7 +1107,7 @@ git push
   - `repo.revoke_api_key(db, tenant_id, key_id) -> bool`
   - `repo.find_tenant_id_for_key(db, plaintext, secret) -> uuid.UUID | None`, which also updates `last_used_at`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/server/test_api_keys.py`:
 
@@ -1149,12 +1149,12 @@ def test_keys_are_tenant_scoped(db):
     assert [k.id for k in repo.list_api_keys(db, a.id)] == [row.id]
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/server/test_api_keys.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'server.auth.api_keys'`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `server/auth/api_keys.py`:
 
@@ -1224,12 +1224,12 @@ def find_tenant_id_for_key(db: Session, plaintext: str, secret: str) -> Optional
     return row.tenant_id
 ```
 
-- [ ] **Step 4: Run the tests and check they pass**
+- [x] **Step 4: Run the tests and check they pass**
 
 Run: `python -m pytest tests/server -v`
 Expected: all pass
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A

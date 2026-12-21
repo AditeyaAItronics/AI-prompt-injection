@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **Phase 2, Task P4: API keys** (`docs/superpowers/plans/phase2-plan.md`). P1–P3 are done (2026-12-21); the next two-task review is due after P4.
+**Next task:** **Phase 2, Task P5: Clerk authentication and request dependencies** (`docs/superpowers/plans/phase2-plan.md`). P1–P4 are done (2026-12-21).
 **Blockers:** none
 
 ## Task status
@@ -45,7 +45,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 | P1 Engine per-call policy | done |
 | P2 Server foundation (settings, DB, Alembic) | done |
 | P3 Repository layer | done |
-| P4 API keys | todo |
+| P4 API keys | done |
 | P5 Clerk auth + dependencies | todo |
 | P6 Limits | todo |
 | P7 Firewall service + `/v1/inspect` | todo |
@@ -291,6 +291,7 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-21 | Phase 2 Task P4 done: `server/auth/api_keys.py` (`pf_live_` + 32 random URL-safe characters; only an HMAC-SHA256 of the key is stored, compared in constant time) and tenant-scoped `create_api_key` / `list_api_keys` / `revoke_api_key` / `find_tenant_id_for_key` in `server/repo.py`. The plaintext key is returned once at creation and never stored. 138 tests pass; review script finds no problems. |
 | 2026-12-21 | Phase 2 Task P3 done: tenant-scoped `server/repo.py` (tenants, settings with validation, decisions with optional content storage, feedback, 7-day stats, daily usage) and `server/policy.py` (`policy_from_settings`). Deviation for reuse: the p50/p95 latency code already existed in `bench/report.py`, so `latency_stats` moved to the new `firewall/metrics.py`; `bench/report.py` re-exports it (same public name) and `repo.stats` calls it. `results/summary.md` regenerates byte-identical. 135 tests pass; review script finds no problems. |
 | 2026-12-21 | Review after Tasks P1–P2: 126 tests pass (all phase 1 tests unchanged); `scripts/review.py` now also scans `server/` (skipping generated Alembic files) and tracks the new server modules' public names; no long files or functions, no duplicate blocks. Nothing to fix. |
 | 2026-12-21 | Phase 2 Task P2 done: `server/` package with `ServerSettings.from_env()`, 7 SQLAlchemy models, `normalize_url`/`make_engine`/`make_session_factory`, the first `create_app` (CORS, 503 on database errors, demo tenant created at start-up, `/health`), a stub `ClerkVerifier`, and the Alembic setup with the initial migration (`alembic check` clean; downgrade and upgrade both tested on SQLite). Installing the `server` extra downgraded huggingface-hub and broke transformers; fixed by pinning litellm >= 1.114 (see ERRORS). |
