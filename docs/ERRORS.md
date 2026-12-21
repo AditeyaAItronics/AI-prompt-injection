@@ -68,6 +68,9 @@ Newest at the top. Format: **date · problem** → cause → fix.
   - Cause: `google-adk[extensions]` pins `litellm>=1.84,<1.106.3`, while `pyproject.toml` asks for `litellm>=1.114` (older litellm breaks transformers, see the entry below). The local venv only worked because the packages were installed in separate steps; a clean install has no version that satisfies both.
   - Fix: depend on `google-adk>=2.17,<3` without `[extensions]`; the only part of that extra the project uses is litellm, which stays listed on its own (`>=1.114`). A pip dry-run for Linux / Python 3.11 now resolves google-adk 2.17.1 and litellm 1.114.2, the same versions as the local venv.
 
+- **2026-12-21 · Vite dev server serves a broken module after a file is rewritten ("does not provide an export named 'default'")**
+  - Cause: when a component file is replaced in one write while `npm run dev` is running, Vite 8 can pick up the half-written file and keep serving that cached version, even after a page reload.
+  - Fix: restart `npm run dev`. Production builds (`npm run build`) and tests are not affected.
 - **2026-12-21 · Side-by-side compare ran out of Groq's daily request allowance for the agent model**
   - Cause: the free tier allows 100 requests per day for `openai/gpt-oss-120b` (a rolling window; Groq answered "Limit 100, Used 100 ... try again in 14m24s"), and every agent step is one request, so a day of testing (red team, walkthrough, compare runs) used it up. The app's own in-memory budget (90 agent steps) resets whenever the API restarts, so it did not catch this. `openai/gpt-oss-20b` (the judge) was unaffected.
   - Fix: rate-limit retries now wait only when Groq asks for 30 s or less and fail at once otherwise (`server/playground/ratelimit.py`), so a used-up allowance shows "demo busy" immediately instead of after a minute. Nothing else changed: the allowance comes back on its own.

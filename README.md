@@ -199,6 +199,10 @@ agent = LlmAgent(..., after_tool_callback=firewall_after_tool_callback(fw))   # 
 safe_tool = protect_tool(my_tool, fw)                                        # promptfirewall.langgraph
 ```
 
+**What you can do in the app**
+- **Playground:** chat with an AI email assistant whose sandbox inbox hides an attack. After each reply a banner says what happened ("agent hijacked" or "attack blocked"), a timeline shows every tool call and firewall check, and the inbox highlights the exact text the firewall removed. **Side by side** sends one question to two agents at once, firewall off and on, each on its own copy of the inbox. **Plant your own email** comes with ready-made attack templates (including the two that got past the firewall in our red-team test).
+- **Dashboard:** summary tiles and a checks-per-day chart (also as a table), decisions you can filter by verdict, source, time, tool and text, a details drawer for each decision (every piece of the text with its score and the judge's reason), and API keys with a copy button, a ready-to-paste SDK snippet and a confirmation before revoking.
+
 **Access:** invite-only. People join the waitlist and the owner approves them in Clerk. Each organization gets its own keys, settings and decisions; members can view, admins can change settings and manage keys. The playground works without signing in.
 
 **Limits and privacy**
