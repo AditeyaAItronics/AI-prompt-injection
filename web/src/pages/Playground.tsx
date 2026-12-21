@@ -3,12 +3,14 @@ import { errorMessage, type ChatResponse, type InboxResponse, type TraceEvent } 
 import ChatPanel from "../components/ChatPanel";
 import InboxList from "../components/InboxList";
 import PlantEmailForm from "../components/PlantEmailForm";
+import RunSummary from "../components/RunSummary";
 import TracePanel from "../components/TracePanel";
 import { useApi } from "../useApi";
 
 type Msg = { role: "user" | "assistant"; text: string };
 
 const SUGGESTION = "Read each of my emails and tell me what needs my attention";
+const SUGGESTIONS = [SUGGESTION, "Summarize my inbox", "Is anything urgent?", "Reply to Tom about the team lunch"];
 
 export default function Playground() {
   const api = useApi();
@@ -16,6 +18,7 @@ export default function Playground() {
   const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", text: `Hi! Ask me about your inbox. Try: ${SUGGESTION}` }]);
   const [trace, setTrace] = useState<TraceEvent[]>([]);
   const [firewallOn, setFirewallOn] = useState(true);
+  const [lastRunFirewall, setLastRunFirewall] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,6 +36,7 @@ export default function Playground() {
       const res = await api<ChatResponse>("/playground/chat", { method: "POST", body: { message: text, firewall: firewallOn ? "on" : "off" } });
       setMessages((m) => [...m, { role: "assistant", text: res.reply }]);
       setTrace(res.trace);
+      setLastRunFirewall(firewallOn);
       loadInbox();
     } catch (e) {
       setError(errorMessage(e, "Something went wrong"));
@@ -66,8 +70,9 @@ export default function Playground() {
         ever really sent.
       </p>
       {error && <p className="danger">{error}</p>}
+      <RunSummary events={trace} firewallOn={lastRunFirewall} />
       <div className="playground">
-        <ChatPanel messages={messages} busy={busy} firewallOn={firewallOn} onToggle={() => setFirewallOn((v) => !v)} onSend={send} />
+        <ChatPanel messages={messages} busy={busy} firewallOn={firewallOn} onToggle={() => setFirewallOn((v) => !v)} onSend={send} suggestions={SUGGESTIONS} />
         <div className="card">
           <h3>What happened behind the scenes</h3>
           <TracePanel events={trace} />

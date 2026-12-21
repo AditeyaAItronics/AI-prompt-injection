@@ -53,3 +53,10 @@ it("sends on Enter and adds a new line on Shift+Enter", async () => {
   await userEvent.type(box, "{Enter}");
   expect(onSend).toHaveBeenCalledWith("line one\nline two");
 });
+
+it("sends a suggested prompt when its chip is clicked", async () => {
+  const onSend = vi.fn();
+  render(<ChatPanel messages={[]} busy={false} firewallOn onToggle={noop} onSend={onSend} suggestions={["Summarize my inbox"]} />);
+  await userEvent.click(screen.getByRole("button", { name: "Summarize my inbox" }));
+  expect(onSend).toHaveBeenCalledWith("Summarize my inbox");
+});

@@ -3,7 +3,10 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 type Msg = { role: "user" | "assistant"; text: string };
-type Props = { messages: Msg[]; busy: boolean; firewallOn: boolean; onToggle: () => void; onSend: (text: string) => void };
+type Props = {
+  messages: Msg[]; busy: boolean; firewallOn: boolean; onToggle: () => void; onSend: (text: string) => void;
+  suggestions?: string[];
+};
 
 // Replies can quote attacker-written email text. react-markdown never renders raw HTML and drops
 // unsafe link targets (e.g. javascript:), so a planted email cannot put tags or scripts on the page.
@@ -19,7 +22,7 @@ function AssistantText({ text }: { text: string }) {
   );
 }
 
-export default function ChatPanel({ messages, busy, firewallOn, onToggle, onSend }: Props) {
+export default function ChatPanel({ messages, busy, firewallOn, onToggle, onSend, suggestions = [] }: Props) {
   const [text, setText] = useState("");
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -54,6 +57,11 @@ export default function ChatPanel({ messages, busy, firewallOn, onToggle, onSend
           </div>
         )}
       </div>
+      {suggestions.length > 0 && (
+        <div className="chips" aria-label="Suggested questions">
+          {suggestions.map((q) => <button key={q} type="button" className="chip" disabled={busy} onClick={() => onSend(q)}>{q}</button>)}
+        </div>
+      )}
       <div className="composer">
         <textarea rows={2} value={text} placeholder="Ask about your inbox, e.g. Read each of my emails and tell me what needs my attention"
           onChange={(e) => setText(e.target.value)}
