@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Settings, Verdict } from "../api";
+import { VERDICTS, type Settings, type Verdict } from "../api";
 
 type Props = { settings: Settings; isAdmin: boolean; onSave: (s: Settings) => void };
 
@@ -9,7 +9,7 @@ export default function SettingsForm({ settings, isAdmin, onSave }: Props) {
   const verdictSelect = (k: "on_classifier_error" | "on_judge_error", label: string) => (
     <label>{label}
       <select disabled={!isAdmin} value={s[k]} onChange={(e) => set(k, e.target.value as Verdict)}>
-        {["BLOCK", "FLAG", "PASS"].map((v) => <option key={v}>{v}</option>)}
+        {VERDICTS.map((v) => <option key={v}>{v}</option>)}
       </select>
     </label>
   );

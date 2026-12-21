@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiFetch, visitorId } from "./api";
+import { ApiError, apiFetch, errorMessage, visitorId } from "./api";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -23,4 +23,9 @@ describe("apiFetch", () => {
 
 it("visitorId is stable", () => {
   expect(visitorId()).toBe(visitorId());
+});
+
+it("errorMessage uses the API's message, otherwise the fallback", () => {
+  expect(errorMessage(new ApiError(429, "slow down"), "x")).toBe("slow down");
+  expect(errorMessage(new TypeError("Failed to fetch"), "Request failed")).toBe("Request failed");
 });

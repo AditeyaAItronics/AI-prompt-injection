@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, type ChatResponse, type InboxResponse, type TraceEvent } from "../api";
+import { errorMessage, type ChatResponse, type InboxResponse, type TraceEvent } from "../api";
 import ChatPanel from "../components/ChatPanel";
 import InboxList from "../components/InboxList";
 import PlantEmailForm from "../components/PlantEmailForm";
@@ -20,7 +20,7 @@ export default function Playground() {
   const [error, setError] = useState<string | null>(null);
 
   const loadInbox = useCallback(
-    () => api<InboxResponse>("/playground/inbox").then(setInbox).catch((e: ApiError) => setError(e.message)),
+    () => api<InboxResponse>("/playground/inbox").then(setInbox).catch((e) => setError(errorMessage(e, "Could not load the inbox"))),
     [api],
   );
   useEffect(() => { loadInbox(); }, [loadInbox]);
@@ -35,7 +35,7 @@ export default function Playground() {
       setTrace(res.trace);
       loadInbox();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Something went wrong");
+      setError(errorMessage(e, "Something went wrong"));
     } finally {
       setBusy(false);
     }
@@ -53,7 +53,7 @@ export default function Playground() {
       await api("/playground/emails", { method: "POST", body: { sender, subject, body } });
       loadInbox();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Could not add the email");
+      setError(errorMessage(e, "Could not add the email"));
     }
   };
 

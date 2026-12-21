@@ -33,6 +33,11 @@ export async function apiFetch<T>(path: string, opts: Opts = {}): Promise<T> {
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
+// The message to show for a failed request: the API's own message when there is one.
+export function errorMessage(e: unknown, fallback: string): string {
+  return e instanceof ApiError ? e.message : fallback;
+}
+
 // Anonymous playground visitors are identified by a random id kept in this browser.
 export function visitorId(): string {
   let id = localStorage.getItem("pf_visitor");
@@ -45,6 +50,7 @@ export function visitorId(): string {
 
 // ---- shared types (match the server's JSON) ----
 export type Verdict = "PASS" | "FLAG" | "BLOCK";
+export const VERDICTS: Verdict[] = ["PASS", "FLAG", "BLOCK"];
 export type FirewallCheck = { verdict: Verdict; scores: (number | null)[]; reasons: string[]; removed: string[]; judge_unavailable: boolean };
 export type TraceEvent =
   | { type: "tool_call"; tool: string; args: Record<string, unknown> }

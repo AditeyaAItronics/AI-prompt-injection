@@ -1,6 +1,4 @@
-import type { Stats, Verdict } from "../api";
-
-const VERDICTS: Verdict[] = ["PASS", "FLAG", "BLOCK"];
+import { VERDICTS, type Stats } from "../api";
 
 export default function StatsView({ stats }: { stats: Stats }) {
   const max = Math.max(1, ...stats.per_day.map((d) => VERDICTS.reduce((n, v) => n + (d[v] ?? 0), 0)));

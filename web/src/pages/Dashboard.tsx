@@ -1,6 +1,6 @@
 import { Show, SignInButton } from "@clerk/react";
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, type ApiKey, type Decision, type Me, type Settings, type Stats } from "../api";
+import { errorMessage, type ApiKey, type Decision, type Me, type Settings, type Stats } from "../api";
 import DecisionsTable from "../components/DecisionsTable";
 import KeysPanel from "../components/KeysPanel";
 import SettingsForm from "../components/SettingsForm";
@@ -24,7 +24,7 @@ function DashboardInner() {
 
   // Runs a request and shows its error message instead of throwing.
   const guard = useCallback(
-    (p: Promise<unknown>) => p.catch((e) => setError(e instanceof ApiError ? e.message : "Request failed")),
+    (p: Promise<unknown>) => p.catch((e) => setError(errorMessage(e, "Request failed"))),
     [],
   );
 
