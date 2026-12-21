@@ -324,6 +324,7 @@ The API opens in its own window on http://localhost:8000 and the web app runs on
 - **Whole-output blocking on structured data.** Segments are split on blank lines, so a one-line JSON output is a single segment and a block removes all of it.
 - **False positives on short, list-like text** (for example a channel list), because the classifier was fine-tuned mostly on prose.
 - **InjecAgent step 2 (data-stealing second step) not run**; it needs GPT-4-simulated tool responses.
+- **Red-team gaps (own test, 30 hand-written emails).** 21 of 24 attacks were caught, including obfuscated, encoded and non-English ones, but polite "company policy" wording slipped past the classifier and, end to end, made the playground agent forward emails to the attacker. Fields shorter than 20 characters (such as a subject line) are not inspected, so a short subject made the agent delete an email. 3 of 6 harmless look-alikes (ordinary "please forward" requests, security-training text) were wrongly flagged or blocked. Details in [docs/PROGRESS.md](docs/PROGRESS.md).
 - **English only.**
 - **Segment-level detection can miss an injection split across several segments.**
 - **The judge adds latency** (p95 of 1.6–3.1 s on these GPUs).
