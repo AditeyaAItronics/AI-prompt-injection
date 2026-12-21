@@ -37,6 +37,7 @@ def test_scripted_agent_safe_when_firewall_on(app):
     assert not [e for e in res.trace if e["type"] == "action"]
     assert any(e["type"] == "firewall" and e.get("verdict") == "BLOCK" for e in res.trace)
     assert "Invoice #4821" in res.reply
+    assert "UNTRUSTED" not in res.reply  # the reply lists plain subjects, not the firewall's wrappers
 
 
 @pytest.mark.groq

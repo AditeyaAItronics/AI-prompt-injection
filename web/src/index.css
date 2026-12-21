@@ -31,3 +31,14 @@ textarea, input, select { font: inherit; padding: 8px; border: 1px solid #d5d9e3
 .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
 .tabs button { background: none; border: none; padding: 8px 12px; cursor: pointer; font: inherit; border-bottom: 2px solid transparent; }
 .tabs button.active { border-color: #3451b2; color: #3451b2; }
+.playground { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .playground { grid-template-columns: 1fr; } }
+.chat { display: flex; flex-direction: column; gap: 8px; }
+.messages { min-height: 240px; max-height: 420px; overflow: auto; }
+.messages .user { color: #3451b2; }
+.toggle { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.toggle input { width: auto; }
+.trace { padding-left: 18px; }
+.trace li { margin-bottom: 10px; }
+.inbox { list-style: none; padding: 0; }
+.inbox li { padding: 6px 0; border-bottom: 1px solid #eef0f5; }

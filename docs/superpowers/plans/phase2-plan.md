@@ -3695,7 +3695,7 @@ git push
   - `InboxList({emails})`
   - `PlantEmailForm({onPlant(sender, subject, body)})`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `web/src/components/TracePanel.test.tsx`:
 
@@ -3744,7 +3744,7 @@ it("sends the typed message and toggles the firewall", async () => {
 
 Run: `npm test -- --run` → FAIL (components missing)
 
-- [ ] **Step 2: Implement the components**
+- [x] **Step 2: Implement the components**
 
 `web/src/components/VerdictBadge.tsx`:
 
@@ -3886,7 +3886,7 @@ Add to `web/src/index.css`:
 
 Run: `npm test -- --run` → all pass
 
-- [ ] **Step 3: Wire the page**
+- [x] **Step 3: Wire the page**
 
 `web/src/pages/Playground.tsx`:
 
@@ -3972,7 +3972,7 @@ export default function Playground() {
 }
 ```
 
-- [ ] **Step 4: Try it end to end**
+- [x] **Step 4: Try it end to end** *(2026-12-21: scripted and real Groq agent both checked in the browser; the page suggests "Read each of my emails and tell me what needs my attention" instead of "Summarize my inbox")*
 
 Run the API with the scripted agent and the keyword classifier (no Groq, no model download):
 
@@ -3989,7 +3989,7 @@ Then repeat with `PLAYGROUND_AGENT=adk` and your `GROQ_API_KEY`.
 
 Run: `npm test -- --run` and `npm run build`, and expect both to pass.
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A

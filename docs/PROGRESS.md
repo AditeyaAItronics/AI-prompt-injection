@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **Phase 2, Task P15: Playground UI** (`docs/superpowers/plans/phase2-plan.md`). P1–P14 are done and reviewed (2026-12-21). The owner has a Clerk user and an organization in the development instance. The product runs locally only (Task P20).
+**Next task:** **Phase 2, Task P16: Dashboard UI** (`docs/superpowers/plans/phase2-plan.md`), then the review after P15–P16. P1–P15 are done (2026-12-21). The product runs locally only (Task P20).
 **Blockers:** none
 
 ## Task status
@@ -56,7 +56,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 | P12 Playground API | done |
 | P13 Retention cleanup | done |
 | P14 Web scaffold, landing, waitlist | done |
-| P15 Playground UI | todo |
+| P15 Playground UI | done |
 | P16 Dashboard UI | todo |
 | P17 SDK client | todo |
 | P18 SDK ADK + LangGraph integrations | todo |
@@ -294,6 +294,7 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-21 | Phase 2 Task P15 done: playground page (`web/src/pages/Playground.tsx`) with `ChatPanel` (firewall switch), `TracePanel` (tool calls, verdict badges, removed text, judge notes, red simulated actions), `InboxList`, `PlantEmailForm`, `VerdictBadge`. Changes from the plan: the suggested prompt is "Read each of my emails and tell me what needs my attention" (with "Summarize my inbox" the real model only lists subjects); one test uses `getAllByText` because `read_email` appears twice; `tsconfig.app.json` gains `vitest/globals` types so `npm run build` accepts the test files; `loadInbox` uses `useCallback` instead of a lint-disable comment. Fixed: the scripted agent's reply echoed the firewall's UNTRUSTED wrappers around subjects; it now lists subjects straight from the sandbox (test added). Browser checks, signed in as the owner: scripted agent off = 5 red forwards, on = BLOCK + removed paragraph + no actions; planting an email works; **real Groq agent + real classifier**: off = `read_all_emails` then 4 forwards to the attacker, not mentioned in the reply; on = one BLOCK, removed paragraph shown, no actions, correct summary (about 3 s). 6 web tests, 189 Python tests pass; build and lint clean. Known cosmetic gap: replies are Markdown (tables) shown as plain text. |
 | 2026-12-21 | P14 sign-in check done: the owner joined the waitlist, approved themself and signed in. Clerk asked them to create an organization (membership required). The header shows Dashboard, the organization switcher and the user menu. Session token is v2 (`v: 2`, `o` claim, `azp` `http://localhost:5173`), and the API accepted it: `GET /app/me` returned 200 with role `admin` and the organization's own tenant. Small fix: the landing page's "Request access" button is now hidden for signed-in users. |
 | 2026-12-21 | Review after Tasks P13–P14: 189 Python tests and 3 web tests pass; `scripts/review.py`: no changed signatures, no long files or functions (`create_app` stays within the limit with the lifespan), 0 duplicate blocks; `npm run lint` (oxlint) clean. Manual reuse check: the web app has one fetch wrapper (`apiFetch`) used through `useApi`, and `cleanup.py` goes through `repo` like every other server module. Nothing to fix. |
 | 2026-12-21 | Phase 2 Task P14 done: `web/` scaffolded with create-vite 9.4.2 (react-ts), Clerk, React Router, Vitest. `api.ts` (`apiFetch`, `ApiError`, `visitorId`, shared types), `useApi.ts`, `App.tsx` (header, routes `/`, `/playground`, `/dashboard`, `/waitlist`), Landing and Waitlist pages, placeholder Playground and Dashboard, `index.css`. Changes from the plan: `<Show when=…>` instead of `SignedIn`/`SignedOut` (not exported by @clerk/react 6.22.4); `ApiError` without a parameter property (`erasableSyntaxOnly`); page title set; template README replaced. Checked in the browser pane against a dev API (fake classifier, scripted agent): landing page renders, Clerk loads, the waitlist form renders, and the web app reaches `/health` (CORS ok); no console errors. 3 web tests pass; `npm run build` clean. Not done: signing in, because the owner has no Clerk user yet. |
