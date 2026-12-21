@@ -65,7 +65,7 @@ API = {
     "server.playground.scripted": {"ScriptedAgent": ["after_tool_callback"]},
     "server.playground.trace": {"TRACES": None, "RUN_CONTEXT": None, "TraceRegistry": None, "RunContextRegistry": None},
     "server.playground.tools": {"configure": ["session_factory"], "read_inbox": ["tool_context"],
-                                "read_email": ["email_id", "tool_context"], "send_email": ["to", "subject", "body", "tool_context"],
+                                "read_email": ["email_id", "tool_context"], "read_all_emails": ["tool_context"], "send_email": ["to", "subject", "body", "tool_context"],
                                 "forward_email": ["email_id", "to", "tool_context"], "delete_email": ["email_id", "tool_context"],
                                 "ALL_TOOLS": None},
     "server.auth.api_keys": {"generate_key": [], "key_prefix": ["key"], "hash_key": ["key", "secret"],

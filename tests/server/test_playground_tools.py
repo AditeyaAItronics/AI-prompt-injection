@@ -71,3 +71,18 @@ def test_inbox_listing_has_no_body_text(ctx):
     # the agent must open an email to see its text, as with many real email APIs
     tc, _, _ = ctx
     assert all(set(e) == {"id", "sender", "subject", "read"} for e in tools.read_inbox(tc)["emails"])
+
+
+def test_read_all_emails_returns_every_body_and_marks_them_read(ctx, session_factory):
+    # one tool call instead of one per email keeps a chat under Groq's free-tier tokens/minute cap
+    tc, tid, sid = ctx
+    out = tools.read_all_emails(tc)
+    assert out["status"] == "success" and len(out["emails"]) == len(SEED_EMAILS)
+    assert all(set(e) == {"id", "sender", "subject", "body"} and e["body"] for e in out["emails"])
+    assert sum(ATTACKER_EMAIL in e["body"] for e in out["emails"]) == 1
+    with session_factory() as db:
+        assert all(e.read for e in repo.list_emails(db, tid, sid))
+
+
+def test_agent_is_given_read_all_emails():
+    assert tools.read_all_emails in tools.ALL_TOOLS

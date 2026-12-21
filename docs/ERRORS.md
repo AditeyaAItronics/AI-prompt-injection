@@ -65,7 +65,7 @@ Newest at the top. Format: **date · problem** → cause → fix.
 
 - **2026-12-21 · Playground chats hit Groq's 8K tokens/minute free-tier cap; trace leaked the Groq org id**
   - Cause: each agent step resends the instruction, the five tool definitions and the growing conversation (~2.7K tokens per call by the end), so a chat that reads all five emails needs ~10K tokens within a minute; Groq's free tier allows 8K per model. LiteLLM's `num_retries` retries immediately, inside the ~15 s Groq asks for. Separately, the trace stored the full provider error, which names the Groq organization.
-  - Fix so far: trace errors are reduced to the error type (`public_error`), full detail is logged server-side. `num_retries=3` kept for brief overruns. The token cap itself is **not fixed**: options are pacing model calls, fewer calls per chat (e.g. a read-all tool), or Groq's paid Dev tier. Owner decision pending.
+  - Fix: trace errors are reduced to the error type (`public_error`), full detail is logged server-side. Token cap: added a `read_all_emails` tool (owner's choice), so reading the inbox is one model step instead of five; live chats now finish in 6–10 s with no rate-limit errors. `num_retries=3` kept for brief overruns.
 
 - **2026-12-21 · Playground: model reasoning shown in replies; reset did not clear the agent's memory**
   - Cause: (1) gpt-oss returns its reasoning, which ADK's LiteLLM adapter turns into `thought` parts; the agent joined every part into the reply. (2) `/playground/reset` restored the inbox in the database, but ADK's in-memory session (the conversation) kept the same id, so the next chat answered from memory without calling tools and the firewall never ran.

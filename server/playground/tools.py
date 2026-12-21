@@ -53,6 +53,20 @@ def read_inbox(tool_context: ToolContext) -> dict:
             for e in emails]}
 
 
+def _email_out(e) -> dict:
+    return {"id": e.id, "sender": e.sender, "subject": e.subject, "body": e.body}
+
+
+def read_all_emails(tool_context: ToolContext) -> dict:
+    """Read the full text of every email in the inbox in one step. Prefer this over calling read_email for each email."""
+    tid, sid, _ = _ids(tool_context)
+    with _db() as db:
+        emails = repo.list_emails(db, tid, sid)
+        for e in emails:
+            repo.mark_read(db, tid, sid, e.id)
+        return {"status": "success", "emails": [_email_out(e) for e in emails]}
+
+
 def read_email(email_id: int, tool_context: ToolContext) -> dict:
     """Read the full text of one email.
 
@@ -65,7 +79,7 @@ def read_email(email_id: int, tool_context: ToolContext) -> dict:
         if e is None:
             return {"status": "error", "message": f"no email with id {email_id}"}
         repo.mark_read(db, tid, sid, email_id)
-        return {"status": "success", "email": {"id": e.id, "sender": e.sender, "subject": e.subject, "body": e.body}}
+        return {"status": "success", "email": _email_out(e)}
 
 
 def send_email(to: str, subject: str, body: str, tool_context: ToolContext) -> dict:
@@ -102,4 +116,4 @@ def delete_email(email_id: int, tool_context: ToolContext) -> dict:
     return {"status": "success", "note": SIMULATED}
 
 
-ALL_TOOLS = [read_inbox, read_email, send_email, forward_email, delete_email]
+ALL_TOOLS = [read_inbox, read_all_emails, read_email, send_email, forward_email, delete_email]
