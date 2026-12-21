@@ -14,6 +14,29 @@ from server.limits import LLMBudget, RateLimiter
 from server.settings import ServerSettings
 
 
+def _init_state(app: FastAPI, settings: ServerSettings, firewall, clerk, session_factory) -> None:
+    """Shared services live on app.state; the routers read them from there."""
+    app.state.settings = settings
+    app.state.session_factory = session_factory
+    app.state.firewall = firewall or build_firewall(settings)
+    app.state.judge_budget = LLMBudget(settings.judge_llm_daily)   # Groq counts requests per model,
+    app.state.agent_budget = LLMBudget(settings.agent_llm_daily)   # so the judge and the agent each get one
+    app.state.limiter = RateLimiter()
+    app.state.firewall_service = FirewallService(app.state.firewall, session_factory, app.state.judge_budget)
+    if clerk is None and settings.clerk_jwks_url:
+        from server.auth.clerk import ClerkVerifier
+        clerk = ClerkVerifier(settings.clerk_jwks_url, settings.clerk_authorized_parties)
+    app.state.clerk = clerk
+
+
+def _health(app: FastAPI) -> dict:
+    fw = app.state.firewall
+    judge_ok = fw.judge is None or fw.judge.provider.ping()
+    return {"status": "ok" if judge_ok else "degraded", "classifier_model": fw.classifier.model,
+            "judge_enabled": fw.judge is not None, "judge_budget_remaining": app.state.judge_budget.remaining(),
+            "agent_budget_remaining": app.state.agent_budget.remaining()}
+
+
 def create_app(settings: Optional[ServerSettings] = None, *, firewall=None, clerk=None, agent=None,
                session_factory=None) -> FastAPI:
     settings = settings or ServerSettings.from_env()
@@ -21,19 +44,7 @@ def create_app(settings: Optional[ServerSettings] = None, *, firewall=None, cler
         session_factory = make_session_factory(make_engine(settings.database_url))
 
     app = FastAPI(title="Prompt-Injection Firewall", version="0.2.0")
-    app.state.settings = settings
-    if firewall is None:
-        firewall = build_firewall(settings)
-    app.state.firewall = firewall
-    app.state.judge_budget = LLMBudget(settings.judge_llm_daily)   # Groq counts requests per model,
-    app.state.agent_budget = LLMBudget(settings.agent_llm_daily)   # so the judge and the agent each get one
-    app.state.limiter = RateLimiter()
-    app.state.firewall_service = FirewallService(firewall, session_factory, app.state.judge_budget)
-    app.state.session_factory = session_factory
-    if clerk is None and settings.clerk_jwks_url:
-        from server.auth.clerk import ClerkVerifier
-        clerk = ClerkVerifier(settings.clerk_jwks_url, settings.clerk_authorized_parties)
-    app.state.clerk = clerk
+    _init_state(app, settings, firewall, clerk, session_factory)
     app.add_middleware(CORSMiddleware, allow_origins=[settings.web_origin], allow_methods=["*"],
                        allow_headers=["*"])
 
@@ -46,11 +57,7 @@ def create_app(settings: Optional[ServerSettings] = None, *, firewall=None, cler
 
     @app.get("/health")
     def health() -> dict:
-        fw = app.state.firewall
-        judge_ok = fw.judge is None or fw.judge.provider.ping()
-        return {"status": "ok" if judge_ok else "degraded", "classifier_model": fw.classifier.model,
-                "judge_enabled": fw.judge is not None, "judge_budget_remaining": app.state.judge_budget.remaining(),
-                "agent_budget_remaining": app.state.agent_budget.remaining()}
+        return _health(app)
 
     app.include_router(dashboard_api.router)
     app.include_router(inspect_api.router)

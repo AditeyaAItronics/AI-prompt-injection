@@ -3108,7 +3108,7 @@ async def chat(body: ChatIn, request: Request, owner: Owner = Depends(resolve_ow
 In `server/main.py`:
 - import `os` and `from server.playground import routes as playground_routes, tools as playground_tools`
 - import `from server.playground.hook import make_after_tool_callback`
-- after `app.state.firewall_service = ...`, add:
+- *Layout change (review after P7): app state is set up in `_init_state(...)`, which has no `agent` argument.* Put the code below in a new helper `def _init_playground(app: FastAPI, settings: ServerSettings, agent, session_factory) -> None:` and call `_init_playground(app, settings, agent, session_factory)` in `create_app` right after `_init_state(...)`:
 
 ```python
     playground_tools.configure(session_factory)
