@@ -70,8 +70,10 @@ API = {
 problems = []
 print("== 1. Public API ==")
 for mod_name, names in API.items():
-    if not Path(mod_name.replace(".", "/") + ".py").exists():
-        continue  # not built yet
+    base = Path(mod_name.replace(".", "/"))
+    if not (base.with_suffix(".py").exists() or (base / "__init__.py").exists()):
+        print(f"  --  {mod_name} (skipped: not built yet)")
+        continue  # a module may be a file or a package
     mod = importlib.import_module(mod_name)
     for name, params in names.items():
         if not hasattr(mod, name):
