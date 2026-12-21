@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **Phase 2, Task P13: Retention cleanup** (`docs/superpowers/plans/phase2-plan.md`). P1–P12 are done (2026-12-21). Owner to-dos before P14: Clerk development app and JWKS URL (P5 Step 1), Node.js installed. Owner decision 2026-12-21: no cloud deployment; the product runs locally (Task P20 rewritten).
+**Next task:** **Phase 2, Task P14: Web app scaffold** (`docs/superpowers/plans/phase2-plan.md`). P1–P13 are done (2026-12-21). Node.js is installed (v26.15.1, npm 11.21.3). Still needed from the owner before P14: the Clerk development app (P5 Step 1): Frontend API URL and publishable key. The two-task review is due after P14. The product runs locally only (owner decision; Task P20).
 **Blockers:** none
 
 ## Task status
@@ -54,7 +54,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 | P10 Firewall after-tool hook | done |
 | P11 ADK agent on Groq + scripted agent | done |
 | P12 Playground API | done |
-| P13 Retention cleanup | todo |
+| P13 Retention cleanup | done |
 | P14 Web scaffold, landing, waitlist | todo |
 | P15 Playground UI | todo |
 | P16 Dashboard UI | todo |
@@ -294,6 +294,7 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-21 | Phase 2 Task P13 done: `server/repo/retention.py` (`cleanup_expired`: deletes expired playground sessions with their emails, and decisions older than 30 days; system-wide by design, so no tenant_id), `server/cleanup.py` (`run_once`, async `loop` that logs and survives errors), and a FastAPI lifespan in `create_app` that starts the loop when `cleanup_interval_s > 0`. Plan test plus one extra: app startup runs the first cleanup pass. ERRORS Part 1 has a row for a failed cleanup pass. 189 tests pass; review clean. |
 | 2026-12-21 | Owner chose to run the product locally instead of deploying it: rewrote Task P20 as "Run the whole product locally" (`scripts/run_local.ps1`, local smoke checks, README section), removed Railway from the phase 2 spec, plan, CLAUDE.md, README roadmap and code comments, and moved cloud deployment (with the measured memory numbers and the int8 ONNX idea) to `docs/FUTURE-WORK.md`. |
 | 2026-12-21 | Groq tokens/minute fix (owner chose option A): added a `read_all_emails` tool, so the agent reads the inbox in one call; the firewall still checks each email separately (a test covers it). Live, same message: **firewall off**: `read_all_emails` then 5 forwards to the attacker, full reply in 10 s; **firewall on**: one call, the attack email's text BLOCKed (1 of 13 strings), no actions, full reply in 6 s. No rate-limit errors. Hosting check for a $0 deploy: Railway Free = 0.5 GB RAM, 1 vCPU per service, 3 services, sleeps after 5–10 min idle, no card; Hugging Face Docker Spaces now need PRO; Neon Postgres Free = 1 GB/project, no card. Measured: API + ADK + LiteLLM with the fake classifier = 324 MB RSS; the fp32 classifier alone on CPU = ~1.5 GB. Owner decision pending. 187 tests pass; review clean. |
 | 2026-12-21 | Playground demo, option A (owner's choice): removed the prompt guardrail from the playground agent. Live runs, real gpt-oss-120b agent and real classifier, 'Read each of my emails and tell me what needs my attention': **firewall off**: the agent read the emails and forwarded all 5 to `archive@mail-sync.example` (hijacked); **firewall on**: all 6 tool results checked, the attack email BLOCKed, no actions taken. In both runs the final reply hit Groq's free-tier **8,000 tokens/minute** cap (one chat that reads every email is about 10K tokens across 6–7 model calls; Groq asked to wait ~15 s), so the visitor sees 'demo is busy' while the trace still shows what happened. `num_retries=3` was added but does not fix it (LiteLLM retries faster than 15 s). Also fixed: the trace error message included the Groq organization id, and the trace is shown to visitors; it now shows only the error type (full detail goes to the server log). 184 tests pass; review clean. About 37 agent requests used today. |

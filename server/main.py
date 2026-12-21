@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import asyncio
 import os
+from contextlib import asynccontextmanager
 from typing import Optional
 
 from fastapi import FastAPI
@@ -62,7 +64,17 @@ def create_app(settings: Optional[ServerSettings] = None, *, firewall=None, cler
     if session_factory is None:
         session_factory = make_session_factory(make_engine(settings.database_url))
 
-    app = FastAPI(title="Prompt-Injection Firewall", version="0.2.0")
+    @asynccontextmanager
+    async def lifespan(_app):
+        task = None
+        if settings.cleanup_interval_s > 0:
+            from server import cleanup
+            task = asyncio.create_task(cleanup.loop(session_factory, settings.cleanup_interval_s))
+        yield
+        if task:
+            task.cancel()
+
+    app = FastAPI(title="Prompt-Injection Firewall", version="0.2.0", lifespan=lifespan)
     _init_state(app, settings, firewall, clerk, session_factory)
     _init_playground(app, settings, agent, session_factory)
     app.add_middleware(CORSMiddleware, allow_origins=[settings.web_origin], allow_methods=["*"],

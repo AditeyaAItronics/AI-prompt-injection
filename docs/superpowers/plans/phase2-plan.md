@@ -3174,7 +3174,7 @@ git push
   - `cleanup.run_once(session_factory) -> dict`
   - `cleanup.loop(session_factory, interval_s)` (async), started by the app's lifespan when `cleanup_interval_s > 0`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/server/test_cleanup.py`:
 
@@ -3205,12 +3205,12 @@ def test_cleanup_removes_expired_sessions_and_old_decisions(session_factory):
         assert db.query(Decision).count() == 0
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/server/test_cleanup.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'server.cleanup'`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 *Layout change (review after P3–P4):* put this in a new `server/repo/retention.py` (`delete` and `select` come from `sqlalchemy`; models and `utcnow` from `server.db.models`), and re-export `cleanup_expired` from `server/repo/__init__.py`:
 
@@ -3276,12 +3276,12 @@ import asyncio
 
 (Define `lifespan` inside `create_app`, before the `app = FastAPI(...)` line.)
 
-- [ ] **Step 4: Run the tests and check they pass**
+- [x] **Step 4: Run the tests and check they pass**
 
 Run: `python -m pytest -v`
 Expected: all pass (phase 1 and server)
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A

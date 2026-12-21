@@ -44,6 +44,7 @@ The firewall **fails safe**. When something breaks, content is blocked or flagge
 | Per-tenant, per-visitor, per-IP or global limit exceeded | **429** with a `Retry-After` header |
 | Groq unavailable, rate-limited, or a daily cap is reached (one per model: judge and agent) | Judge cap or judge errors: the firewall **still answers**: classifier only, unsure → **FLAG**, `judge_unavailable: true`. Agent cap: the playground returns 503 "demo busy, try again tomorrow"; Groq errors during a chat show "demo busy, try again shortly". The chat trace (shown to visitors) records only the error type, e.g. `RateLimitError`; the full provider message, which can include account ids, goes to the server log |
 | Database unavailable | **503**. Requests are refused (fail closed), because keys and tenants can't be checked |
+| The retention cleanup fails (database error during a pass) | Logged as `cleanup failed` with the traceback; the API keeps serving, and the loop tries again after `cleanup_interval_s` (default once a day). Expired playground sessions and decisions older than 30 days are deleted on the next good pass |
 | Clerk public keys (JWKS) can't be fetched | Use the cached keys; with no cache, **401** |
 | An agent or tool error during a playground chat | A friendly reply; the trace shows the failing step |
 | Oversized input (`/v1/inspect` > 100 KB, planted email > 5 KB, chat message > 2 KB) | **413** |
