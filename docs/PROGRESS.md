@@ -119,7 +119,7 @@ Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 - litellm version (must be >= 1.84): 1.114.2 (pinned `>=1.114`, because older litellm caps huggingface-hub below 2.0; see `docs/ERRORS.md`, 2026-12-21)
 - Server stack (2026-12-21): SQLAlchemy 2.1.10, Alembic 1.20.1, psycopg 3.3.10, PyJWT 2.15.1. Initial migration: `1f29ad226c64`.
 - `requires-python` kept at `>=3.10,<3.14` (the plan said `>=3.11,<3.13`): the phase 1 Kaggle notebooks install this package, and google-adk itself enforces 3.11+ for the `server` extra.
-- Clerk dev JWKS URL:
+- Clerk dev instance (created by the owner 2026-12-21; public values, not secrets): Frontend API URL `https://living-stingray-9431.clerk.accounts.dev`; JWKS URL `https://living-stingray-9431.clerk.accounts.dev/.well-known/jwks.json` (RS256); publishable key `pk_test_bGl2aW5nLXN0aW5ncmF5LTk0MzEuY2xlcmsuYWNjb3VudHMuZGV2JA`. State when read: Organizations **off**, access mode **Open** (both still to change); session token version not checked yet (confirm v2 by decoding a token in P14).
 - @clerk/react exports available (Show or SignedIn/SignedOut):
 - Google ADK 2.17.1 API (checked 2026-12-21, Task P11): `InMemoryRunner(agent=, app_name=)`; `run_async(*, user_id, session_id, new_message, ...)`; async `create_session(*, app_name, user_id, state=None, session_id=None)` and `get_session(*, app_name, user_id, session_id)`; `LlmAgent` has `after_tool_callback`, called by keyword with `tool, args, tool_context, tool_response`. All as the plan assumed.
 - Groq free-tier limits (requests/min, requests/day) for both models: 100 requests/day and 8,000 tokens/minute per model (checked 2026-12-21 from the `x-ratelimit-*` headers).
