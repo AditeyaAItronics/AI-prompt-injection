@@ -2133,8 +2133,8 @@ git push
 ### Task P9: Playground data, seeded inbox and simulated tools
 
 **Files:**
-- Create: `server/playground/__init__.py`, `server/playground/inbox.py`, `server/playground/trace.py`, `server/playground/tools.py`
-- Modify: `server/repo.py`
+- Create: `server/playground/__init__.py`, `server/playground/inbox.py`, `server/playground/trace.py`, `server/playground/tools.py`, `server/repo/playground.py`
+- Modify: `server/repo/__init__.py` (re-export the new functions)
 - Test: `tests/server/test_playground_tools.py`
 
 **Interfaces:**
@@ -2325,7 +2325,7 @@ RUN_CONTEXT = RunContextRegistry()
 
 - [ ] **Step 4: Add the playground repository functions**
 
-Append to `server/repo.py` (and add `PlaygroundEmail` and `PlaygroundSession` to the models import):
+*Layout change (review after P3–P4): `server/repo` is now a package.* Put these functions in a new `server/repo/playground.py` (imports: `uuid`, `timedelta`, `Optional`, `select`, `Session`, and `PlaygroundEmail`, `PlaygroundSession`, `utcnow` from `server.db.models`), then import the public ones in `server/repo/__init__.py` and add them to `__all__`:
 
 ```python
 # ---------- playground ----------
@@ -3164,8 +3164,8 @@ git push
 ### Task P13: Retention cleanup
 
 **Files:**
-- Create: `server/cleanup.py`
-- Modify: `server/repo.py`, `server/main.py`
+- Create: `server/cleanup.py`, `server/repo/retention.py`
+- Modify: `server/repo/__init__.py` (re-export), `server/main.py`
 - Test: `tests/server/test_cleanup.py`
 
 **Interfaces:**
@@ -3212,7 +3212,7 @@ Expected: FAIL with `ModuleNotFoundError: No module named 'server.cleanup'`
 
 - [ ] **Step 3: Implement**
 
-Append to `server/repo.py` (`delete` comes from `sqlalchemy`):
+*Layout change (review after P3–P4):* put this in a new `server/repo/retention.py` (`delete` and `select` come from `sqlalchemy`; models and `utcnow` from `server.db.models`), and re-export `cleanup_expired` from `server/repo/__init__.py`:
 
 ```python
 # ---------- retention (system-wide by design: runs for all tenants) ----------

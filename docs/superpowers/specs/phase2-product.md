@@ -128,7 +128,7 @@ Global counters (the Groq caps, one per model: judge and agent) live in `usage` 
 
 ## 5. Tenant isolation and security
 
-- **One data-access layer.** Every function in `server/repo.py` takes `tenant_id` as a required argument. Route code never writes its own queries.
+- **One data-access layer.** Every function in `server/repo` (a package, re-exported from `server/repo/__init__.py`) takes `tenant_id` as a required argument. Route code never writes its own queries.
 - **Cross-tenant requests return 404.** Every endpoint is tested with another tenant's credentials.
 - **API keys:**
   - format `pf_live_` + 32 random URL-safe characters, shown once
