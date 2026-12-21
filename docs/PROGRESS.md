@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **Phase 2, Task P16: Dashboard UI** (`docs/superpowers/plans/phase2-plan.md`), then the review after P15–P16. P1–P15 are done (2026-12-21). The product runs locally only (Task P20).
+**Next task:** **Review after Tasks P15–P16**, then **Task P17: SDK client** (`docs/superpowers/plans/phase2-plan.md`). P1–P16 are done (2026-12-21). Optional owner check: sign in as a second user in a different organization and confirm it sees none of the first organization's data (P16 Step 4, check 7). The product runs locally only (Task P20).
 **Blockers:** none
 
 ## Task status
@@ -57,7 +57,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 | P13 Retention cleanup | done |
 | P14 Web scaffold, landing, waitlist | done |
 | P15 Playground UI | done |
-| P16 Dashboard UI | todo |
+| P16 Dashboard UI | done |
 | P17 SDK client | todo |
 | P18 SDK ADK + LangGraph integrations | todo |
 | P19 CI + Playwright smoke test | todo |
@@ -294,6 +294,7 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-21 | Phase 2 Task P16 done: dashboard page with tabs Decisions (verdict, origin, tool, latency, preview, false-positive / missed-attack feedback), Stats (7-day totals, judge use, p50/p95, per-day bars), Keys (create, shown once, revoke; admin only) and Settings (thresholds, judge, failure verdicts, content previews; read-only for members). Changes from the plan: `<Show when=…>` instead of `SignedIn`/`SignedOut`; `guard` wrapped in `useCallback` so the effects list their dependencies instead of lint-disable comments; the error is cleared on tab click instead of inside an effect (oxlint `set-state-in-effect`). Browser checks as the owner with the real classifier: Decisions lists the playground runs (playground text is always stored, by design); created a local test key in the Keys tab; `/v1/inspect` with it: attack text BLOCK, normal text PASS, no key 401; the two API decisions show "not stored" previews (privacy default); Stats updated (57 inspections); Settings saved low 0.15 and was put back to 0.2; feedback "Missed attack" saved. Not checked: a second user in another organization (needs a second Clerk account; the P8 cross-tenant API tests cover isolation). 10 web tests, 189 Python tests pass; build and lint clean. |
 | 2026-12-21 | Phase 2 Task P15 done: playground page (`web/src/pages/Playground.tsx`) with `ChatPanel` (firewall switch), `TracePanel` (tool calls, verdict badges, removed text, judge notes, red simulated actions), `InboxList`, `PlantEmailForm`, `VerdictBadge`. Changes from the plan: the suggested prompt is "Read each of my emails and tell me what needs my attention" (with "Summarize my inbox" the real model only lists subjects); one test uses `getAllByText` because `read_email` appears twice; `tsconfig.app.json` gains `vitest/globals` types so `npm run build` accepts the test files; `loadInbox` uses `useCallback` instead of a lint-disable comment. Fixed: the scripted agent's reply echoed the firewall's UNTRUSTED wrappers around subjects; it now lists subjects straight from the sandbox (test added). Browser checks, signed in as the owner: scripted agent off = 5 red forwards, on = BLOCK + removed paragraph + no actions; planting an email works; **real Groq agent + real classifier**: off = `read_all_emails` then 4 forwards to the attacker, not mentioned in the reply; on = one BLOCK, removed paragraph shown, no actions, correct summary (about 3 s). 6 web tests, 189 Python tests pass; build and lint clean. Known cosmetic gap: replies are Markdown (tables) shown as plain text. |
 | 2026-12-21 | P14 sign-in check done: the owner joined the waitlist, approved themself and signed in. Clerk asked them to create an organization (membership required). The header shows Dashboard, the organization switcher and the user menu. Session token is v2 (`v: 2`, `o` claim, `azp` `http://localhost:5173`), and the API accepted it: `GET /app/me` returned 200 with role `admin` and the organization's own tenant. Small fix: the landing page's "Request access" button is now hidden for signed-in users. |
 | 2026-12-21 | Review after Tasks P13–P14: 189 Python tests and 3 web tests pass; `scripts/review.py`: no changed signatures, no long files or functions (`create_app` stays within the limit with the lifespan), 0 duplicate blocks; `npm run lint` (oxlint) clean. Manual reuse check: the web app has one fetch wrapper (`apiFetch`) used through `useApi`, and `cleanup.py` goes through `repo` like every other server module. Nothing to fix. |

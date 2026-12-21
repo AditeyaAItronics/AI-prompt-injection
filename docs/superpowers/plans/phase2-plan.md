@@ -4014,7 +4014,7 @@ git push
   - `KeysPanel({keys, newKey: string|null, isAdmin, onCreate(name), onRevoke(id)})`
   - `SettingsForm({settings, isAdmin, onSave(partial)})`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `web/src/components/KeysPanel.test.tsx`:
 
@@ -4074,7 +4074,7 @@ it("is read-only for members", () => {
 
 Run: `npm test -- --run` → FAIL (components missing)
 
-- [ ] **Step 2: Implement the components**
+- [x] **Step 2: Implement the components**
 
 `web/src/components/DecisionsTable.tsx`:
 
@@ -4229,7 +4229,7 @@ export default function SettingsForm({ settings, isAdmin, onSave }: Props) {
 
 Run: `npm test -- --run` → all pass
 
-- [ ] **Step 3: Wire the page**
+- [x] **Step 3: Wire the page**
 
 `web/src/pages/Dashboard.tsx`:
 
@@ -4314,7 +4314,7 @@ export default function Dashboard() {
 }
 ```
 
-- [ ] **Step 4: Try it with your Clerk dev instance**
+- [x] **Step 4: Try it with your Clerk dev instance** *(2026-12-21: checks 1–6 done in the browser as the owner; check 7, a second user in another organization, waits for a second Clerk account; cross-tenant isolation is covered by the P8 API tests)*
 
 Start the API with your Clerk dev settings:
 
@@ -4336,7 +4336,7 @@ Check, in order:
 
 Run: `npm test -- --run` and `npm run build`, and expect both to pass.
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A

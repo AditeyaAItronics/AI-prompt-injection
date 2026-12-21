@@ -1,3 +1,82 @@
+import { Show, SignInButton } from "@clerk/react";
+import { useCallback, useEffect, useState } from "react";
+import { ApiError, type ApiKey, type Decision, type Me, type Settings, type Stats } from "../api";
+import DecisionsTable from "../components/DecisionsTable";
+import KeysPanel from "../components/KeysPanel";
+import SettingsForm from "../components/SettingsForm";
+import StatsView from "../components/StatsView";
+import { useApi } from "../useApi";
+
+type Tab = "decisions" | "stats" | "keys" | "settings";
+const TABS: Tab[] = ["decisions", "stats", "keys", "settings"];
+
+function DashboardInner() {
+  const api = useApi();
+  const [tab, setTab] = useState<Tab>("decisions");
+  const [me, setMe] = useState<Me | null>(null);
+  const [decisions, setDecisions] = useState<Decision[]>([]);
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [keys, setKeys] = useState<ApiKey[]>([]);
+  const [newKey, setNewKey] = useState<string | null>(null);
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const isAdmin = me?.role === "admin";
+
+  // Runs a request and shows its error message instead of throwing.
+  const guard = useCallback(
+    (p: Promise<unknown>) => p.catch((e) => setError(e instanceof ApiError ? e.message : "Request failed")),
+    [],
+  );
+
+  useEffect(() => { guard(api<Me>("/app/me").then(setMe)); }, [api, guard]);
+  useEffect(() => {
+    if (!me) return;
+    if (tab === "decisions") guard(api<{ items: Decision[] }>("/app/decisions").then((r) => setDecisions(r.items)));
+    if (tab === "stats") guard(api<Stats>("/app/stats?days=7").then(setStats));
+    if (tab === "keys") guard(api<ApiKey[]>("/app/keys").then(setKeys));
+    if (tab === "settings") guard(api<Settings>("/app/settings").then(setSettings));
+  }, [tab, me, api, guard]);
+
+  if (error && !me) return <p className="danger">{error}. Use the organization switcher at the top to create or pick an organization.</p>;
+  if (!me) return <p className="muted">Loading…</p>;
+
+  return (
+    <>
+      <h2>Dashboard <span className="muted">({me.role})</span></h2>
+      <div className="tabs">
+        {TABS.map((t) => (
+          <button key={t} className={tab === t ? "active" : ""} onClick={() => { setTab(t); setError(null); }}>{t[0].toUpperCase() + t.slice(1)}</button>
+        ))}
+      </div>
+      {error && <p className="danger">{error}</p>}
+      {tab === "decisions" && (
+        <DecisionsTable decisions={decisions} onFeedback={(id, kind) => guard(
+          api<Decision>(`/app/decisions/${id}/feedback`, { method: "POST", body: { kind, share_text: false } })
+            .then((d) => setDecisions((all) => all.map((x) => (x.id === d.id ? d : x)))))} />
+      )}
+      {tab === "stats" && stats && <StatsView stats={stats} />}
+      {tab === "keys" && (
+        <KeysPanel keys={keys} newKey={newKey} isAdmin={isAdmin}
+          onCreate={(name) => guard(api<{ key: ApiKey; plaintext: string }>("/app/keys", { method: "POST", body: { name } })
+            .then((r) => { setNewKey(r.plaintext); setKeys((k) => [r.key, ...k]); }))}
+          onRevoke={(id) => guard(api(`/app/keys/${id}`, { method: "DELETE" }).then(() => api<ApiKey[]>("/app/keys").then(setKeys)))} />
+      )}
+      {tab === "settings" && settings && (
+        <SettingsForm key={JSON.stringify(settings)} settings={settings} isAdmin={isAdmin}
+          onSave={(s) => guard(api<Settings>("/app/settings", { method: "PUT", body: s }).then(setSettings))} />
+      )}
+    </>
+  );
+}
+
 export default function Dashboard() {
-  return <p>Dashboard coming soon.</p>;
+  return (
+    <>
+      <Show when="signed-out">
+        <p>Please sign in to see your dashboard.</p>
+        <SignInButton mode="modal"><button className="button">Sign in</button></SignInButton>
+      </Show>
+      <Show when="signed-in"><DashboardInner /></Show>
+    </>
+  );
 }
