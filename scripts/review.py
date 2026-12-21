@@ -61,6 +61,7 @@ API = {
                     "require_tenant": ["principal", "db"], "require_admin": ["ctx"],
                     "require_api_key_tenant": ["request", "db"], "TenantContext": None},
     "server.dashboard_api": {"router": None},
+    "server.limits": {"RateLimiter": None, "LLMBudget": ["daily_limit"], "seconds_until_utc_midnight": ["now"]},
     "training.jsonl": {"read_jsonl": ["path"], "write_jsonl": ["path", "rows"], "write_json": ["path", "obj"]},
     "training.contamination": {"ContaminationGuard": ["texts", "n", "min_words"], "tokens": ["text"], "ngrams": ["words", "n"]},
     "training.benchmark_attacks": {"attack_templates": ["module"], "agentdojo_texts": [], "injecagent_texts": []},

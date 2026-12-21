@@ -1519,7 +1519,7 @@ git push
   - `LLMBudget(daily_limit)` with `available() -> bool`, `consume(n: int) -> None` and `remaining() -> int`. It resets at UTC midnight.
   - `seconds_until_utc_midnight(now: datetime | None = None) -> int`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/server/test_limits.py`:
 
@@ -1553,12 +1553,12 @@ def test_seconds_until_midnight():
     assert seconds_until_utc_midnight(datetime(2026, 1, 1, 23, 59, 0)) == 60
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/server/test_limits.py -v`
 Expected: FAIL with `ModuleNotFoundError`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `server/limits.py`:
 
@@ -1631,12 +1631,12 @@ def seconds_until_utc_midnight(now: Optional[datetime] = None) -> int:
     return int((tomorrow - now).total_seconds())
 ```
 
-- [ ] **Step 4: Run the tests and check they pass**
+- [x] **Step 4: Run the tests and check they pass**
 
 Run: `python -m pytest tests/server/test_limits.py -v`
 Expected: 3 passed
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A

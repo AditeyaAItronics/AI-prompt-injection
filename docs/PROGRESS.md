@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **Phase 2, Task P6: Limits** (`docs/superpowers/plans/phase2-plan.md`). P1–P5 are done (2026-12-21), except P5 Step 1, which only the owner can do: create a Clerk development app, enable Organizations, turn on v2 session tokens, and record the JWKS URL below (needed before P14).
+**Next task:** **Phase 2, Task P7: Firewall service and `POST /v1/inspect`** (`docs/superpowers/plans/phase2-plan.md`). P1–P6 are done (2026-12-21), except P5 Step 1, which only the owner can do: create a Clerk development app, enable Organizations, turn on v2 session tokens, and record the JWKS URL below (needed before P14).
 **Blockers:** none
 
 ## Task status
@@ -47,7 +47,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 | P3 Repository layer | done |
 | P4 API keys | done |
 | P5 Clerk auth + dependencies | done (Step 1 waits for the owner) |
-| P6 Limits | todo |
+| P6 Limits | done |
 | P7 Firewall service + `/v1/inspect` | todo |
 | P8 Dashboard API | todo |
 | P9 Playground inbox + tools | todo |
@@ -291,6 +291,7 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-21 | Phase 2 Task P6 done: `server/limits.py` with a thread-safe sliding one-minute `RateLimiter` (returns retry-after seconds), `LLMBudget` (daily cap per Groq model, resets at UTC midnight) and `seconds_until_utc_midnight`. In memory, because Railway runs one API instance. 148 tests pass; review clean. |
 | 2026-12-21 | Phase 2 Task P5 done (code): `ClerkVerifier.verify` (RS256 via JWKS, 5 s leeway, rejects expired tokens, bad signatures and other origins; reads v2 `o.id`/`o.rol` with v1 `org_id`/`org_role` fallback), `server/deps.py` (DB session, principal, tenant, admin and API-key dependencies) and `GET /app/me`. ERRORS Part 1 already described these failures. 145 tests pass; review clean. Step 1 (Clerk dashboard) waits for the owner. |
 | 2026-12-21 | Review after Tasks P3–P4: 138 tests pass (phase 1 and P1–P2 tests unchanged); no changed signatures; no duplicate blocks. `server/repo.py` had reached 190 lines and P9 and P13 add more, so it is now the package `server/repo/` (`tenants.py`, `decisions.py`, `usage.py`, `keys.py`), with every name re-exported from `__init__.py` so callers are unchanged. The plan's P9 and P13 steps now say to create `server/repo/playground.py` and `server/repo/retention.py`. Also fixed `scripts/review.py`: it only recognised single-file modules, so it silently skipped `server.repo` after the split; it now checks packages too and prints any module it skips. |
 | 2026-12-21 | Phase 2 Task P4 done: `server/auth/api_keys.py` (`pf_live_` + 32 random URL-safe characters; only an HMAC-SHA256 of the key is stored, compared in constant time) and tenant-scoped `create_api_key` / `list_api_keys` / `revoke_api_key` / `find_tenant_id_for_key` in `server/repo.py`. The plaintext key is returned once at creation and never stored. 138 tests pass; review script finds no problems. |
