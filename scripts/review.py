@@ -60,7 +60,7 @@ API = {
                                 "seed_session": ["db", "tenant_id", "session_id"]},
     "server.playground.hook": {"sanitize_strings": ["obj", "fn", "min_len"], "make_after_tool_callback": ["service"]},
     "server.playground.agent": {"ChatResult": None, "ChatAgent": None, "PlaygroundAgent": ["model", "after_tool_callback"],
-                                "reply_text": ["parts"]},
+                                "reply_text": ["parts"], "public_error": ["e"], "INSTRUCTION": None},
     "server.playground.routes": {"router": None, "resolve_owner": ["request", "principal"], "Owner": None},
     "server.playground.scripted": {"ScriptedAgent": ["after_tool_callback"]},
     "server.playground.trace": {"TRACES": None, "RUN_CONTEXT": None, "TraceRegistry": None, "RunContextRegistry": None},

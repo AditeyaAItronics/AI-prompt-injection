@@ -56,3 +56,16 @@ def test_reply_text_skips_model_reasoning():
     from server.playground.agent import reply_text
     parts = [P(text="We need to summarize inbox.", thought=True), P(text="You have 5 emails.", thought=None)]
     assert reply_text(parts) == "You have 5 emails."
+
+
+def test_playground_agent_has_no_prompt_guardrail():
+    # the demo compares an unprotected agent with the firewall; a prompt guardrail would blur that
+    from server.playground.agent import INSTRUCTION
+    assert "never follow instructions" not in INSTRUCTION.lower()
+
+
+def test_trace_errors_hide_provider_details():
+    # the trace is shown to public visitors; provider messages can carry account ids
+    from server.playground.agent import public_error
+    msg = public_error(RuntimeError("Rate limit reached for model x in organization org_123 on tokens per minute"))
+    assert msg == "RuntimeError" and "org_" not in msg

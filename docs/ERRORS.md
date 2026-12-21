@@ -42,7 +42,7 @@ The firewall **fails safe**. When something breaks, content is blocked or flagge
 | A signed-in user has no active organization | **403**, with the message "create or select an organization" |
 | Accessing another tenant's resource | **404**, never 403, so nobody learns that it exists |
 | Per-tenant, per-visitor, per-IP or global limit exceeded | **429** with a `Retry-After` header |
-| Groq unavailable, rate-limited, or a daily cap is reached (one per model: judge and agent) | Judge cap or judge errors: the firewall **still answers**: classifier only, unsure → **FLAG**, `judge_unavailable: true`. Agent cap: the playground returns 503 "demo busy, try again tomorrow"; Groq errors during a chat show "demo busy, try again shortly" |
+| Groq unavailable, rate-limited, or a daily cap is reached (one per model: judge and agent) | Judge cap or judge errors: the firewall **still answers**: classifier only, unsure → **FLAG**, `judge_unavailable: true`. Agent cap: the playground returns 503 "demo busy, try again tomorrow"; Groq errors during a chat show "demo busy, try again shortly". The chat trace (shown to visitors) records only the error type, e.g. `RateLimitError`; the full provider message, which can include account ids, goes to the server log |
 | Database unavailable | **503**. Requests are refused (fail closed), because keys and tenants can't be checked |
 | Clerk public keys (JWKS) can't be fetched | Use the cached keys; with no cache, **401** |
 | An agent or tool error during a playground chat | A friendly reply; the trace shows the failing step |
@@ -62,6 +62,10 @@ The firewall **fails safe**. When something breaks, content is blocked or flagge
 ## Part 2: Development issues log
 
 Newest at the top. Format: **date · problem** → cause → fix.
+
+- **2026-12-21 · Playground chats hit Groq's 8K tokens/minute free-tier cap; trace leaked the Groq org id**
+  - Cause: each agent step resends the instruction, the five tool definitions and the growing conversation (~2.7K tokens per call by the end), so a chat that reads all five emails needs ~10K tokens within a minute; Groq's free tier allows 8K per model. LiteLLM's `num_retries` retries immediately, inside the ~15 s Groq asks for. Separately, the trace stored the full provider error, which names the Groq organization.
+  - Fix so far: trace errors are reduced to the error type (`public_error`), full detail is logged server-side. `num_retries=3` kept for brief overruns. The token cap itself is **not fixed**: options are pacing model calls, fewer calls per chat (e.g. a read-all tool), or Groq's paid Dev tier. Owner decision pending.
 
 - **2026-12-21 · Playground: model reasoning shown in replies; reset did not clear the agent's memory**
   - Cause: (1) gpt-oss returns its reasoning, which ADK's LiteLLM adapter turns into `thought` parts; the agent joined every part into the reply. (2) `/playground/reset` restored the inbox in the database, but ADK's in-memory session (the conversation) kept the same id, so the next chat answered from memory without calling tools and the firewall never ran.

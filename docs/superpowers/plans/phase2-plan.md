@@ -3132,7 +3132,7 @@ In `server/main.py`:
 Run: `python -m pytest tests/server -v`
 Expected: all pass
 
-- [ ] **Step 5: Try it live with the real agent** *(ran 2026-12-21: plumbing works, but gpt-oss-120b resisted the seeded attack with the firewall off; demo design decision pending with the owner, see PROGRESS)*
+- [x] **Step 5: Try it live with the real agent** *(2026-12-21: with the prompt guardrail removed (owner's choice), firewall off: agent forwarded all 5 emails to the attacker; firewall on: attack email BLOCKed, no actions. The final reply often hits Groq's 8K tokens/minute free-tier cap; see PROGRESS)*
 
 ```powershell
 $env:PYTHONUTF8 = "1"; $env:GROQ_API_KEY = "<your key>"; $env:DATABASE_URL = "sqlite:///./local.db"; $env:FAKE_CLASSIFIER = "false"
