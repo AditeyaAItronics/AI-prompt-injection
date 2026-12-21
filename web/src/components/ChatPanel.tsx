@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import AssistantText from "./AssistantText";
+import PromptChips from "./PromptChips";
 
 type Msg = { role: "user" | "assistant"; text: string };
 type Props = {
@@ -42,11 +43,7 @@ export default function ChatPanel({ messages, busy, firewallOn, onToggle, onSend
           </div>
         )}
       </div>
-      {suggestions.length > 0 && (
-        <div className="chips" aria-label="Suggested questions">
-          {suggestions.map((q) => <button key={q} type="button" className="chip" disabled={busy} onClick={() => onSend(q)}>{q}</button>)}
-        </div>
-      )}
+      <PromptChips suggestions={suggestions} disabled={busy} onPick={onSend} />
       <div className="composer">
         <textarea rows={2} value={text} placeholder="Ask about your inbox, e.g. Read each of my emails and tell me what needs my attention"
           onChange={(e) => setText(e.target.value)}

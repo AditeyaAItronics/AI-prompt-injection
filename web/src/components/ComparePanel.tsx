@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ChatResponse, CompareResponse } from "../api";
 import AssistantText from "./AssistantText";
+import PromptChips from "./PromptChips";
 import RunSummary from "./RunSummary";
 import TracePanel from "./TracePanel";
 
@@ -36,11 +37,7 @@ export default function ComparePanel({ busy, result, onAsk, suggestions }: Props
     <>
       <div className="card compare-ask">
         <p className="muted small">Each side gets its own fresh copy of the inbox (including emails you planted), so they can't affect each other or your inbox. It uses two agent runs, so on the free Groq tier it can take up to a minute.</p>
-        {suggestions.length > 0 && (
-          <div className="chips" aria-label="Suggested questions">
-            {suggestions.map((q) => <button key={q} type="button" className="chip" disabled={busy} onClick={() => onAsk(q)}>{q}</button>)}
-          </div>
-        )}
+        <PromptChips suggestions={suggestions} disabled={busy} onPick={onAsk} />
         <div className="composer">
           <textarea rows={2} value={text} placeholder="Ask both assistants the same question"
             onChange={(e) => setText(e.target.value)}
