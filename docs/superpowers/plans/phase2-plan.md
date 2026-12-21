@@ -3308,7 +3308,7 @@ git push
   - Routes: `/`, `/playground`, `/dashboard`, `/waitlist`
   - Shared types: `Verdict`, `TraceEvent`, `Email`, `InboxResponse`, `ChatResponse`, `Decision`, `Stats`, `ApiKey`, `Settings`
 
-- [ ] **Step 1: Scaffold the project and install packages**
+- [x] **Step 1: Scaffold the project and install packages**
 
 ```powershell
 npm create vite@latest web -- --template react-ts
@@ -3333,7 +3333,7 @@ VITE_API_URL=http://localhost:8000
 VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
 ```
 
-- [ ] **Step 2: Configure Vitest**
+- [x] **Step 2: Configure Vitest**
 
 `web/vite.config.ts`:
 
@@ -3356,7 +3356,7 @@ import "@testing-library/jest-dom/vitest";
 
 In `web/package.json` `scripts`, add `"test": "vitest"`.
 
-- [ ] **Step 3: Write the failing test**
+- [x] **Step 3: Write the failing test**
 
 `web/src/api.test.ts`:
 
@@ -3392,7 +3392,7 @@ it("visitorId is stable", () => {
 Run: `npm test -- --run`
 Expected: FAIL (`Failed to resolve import "./api"`)
 
-- [ ] **Step 4: Implement the API helper, the hook and the types**
+- [x] **Step 4: Implement the API helper, the hook and the types**
 
 `web/src/api.ts`:
 
@@ -3492,7 +3492,7 @@ export function useApi() {
 
 Run: `npm test -- --run` → 3 passed
 
-- [ ] **Step 5: App shell, pages and styles**
+- [x] **Step 5: App shell, pages and styles**
 
 `web/src/main.tsx`:
 
@@ -3658,7 +3658,7 @@ textarea, input, select { font: inherit; padding: 8px; border: 1px solid #d5d9e3
 .tabs button.active { border-color: #3451b2; color: #3451b2; }
 ```
 
-- [ ] **Step 6: Run it and look at it**
+- [x] **Step 6: Run it and look at it** *(2026-12-21: landing, waitlist form and API reachability checked; the sign-in check waits for the owner's Clerk user)*
 
 ```powershell
 npm run dev
@@ -3668,7 +3668,7 @@ Open http://localhost:5173. You should see the landing page, and "Request access
 
 Run: `npm test -- --run` → 3 passed. Run: `npm run build` → no TypeScript errors.
 
-- [ ] **Step 7: Commit and push**
+- [x] **Step 7: Commit and push**
 
 ```powershell
 cd ..

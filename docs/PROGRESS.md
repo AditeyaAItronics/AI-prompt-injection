@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **Phase 2, Task P14: Web app scaffold** (`docs/superpowers/plans/phase2-plan.md`). P1–P13 are done (2026-12-21). Node.js is installed (v26.15.1, npm 11.21.3). The Clerk development app is set up (values below). The two-task review is due after P14. The product runs locally only (owner decision; Task P20).
+**Next task:** **Review after Tasks P13–P14**, then **Task P15: Playground UI** (`docs/superpowers/plans/phase2-plan.md`). P1–P14 are done (2026-12-21). Owner to-do: create your own Clerk user (the instance is in Waitlist mode) and sign in once at http://localhost:5173, to finish P14's header check and confirm session tokens are v2. The product runs locally only (Task P20).
 **Blockers:** none
 
 ## Task status
@@ -55,7 +55,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 | P11 ADK agent on Groq + scripted agent | done |
 | P12 Playground API | done |
 | P13 Retention cleanup | done |
-| P14 Web scaffold, landing, waitlist | todo |
+| P14 Web scaffold, landing, waitlist | done (sign-in check waits for the owner's Clerk user) |
 | P15 Playground UI | todo |
 | P16 Dashboard UI | todo |
 | P17 SDK client | todo |
@@ -120,7 +120,7 @@ Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 - Server stack (2026-12-21): SQLAlchemy 2.1.10, Alembic 1.20.1, psycopg 3.3.10, PyJWT 2.15.1. Initial migration: `1f29ad226c64`.
 - `requires-python` kept at `>=3.10,<3.14` (the plan said `>=3.11,<3.13`): the phase 1 Kaggle notebooks install this package, and google-adk itself enforces 3.11+ for the `server` extra.
 - Clerk dev instance (created by the owner 2026-12-21; public values, not secrets): Frontend API URL `https://living-stingray-9431.clerk.accounts.dev`; JWKS URL `https://living-stingray-9431.clerk.accounts.dev/.well-known/jwks.json` (RS256); publishable key `pk_test_bGl2aW5nLXN0aW5ncmF5LTk0MzEuY2xlcmsuYWNjb3VudHMuZGV2JA`. Settings (2026-12-21, changed with the owner's OK): access mode **Waitlist** (was Open); Organizations **enabled** (was off), left at Clerk's defaults: membership required, limited membership per organization, users can create organizations, no automatic first organization. Session token version not visible in the screens checked: confirm v2 by decoding a token in P14. P5 Step 1 is done.
-- @clerk/react exports available (Show or SignedIn/SignedOut):
+- @clerk/react 6.22.4 exports (checked 2026-12-21, Task P14): `ClerkProvider`, `Show`, `SignInButton`, `UserButton`, `OrganizationSwitcher` (has `hidePersonal`), `Waitlist`, `useAuth` exist; **`SignedIn` / `SignedOut` do not**, so the app uses `<Show when="signed-in">` / `<Show when="signed-out">`. Web stack: React 19.3, Vite 8.4, TypeScript 7.1, react-router-dom 7.18, Vitest 5.1, jsdom 31. The Vite template enables `erasableSyntaxOnly`, so TypeScript parameter properties (`constructor(public status…)`) are not allowed: `ApiError` declares the field explicitly.
 - Google ADK 2.17.1 API (checked 2026-12-21, Task P11): `InMemoryRunner(agent=, app_name=)`; `run_async(*, user_id, session_id, new_message, ...)`; async `create_session(*, app_name, user_id, state=None, session_id=None)` and `get_session(*, app_name, user_id, session_id)`; `LlmAgent` has `after_tool_callback`, called by keyword with `tool, args, tool_context, tool_response`. All as the plan assumed.
 - Groq free-tier limits (requests/min, requests/day) for both models: 100 requests/day and 8,000 tokens/minute per model (checked 2026-12-21 from the `x-ratelimit-*` headers).
 
@@ -294,6 +294,7 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-21 | Phase 2 Task P14 done: `web/` scaffolded with create-vite 9.4.2 (react-ts), Clerk, React Router, Vitest. `api.ts` (`apiFetch`, `ApiError`, `visitorId`, shared types), `useApi.ts`, `App.tsx` (header, routes `/`, `/playground`, `/dashboard`, `/waitlist`), Landing and Waitlist pages, placeholder Playground and Dashboard, `index.css`. Changes from the plan: `<Show when=…>` instead of `SignedIn`/`SignedOut` (not exported by @clerk/react 6.22.4); `ApiError` without a parameter property (`erasableSyntaxOnly`); page title set; template README replaced. Checked in the browser pane against a dev API (fake classifier, scripted agent): landing page renders, Clerk loads, the waitlist form renders, and the web app reaches `/health` (CORS ok); no console errors. 3 web tests pass; `npm run build` clean. Not done: signing in, because the owner has no Clerk user yet. |
 | 2026-12-21 | Fix: the P13 startup-cleanup test was flaky (failed about 1 run in 15). The test database is one shared in-memory SQLite connection, and the test polled it while the cleanup worker thread was deleting rows. The test now waits on a signal from `run_once` instead of polling; 20 consecutive server-test runs passed. The P13 commit had been pushed after a run with this one failure; this commit corrects that. Production is unaffected (file SQLite and Postgres give each thread its own connection). |
 | 2026-12-21 | Phase 2 Task P13 done: `server/repo/retention.py` (`cleanup_expired`: deletes expired playground sessions with their emails, and decisions older than 30 days; system-wide by design, so no tenant_id), `server/cleanup.py` (`run_once`, async `loop` that logs and survives errors), and a FastAPI lifespan in `create_app` that starts the loop when `cleanup_interval_s > 0`. Plan test plus one extra: app startup runs the first cleanup pass. ERRORS Part 1 has a row for a failed cleanup pass. 189 tests pass; review clean. |
 | 2026-12-21 | Owner chose to run the product locally instead of deploying it: rewrote Task P20 as "Run the whole product locally" (`scripts/run_local.ps1`, local smoke checks, README section), removed Railway from the phase 2 spec, plan, CLAUDE.md, README roadmap and code comments, and moved cloud deployment (with the measured memory numbers and the int8 ONNX idea) to `docs/FUTURE-WORK.md`. |

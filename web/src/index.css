@@ -1,0 +1,33 @@
+:root { font-family: system-ui, sans-serif; color: #1d2433; background: #f6f7fb; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #3451b2; text-decoration: none; }
+.topbar { display: flex; align-items: center; gap: 24px; padding: 12px 24px; background: #fff; border-bottom: 1px solid #e3e6ee; }
+.topbar nav { display: flex; gap: 16px; flex: 1; }
+.brand { font-weight: 700; color: #1d2433; }
+.account { display: flex; align-items: center; gap: 12px; }
+main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.button { display: inline-block; padding: 8px 14px; border-radius: 8px; border: none; background: #3451b2; color: #fff; cursor: pointer; font: inherit; }
+.button.secondary { background: #e8ecf8; color: #3451b2; }
+.button:disabled { opacity: 0.5; cursor: default; }
+.card { background: #fff; border: 1px solid #e3e6ee; border-radius: 12px; padding: 16px; }
+.landing h1 { font-size: 2.2rem; max-width: 800px; }
+.lead { font-size: 1.1rem; max-width: 760px; line-height: 1.6; }
+.cta { display: flex; gap: 12px; margin: 24px 0; }
+.steps li { margin: 8px 0; }
+.center { max-width: 520px; margin: 0 auto; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+.badge.PASS { background: #e3f6ea; color: #1b7a3d; }
+.badge.FLAG { background: #fff4d6; color: #8a6100; }
+.badge.BLOCK { background: #fde4e4; color: #b42318; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eef0f5; font-size: 0.9rem; }
+.muted { color: #6b7285; font-size: 0.9rem; }
+.danger { color: #b42318; }
+.removed { background: #fde4e4; padding: 4px 6px; border-radius: 6px; display: block; white-space: pre-wrap; }
+textarea, input, select { font: inherit; padding: 8px; border: 1px solid #d5d9e3; border-radius: 8px; width: 100%; }
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.tabs button { background: none; border: none; padding: 8px 12px; cursor: pointer; font: inherit; border-bottom: 2px solid transparent; }
+.tabs button.active { border-color: #3451b2; color: #3451b2; }
