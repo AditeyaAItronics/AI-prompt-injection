@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -77,8 +77,10 @@ def me(ctx: TenantContext = Depends(require_tenant)) -> dict:
 
 @router.get("/decisions")
 def decisions(verdict: Optional[str] = None, origin: Optional[str] = None, before_id: Optional[int] = None,
-              limit: int = 50, ctx: TenantContext = Depends(require_tenant), db: Session = Depends(get_db)) -> dict:
-    rows = repo.list_decisions(db, ctx.tenant_id, verdict, origin, before_id, limit)
+              limit: int = 50, tool: Optional[str] = None, q: Optional[str] = Query(default=None, max_length=200),
+              days: Optional[int] = Query(default=None, ge=1, le=90),
+              ctx: TenantContext = Depends(require_tenant), db: Session = Depends(get_db)) -> dict:
+    rows = repo.list_decisions(db, ctx.tenant_id, verdict, origin, before_id, limit, tool=tool, text=q, days=days)
     items = [DecisionOut.model_validate(r).model_dump(mode="json") for r in rows]
     return {"items": items, "next_before_id": rows[-1].id if len(rows) == min(limit, 200) else None}
 

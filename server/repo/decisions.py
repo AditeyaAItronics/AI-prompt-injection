@@ -33,8 +33,17 @@ def record_decision(db: Session, tenant_id: uuid.UUID, origin: str, req: Inspect
 
 
 def list_decisions(db: Session, tenant_id: uuid.UUID, verdict: Optional[str] = None,
-                   origin: Optional[str] = None, before_id: Optional[int] = None, limit: int = 50) -> list[Decision]:
+                   origin: Optional[str] = None, before_id: Optional[int] = None, limit: int = 50,
+                   tool: Optional[str] = None, text: Optional[str] = None, days: Optional[int] = None) -> list[Decision]:
+    """Newest first. `text` searches the stored preview (case-insensitive); `days` keeps the last N days."""
     q = select(Decision).where(Decision.tenant_id == tenant_id)
+    if tool:
+        q = q.where(Decision.tool_name == tool)
+    if text:
+        literal = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")  # search the text as typed
+        q = q.where(Decision.content_preview.ilike(f"%{literal}%", escape="\\"))
+    if days:
+        q = q.where(Decision.created_at >= utcnow() - timedelta(days=days))
     if verdict:
         q = q.where(Decision.verdict == verdict)
     if origin:

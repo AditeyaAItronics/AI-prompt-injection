@@ -1,6 +1,8 @@
 import { Show, SignInButton } from "@clerk/react";
 import { useCallback, useEffect, useState } from "react";
 import { errorMessage, type ApiKey, type Decision, type Me, type Settings, type Stats } from "../api";
+import DecisionFilters from "../components/DecisionFilters";
+import { decisionsQuery, EMPTY_FILTERS, type Filters } from "../decisionFilters";
 import DecisionsTable from "../components/DecisionsTable";
 import KeysPanel from "../components/KeysPanel";
 import SettingsForm from "../components/SettingsForm";
@@ -15,6 +17,7 @@ function DashboardInner() {
   const [tab, setTab] = useState<Tab>("decisions");
   const [me, setMe] = useState<Me | null>(null);
   const [decisions, setDecisions] = useState<Decision[]>([]);
+  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [stats, setStats] = useState<Stats | null>(null);
   const [keys, setKeys] = useState<ApiKey[]>([]);
   const [newKey, setNewKey] = useState<string | null>(null);
@@ -31,11 +34,15 @@ function DashboardInner() {
   useEffect(() => { guard(api<Me>("/app/me").then(setMe)); }, [api, guard]);
   useEffect(() => {
     if (!me) return;
-    if (tab === "decisions") guard(api<{ items: Decision[] }>("/app/decisions").then((r) => setDecisions(r.items)));
     if (tab === "stats") guard(api<Stats>("/app/stats?days=7").then(setStats));
     if (tab === "keys") guard(api<ApiKey[]>("/app/keys").then(setKeys));
     if (tab === "settings") guard(api<Settings>("/app/settings").then(setSettings));
   }, [tab, me, api, guard]);
+  useEffect(() => {
+    if (!me || tab !== "decisions") return;
+    const t = setTimeout(() => guard(api<{ items: Decision[] }>(`/app/decisions${decisionsQuery(filters)}`).then((r) => setDecisions(r.items))), 250);
+    return () => clearTimeout(t);
+  }, [tab, me, filters, api, guard]);
 
   if (error && !me) return <p className="danger">{error}. Use the organization switcher at the top to create or pick an organization.</p>;
   if (!me) return <p className="muted">Loading…</p>;
@@ -49,6 +56,7 @@ function DashboardInner() {
         ))}
       </div>
       {error && <p className="danger">{error}</p>}
+      {tab === "decisions" && <DecisionFilters filters={filters} onChange={setFilters} />}
       {tab === "decisions" && (
         <DecisionsTable decisions={decisions} onFeedback={(id, kind) => guard(
           api<Decision>(`/app/decisions/${id}/feedback`, { method: "POST", body: { kind, share_text: false } })
