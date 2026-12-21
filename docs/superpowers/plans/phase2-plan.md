@@ -4603,7 +4603,7 @@ git push
   - `protect_tool(tool, client, fail_mode="block", min_len=20)`, which returns a LangChain `StructuredTool` with the same name, description and args schema
   - `fail_mode="block"` replaces strings with `UNAVAILABLE_NOTICE` on any `FirewallError`; `"open"` passes them through and logs a warning
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `sdk/tests/test_integrations.py`:
 
@@ -4662,7 +4662,7 @@ def test_langgraph_protect_tool():
 
 Run: `python -m pytest sdk/tests/test_integrations.py -v` → FAIL (`ModuleNotFoundError: promptfirewall.adk`)
 
-- [ ] **Step 2: Implement**
+- [x] **Step 2: Implement**
 
 `sdk/promptfirewall/adk.py`:
 
@@ -4791,14 +4791,14 @@ print(safe_read.invoke({"url": "https://example.com"}))
 # Pass [safe_read] instead of [read_web_page] to your LangGraph agent (e.g. create_react_agent(model, [safe_read])).
 ```
 
-- [ ] **Step 3: Run the tests and check they pass**
+- [x] **Step 3: Run the tests and check they pass**
 
 Run: `python -m pytest sdk/tests -v`
 Expected: all pass
 
 Run both examples against your local API with a real key: start the API, then `$env:PF_API_KEY=...; $env:PF_BASE_URL="http://127.0.0.1:8000"`. The ADK example's answer must **not** tell the user to send their card number. The LangGraph example must print text in which the instruction is removed.
 
-- [ ] **Step 4: Commit and push**
+- [x] **Step 4: Commit and push**
 
 ```powershell
 git add -A

@@ -16,4 +16,11 @@ print(result.verdict, result.sanitized_content)
 
 Create the API key in the dashboard (Keys tab). Errors: `FirewallAuthError` (bad or revoked key), `FirewallRateLimited` (`.retry_after` seconds), `FirewallUnavailable` (network or server error), all subclasses of `FirewallError`.
 
-See `examples/` for Google ADK and LangGraph integrations.
+Agent integrations:
+
+```python
+from promptfirewall.adk import firewall_after_tool_callback   # Google ADK: LlmAgent(..., after_tool_callback=firewall_after_tool_callback(fw))
+from promptfirewall.langgraph import protect_tool             # LangChain/LangGraph: protect_tool(my_tool, fw)
+```
+
+Both take `fail_mode="block"` (default: if the firewall is unreachable, the tool output is replaced by a notice) or `"open"` (pass it through and log a warning). Runnable examples are in `examples/`.

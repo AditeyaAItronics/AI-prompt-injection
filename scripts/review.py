@@ -86,6 +86,8 @@ API = {
                        "InspectResult": None, "FirewallError": None, "FirewallUnavailable": None,
                        "FirewallAuthError": None, "FirewallRateLimited": ["message", "retry_after"],
                        "sanitize_strings": ["obj", "fn", "min_len"], "UNAVAILABLE_NOTICE": None},
+    "promptfirewall.adk": {"firewall_after_tool_callback": ["client", "fail_mode", "min_len"]},
+    "promptfirewall.langgraph": {"protect_tool": ["tool", "client", "fail_mode", "min_len"]},
     "server.limits": {"RateLimiter": None, "LLMBudget": ["daily_limit"], "seconds_until_utc_midnight": ["now"]},
     "training.jsonl": {"read_jsonl": ["path"], "write_jsonl": ["path", "rows"], "write_json": ["path", "obj"]},
     "training.contamination": {"ContaminationGuard": ["texts", "n", "min_words"], "tokens": ["text"], "ngrams": ["words", "n"]},
