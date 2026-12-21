@@ -1,3 +1,4 @@
+import { Show } from "@clerk/react";
 import { Link } from "react-router-dom";
 
 export default function Landing() {
@@ -11,7 +12,9 @@ export default function Landing() {
       </p>
       <div className="cta">
         <Link className="button" to="/playground">Try the live demo</Link>
-        <Link className="button secondary" to="/waitlist">Request access</Link>
+        <Show when="signed-out">
+          <Link className="button secondary" to="/waitlist">Request access</Link>
+        </Show>
       </div>
       <ol className="steps">
         <li><b>Your agent calls a tool</b>: reads an inbox, a page, a file.</li>

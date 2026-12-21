@@ -3658,7 +3658,7 @@ textarea, input, select { font: inherit; padding: 8px; border: 1px solid #d5d9e3
 .tabs button.active { border-color: #3451b2; color: #3451b2; }
 ```
 
-- [x] **Step 6: Run it and look at it** *(2026-12-21: landing, waitlist form and API reachability checked; the sign-in check waits for the owner's Clerk user)*
+- [x] **Step 6: Run it and look at it** *(2026-12-21: landing, waitlist form, API reachability and the owner's sign-in all checked; token is v2)*
 
 ```powershell
 npm run dev
