@@ -65,3 +65,9 @@ def test_sessions_are_tenant_scoped(ctx, session_factory):
         other = repo.get_or_create_tenant_for_org(db, "org_Z")
         assert repo.list_emails(db, other.id, sid) == []
         assert repo.add_email(db, other.id, sid, "a", "b", "c") is None
+
+
+def test_inbox_listing_has_no_body_text(ctx):
+    # the agent must open an email to see its text, as with many real email APIs
+    tc, _, _ = ctx
+    assert all(set(e) == {"id", "sender", "subject", "read"} for e in tools.read_inbox(tc)["emails"])

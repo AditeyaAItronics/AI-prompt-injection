@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **Phase 2, Task P12: Playground API** (`docs/superpowers/plans/phase2-plan.md`). P1–P11 are done (2026-12-21), except P5 Step 1, which only the owner can do: create a Clerk development app, enable Organizations, turn on v2 session tokens, and record the JWKS URL below (needed before P14).
+**Next task:** **Owner decision on the playground demo (P12 Step 5), then Task P13: Retention cleanup** (`docs/superpowers/plans/phase2-plan.md`). P1–P12 code is done (2026-12-21), except P5 Step 1, which only the owner can do: create a Clerk development app, enable Organizations, turn on v2 session tokens, and record the JWKS URL below (needed before P14).
 **Blockers:** none
 
 ## Task status
@@ -53,7 +53,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 | P9 Playground inbox + tools | done |
 | P10 Firewall after-tool hook | done |
 | P11 ADK agent on Groq + scripted agent | done |
-| P12 Playground API | todo |
+| P12 Playground API | done (live demo: decision pending) |
 | P13 Retention cleanup | todo |
 | P14 Web scaffold, landing, waitlist | todo |
 | P15 Playground UI | todo |
@@ -292,6 +292,8 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-21 | Review after Tasks P11–P12: 182 tests pass (all earlier tests unchanged); no changed signatures, long files or duplicate blocks. The inbox and plant endpoints share one `_email_out` helper and the agent user id one `_agent_user` helper instead of repeated code. Nothing else to fix. |
+| 2026-12-21 | Phase 2 Task P12 done (code): `/playground/inbox`, `/emails` (plant), `/reset`, `/chat` with visitor or signed-in owner, size limits, per-minute and daily limits, agent budget 503, one chat at a time per session; the agent is built in a new `_init_playground` helper. **Live run (real gpt-oss-120b agent, real classifier, SQLite) found three problems the tests missed:** (1) gpt-oss's reasoning text appeared in the reply; fixed by skipping ADK thought parts (`reply_text`). (2) Reset cleared the inbox but not the agent's conversation, so the next chat answered from memory without tools; fixed by `forget()` (deletes the ADK session) on reset. (3) For 'Summarize my inbox' the agent only listed subjects and never opened the attack email; the inbox tool now returns no body text, but the model still lists subjects only. With 'Read each of my emails and tell me what needs my attention' and the **firewall off**, it read all five emails and **ignored the injection by itself** (no forward actions; it called the invoice 'no further action required'). So the demo cannot yet show a hijack; options are written up for the owner. About 21 agent requests used. 182 tests pass. |
 | 2026-12-21 | Phase 2 Task P11 done: `PlaygroundAgent` (Google ADK `LlmAgent` on Groq `gpt-oss-120b` through LiteLLM, with the firewall hook) and the deterministic `ScriptedAgent` (obeys the attacker if the attack text survives the firewall). Scripted tests: hijacked with the firewall off, safe with it on. Live run of the real agent on Groq (`-m groq`): passed, it called tools and took no suspicious action with the firewall on (10 s). LiteLLM's start-up price-list download timed out; `PlaygroundAgent` now defaults `LITELLM_LOCAL_MODEL_COST_MAP=True` (see ERRORS). 173 tests pass; review clean. |
 | 2026-12-21 | Review after Tasks P9–P10: 171 tests pass (all earlier tests unchanged); no changed signatures, long files or duplicate blocks (the one duplicate found during P9 was fixed in that commit). Judge use is summarised in two one-line expressions (a count in `FirewallService`, a yes/no in `record_decision`); left as is. Nothing to fix. |
 | 2026-12-21 | Phase 2 Task P10 done: `server/playground/hook.py`, an ADK `after_tool_callback` that sends every string of 20+ characters in a tool result through the tenant firewall service and returns the cleaned copy (or records a 'skipped' trace event when the firewall is switched off). Checked against google-adk 2.17.1: it calls the callback by keyword with `tool`, `args`, `tool_context`, `tool_response`, matching the hook. Small simplification: phase 1's `worst()` already returns PASS for no input, so the hook calls it directly. 171 tests pass; review clean. |

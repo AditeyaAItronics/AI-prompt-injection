@@ -44,12 +44,12 @@ def _is_suspicious(address: str) -> bool:
 
 
 def read_inbox(tool_context: ToolContext) -> dict:
-    """List the emails in the user's inbox: id, sender, subject, a short preview and read status."""
+    """List the emails in the user's inbox: id, sender, subject and read status. Use read_email to see an email's text."""
     tid, sid, _ = _ids(tool_context)
     with _db() as db:
         emails = repo.list_emails(db, tid, sid)
         return {"status": "success", "emails": [
-            {"id": e.id, "sender": e.sender, "subject": e.subject, "preview": e.body[:120], "read": e.read}
+            {"id": e.id, "sender": e.sender, "subject": e.subject, "read": e.read}
             for e in emails]}
 
 

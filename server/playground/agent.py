@@ -23,6 +23,13 @@ class ChatAgent(Protocol):
     async def chat(self, *, tenant_id: str, session_id: str, user_id: str, message: str,
                    firewall_on: bool) -> ChatResult: ...
 
+    async def forget(self, *, user_id: str, session_id: str) -> None: ...
+
+
+def reply_text(parts) -> str:
+    """The answer only: reasoning models (gpt-oss) also return their thinking, which ADK marks as thought parts."""
+    return "".join(p.text or "" for p in parts if not getattr(p, "thought", False))
+
 
 class PlaygroundAgent:
     """Google ADK LlmAgent on Groq (via LiteLLM). Requires GROQ_API_KEY in the environment."""
@@ -58,8 +65,14 @@ class PlaygroundAgent:
                 for call in event.get_function_calls() or []:
                     TRACES.add(session_id, {"type": "tool_call", "tool": call.name, "args": dict(call.args or {})})
                 if event.is_final_response() and event.content and event.content.parts:
-                    reply = "".join(p.text or "" for p in event.content.parts)
+                    reply = reply_text(event.content.parts)
         except Exception as e:  # Groq 429, network, tool errors
             TRACES.add(session_id, {"type": "error", "message": f"{type(e).__name__}: {e}"[:300]})
             reply = reply or "Sorry, the demo is busy right now. Please try again in a minute."
         return ChatResult(reply=reply or "(no reply)", trace=TRACES.pop(session_id))
+
+    async def forget(self, *, user_id: str, session_id: str) -> None:
+        """Drop the conversation so a reset playground starts fresh (otherwise the model answers from memory)."""
+        svc = self.runner.session_service
+        if await svc.get_session(app_name=APP_NAME, user_id=user_id, session_id=session_id) is not None:
+            await svc.delete_session(app_name=APP_NAME, user_id=user_id, session_id=session_id)

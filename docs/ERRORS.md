@@ -63,6 +63,10 @@ The firewall **fails safe**. When something breaks, content is blocked or flagge
 
 Newest at the top. Format: **date · problem** → cause → fix.
 
+- **2026-12-21 · Playground: model reasoning shown in replies; reset did not clear the agent's memory**
+  - Cause: (1) gpt-oss returns its reasoning, which ADK's LiteLLM adapter turns into `thought` parts; the agent joined every part into the reply. (2) `/playground/reset` restored the inbox in the database, but ADK's in-memory session (the conversation) kept the same id, so the next chat answered from memory without calling tools and the firewall never ran.
+  - Fix: `reply_text()` skips parts with `thought=True`; agents now have `forget(user_id, session_id)`, which deletes the ADK session, and reset calls it. Both have tests, and both were confirmed in a second live run.
+
 - **2026-12-21 · LiteLLM tried to download its model price list at start-up and timed out**
   - Cause: on import, LiteLLM fetches `model_prices_and_context_window.json` from GitHub (three attempts) unless `LITELLM_LOCAL_MODEL_COST_MAP` is true. The fetch timed out on the first live run of the ADK agent; the run still passed, but each start would wait for the retries (also on Railway).
   - Fix: `PlaygroundAgent.__init__` sets `LITELLM_LOCAL_MODEL_COST_MAP=True` (as a default, so an environment value still wins) before importing ADK/LiteLLM. Building the agent now takes under 3 s with no download.

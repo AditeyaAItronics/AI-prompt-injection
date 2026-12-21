@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from typing import Optional
 
 from fastapi import FastAPI
@@ -11,6 +12,9 @@ from server import dashboard_api, inspect_api, repo
 from server.db.session import make_engine, make_session_factory
 from server.firewall_service import FirewallService, build_firewall
 from server.limits import LLMBudget, RateLimiter
+from server.playground import routes as playground_routes
+from server.playground import tools as playground_tools
+from server.playground.hook import make_after_tool_callback
 from server.settings import ServerSettings
 
 
@@ -29,6 +33,21 @@ def _init_state(app: FastAPI, settings: ServerSettings, firewall, clerk, session
     app.state.clerk = clerk
 
 
+def _init_playground(app: FastAPI, settings: ServerSettings, agent, session_factory) -> None:
+    playground_tools.configure(session_factory)
+    if agent is None:
+        hook = make_after_tool_callback(app.state.firewall_service)
+        if settings.playground_agent == "scripted":
+            from server.playground.scripted import ScriptedAgent
+            agent = ScriptedAgent(hook)
+        else:
+            if settings.groq_api_key:
+                os.environ.setdefault("GROQ_API_KEY", settings.groq_api_key)
+            from server.playground.agent import PlaygroundAgent
+            agent = PlaygroundAgent(settings.agent_model, hook)
+    app.state.agent = agent
+
+
 def _health(app: FastAPI) -> dict:
     fw = app.state.firewall
     judge_ok = fw.judge is None or fw.judge.provider.ping()
@@ -45,6 +64,7 @@ def create_app(settings: Optional[ServerSettings] = None, *, firewall=None, cler
 
     app = FastAPI(title="Prompt-Injection Firewall", version="0.2.0")
     _init_state(app, settings, firewall, clerk, session_factory)
+    _init_playground(app, settings, agent, session_factory)
     app.add_middleware(CORSMiddleware, allow_origins=[settings.web_origin], allow_methods=["*"],
                        allow_headers=["*"])
 
@@ -61,4 +81,5 @@ def create_app(settings: Optional[ServerSettings] = None, *, firewall=None, cler
 
     app.include_router(dashboard_api.router)
     app.include_router(inspect_api.router)
+    app.include_router(playground_routes.router)
     return app

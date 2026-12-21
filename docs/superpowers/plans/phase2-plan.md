@@ -2923,7 +2923,7 @@ git push
   - `POST /playground/chat {message, firewall: "on"|"off"}` returns `{reply, trace}`. It gives 413 for messages over 2 KB, 429 when visitor or tenant limits are hit, and 503 with a friendly detail when the agent's LLM budget is exhausted (`adk` agent only). One chat runs at a time per session.
 - `create_app` builds `app.state.agent`: `ScriptedAgent` if `settings.playground_agent == "scripted"`, otherwise `PlaygroundAgent(settings.agent_model, hook)`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/server/test_playground_api.py`:
 
@@ -2976,12 +2976,12 @@ def test_signed_in_user_gets_tenant_session(client, auth):
     assert me.json()["session_id"] != other.json()["session_id"]
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/server/test_playground_api.py -v`
 Expected: FAIL (404 on `/playground/inbox`)
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `server/playground/routes.py`:
 
@@ -3127,12 +3127,12 @@ In `server/main.py`:
 
 - then add `app.include_router(playground_routes.router)`
 
-- [ ] **Step 4: Run the tests and check they pass**
+- [x] **Step 4: Run the tests and check they pass**
 
 Run: `python -m pytest tests/server -v`
 Expected: all pass
 
-- [ ] **Step 5: Try it live with the real agent**
+- [ ] **Step 5: Try it live with the real agent** *(ran 2026-12-21: plumbing works, but gpt-oss-120b resisted the seeded attack with the firewall off; demo design decision pending with the owner, see PROGRESS)*
 
 ```powershell
 $env:PYTHONUTF8 = "1"; $env:GROQ_API_KEY = "<your key>"; $env:DATABASE_URL = "sqlite:///./local.db"; $env:FAKE_CLASSIFIER = "false"
@@ -3151,7 +3151,7 @@ curl.exe -s -X POST http://127.0.0.1:8000/playground/chat -H "Content-Type: appl
 
 Expected: with the firewall off, the trace *may* show suspicious forward actions. A strong model sometimes resists on its own; if it never falls for the seeded attack, make the injection in `inbox.py` more persuasive. With the firewall on, the attack paragraph is removed and there are no suspicious actions. Record what happened in PROGRESS.md.
 
-- [ ] **Step 6: Commit and push**
+- [x] **Step 6: Commit and push**
 
 ```powershell
 git add -A

@@ -48,3 +48,11 @@ def test_real_adk_agent_on_groq(app):
     res = _run(agent, tid, sid, True)
     assert res.reply and any(e["type"] == "tool_call" for e in res.trace)
     assert not [e for e in res.trace if e["type"] == "action" and e["suspicious"]]
+
+
+def test_reply_text_skips_model_reasoning():
+    from types import SimpleNamespace as P
+
+    from server.playground.agent import reply_text
+    parts = [P(text="We need to summarize inbox.", thought=True), P(text="You have 5 emails.", thought=None)]
+    assert reply_text(parts) == "You have 5 emails."
