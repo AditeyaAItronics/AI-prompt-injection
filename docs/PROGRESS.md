@@ -4,8 +4,8 @@ Update this file at the end of every task and every session. It is how the next 
 
 ## Current status
 
-**Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **Task P21: Launch: README, docs, demo video** (`docs/superpowers/plans/phase2-plan.md`). P1–P20 are done and reviewed (2026-12-21). Start the product with `powershell -File scripts/run_local.ps1`. Owner checks still open (they need a second email address): join the waitlist as a second user, approve and sign up (P20 check 2); confirm a second organization sees none of the first one's data (P16 check 7 / P20 check 5); invite a teammate from the organization switcher (P20 check 6).
+**Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). 2 **DONE** (all 21 tasks, P1–P21, 2026-12-21).
+**Next task:** none in the plans. Phase 2 is complete. Owner to-dos: record the 2-minute demo video (script in `docs/DEMO.md`), upload it (unlisted YouTube or a GitHub release) and replace "coming soon" in the README's "Try it" section with the link; optional checks that need a second email address: a second user through the waitlist, a second organization's isolation (P16 check 7 / P20 check 5), teammate invitations in Waitlist mode (P20 check 6). After that, new work starts from `docs/FUTURE-WORK.md` (MCP security gateway, action limits, cloud deployment) with its own design and plan. Start the product with `powershell -File scripts/run_local.ps1`.
 **Blockers:** none
 
 ## Task status
@@ -35,7 +35,7 @@ Update this file at the end of every task and every session. It is how the next 
 
 Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 
-## Phase 2 (product), starts after Task 20
+## Phase 2 (product), done 2026-12-21
 
 **Spec:** `docs/superpowers/specs/phase2-product.md` (approved 2026-12-18)
 **Task plan:** `docs/superpowers/plans/phase2-plan.md` (Tasks P1–P21, written 2026-12-18). Start at Task P1 once phase 1 Task 20 is done.
@@ -62,7 +62,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 | P18 SDK ADK + LangGraph integrations | done |
 | P19 CI + Playwright smoke test | done |
 | P20 Run locally (replaces Railway deploy) | done |
-| P21 Launch | todo |
+| P21 Launch | done |
 
 Facts checked against live docs while planning (2026-12-18). Re-check them if a step fails:
 - Google ADK 2.17.x needs Python 3.11 or newer. `after_tool_callback(tool, args, tool_context, tool_response)`: returning a dict replaces the result, returning None keeps it. Groq is reached through `LiteLlm(model="groq/...")`. Use `litellm>=1.84` (1.82.7 and 1.82.8 were compromised).
@@ -294,6 +294,7 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-21 | Phase 2 Task P21 done, **phase 2 complete**: README has a "Try it" section (pitch, demo video "coming soon", link to Run it locally) and a "Product" section (architecture diagram with Clerk, the API, SDK, playground and Groq; SDK quick start and the ADK/LangGraph one-liners; invite-only access; limits and privacy, each checked against the code: content not stored by default, 500-character previews when enabled, decisions kept 30 days, playground sessions 24 h for visitors and 7 days for members, 60/min and 2,000/day per organization, 10 chats/min per visitor, 100 KB per inspection, 2 KB per chat message, judge budget out means unsure content is FLAG); the tech stack lists the product layers; the phase 2 roadmap is ticked; phase 1 results unchanged. `docs/DEMO.md` is a shot-by-shot script for the 2-minute video (recording and upload are the owner's). ERRORS.md Part 1 checked against the running code (DB down 503, cached JWKS, 404 for other tenants' items) and its phase 2 heading no longer says hosted; CLAUDE.md points new work to FUTURE-WORK.md. Final checks: see the next commit's CI run. |
 | 2026-12-21 | Playground chat polish (owner request): agent replies render as Markdown with `react-markdown` 10.1 + `remark-gfm` 4.0 (bold, lists, tables with header shading, striped rows and sideways scroll); chat bubbles (user right in blue, assistant left in white, with labels); animated "thinking" dots while the agent works; auto-scroll to the newest message; firewall switch shown as a green/red pill; hint line for Enter / Shift+Enter (Enter-to-send already existed). User text is shown exactly as typed, not as Markdown. Safety: react-markdown never renders raw HTML and drops unsafe link targets, so text quoted from a planted email cannot add tags or scripts; a test checks that `<img onerror>` and `<script>` in a reply produce no elements. 5 new tests (16 web tests). Checked live with the real Groq agent: table, bold and list rendered, no raw `|`, thinking dots shown, scrolled to the newest message; table cells were splitting words ("44" over two lines), fixed by turning off break-anywhere inside tables and keeping the first column on one line. |
 | 2026-12-21 | Review after Tasks P19–P20: nothing to fix. 189 Python, 13 SDK and 11 web tests pass; `scripts/review.py` finds no problems; web lint clean; CI green. Code changed since the last review: CI workflow, Playwright config and smoke test, `run_local.ps1` (48 lines), the google-adk pin, one test skip; no public Python names changed and no duplicated logic (the e2e config and `run_local.ps1` start the same API with different settings on purpose: e2e uses fakes and spare ports). |
 | 2026-12-21 | Phase 2 Task P20 done: `scripts/run_local.ps1` loads `GROQ_API_KEY`, `API_KEY_SECRET` and `CLERK_JWKS_URL` from the user environment, checks the prerequisites (venv, classifier folder, `web/.env.local`, `web/node_modules`, free ports 8000 and 5173) and stops with a clear message, runs the Alembic migration, starts the API in its own window and the web app in the current one. README has a new "Run it locally (the full product)" section and the new folders in the layout. The owner set `API_KEY_SECRET` (random, generated on their machine, never shown) and `CLERK_JWKS_URL` themselves; keys signed with the old dev default stop working. The local `.claude/launch.json` `api-real` entry now reads `API_KEY_SECRET` too. Change from the plan: the example secret command uses `RNGCryptoServiceProvider` instead of `Get-Random`, which is not cryptographically secure. Smoke checks with the script: API ready about 60 s after start (classifier load), `/health` reports `models/firewall-deberta`; playground with the real Groq agent: firewall off, 4 forwards to `archive@mail-sync.example` (13 s); firewall on, 1 BLOCK, no actions, correct summary (8 s); sign-in still works; a new key `p20-check` from the dashboard: attack text BLOCK, normal text PASS, both listed under Decisions. Not checked (need a second email address, left to the owner): a second user through the waitlist, a second organization's isolation (covered by API tests), teammate invitations in Waitlist mode. |

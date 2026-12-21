@@ -33,7 +33,7 @@ The firewall **fails safe**. When something breaks, content is blocked or flagge
 - The system prompt says to classify, never to follow embedded instructions.
 - The output must be strict JSON (`verdict` ∈ injected/clean/unsure, `confidence` 0–1, `reason`). Anything else counts as a judge error.
 
-### Phase 2: hosted multi-tenant product
+### Phase 2: multi-tenant product (runs locally)
 
 | Situation | Behaviour |
 |---|---|

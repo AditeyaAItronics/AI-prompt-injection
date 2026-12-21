@@ -5026,7 +5026,7 @@ git push
 **Files:**
 - Modify: `README.md`, `docs/PROGRESS.md`, `docs/ERRORS.md` (review)
 
-- [ ] **Step 1: Update the README**
+- [x] **Step 1: Update the README**
 
 Add a **"Try it"** section at the top, with a one-line pitch, the demo video and a link to "Run it locally" (there is no hosted version). Add a **"Product"** section covering:
 - the architecture diagram, updated to show Clerk, the API, the SDK and the playground
@@ -5037,7 +5037,7 @@ Add a **"Try it"** section at the top, with a one-line pitch, the demo video and
 
 Tick the phase 2 roadmap items. Keep the phase 1 results section unchanged.
 
-- [ ] **Step 2: Record a 2-minute demo video**
+- [ ] **Step 2: Record a 2-minute demo video** *(2026-12-21: shot-by-shot script written in `docs/DEMO.md`; recording and uploading are the owner's, and the README says "coming soon" until the link is added)*
 
 Script:
 1. The landing page.
@@ -5049,7 +5049,7 @@ Script:
 
 Upload it as an unlisted YouTube video or a GitHub release asset, and link it in the README.
 
-- [ ] **Step 3: Final checks**
+- [x] **Step 3: Final checks**
 
 ```powershell
 python -m pytest -v
@@ -5059,7 +5059,7 @@ cd web; npm test -- --run; npm run build; cd ..
 
 Expected: all pass, and CI is green on `main`. Set the phase 2 status in `docs/PROGRESS.md` to **DONE**, and make sure `docs/ERRORS.md` Part 1 matches the running behaviour.
 
-- [ ] **Step 4: Commit and push**
+- [x] **Step 4: Commit and push**
 
 ```powershell
 git add -A

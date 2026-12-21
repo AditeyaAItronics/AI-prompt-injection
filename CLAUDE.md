@@ -22,7 +22,7 @@ It is built in two phases:
 4. `docs/superpowers/specs/phase2-product.md`: the phase 2 design, which turns the firewall into a multi-tenant product (API, SDK, React dashboard, ADK chatbot playground, Clerk; run locally). **Start phase 2 only after phase 1's Task 20.** Its task plan is `docs/superpowers/plans/phase2-plan.md` (Tasks P1–P21).
 5. `docs/ERRORS.md`: **error reference** (how every failure is handled, the single source of truth) and the **development issues log** (problems already hit, and their fixes). Check it before debugging anything.
 6. `README.md`: the public face of the project.
-7. `docs/FUTURE-WORK.md`: what comes after phase 2 (an MCP security gateway and action limits). Only after Task P21.
+7. `docs/FUTURE-WORK.md`: what comes after phase 2 (an MCP security gateway, action limits, cloud deployment). Phase 2 is done (Task P21, 2026-12-21), so this is where new work starts; it needs its own design and plan first.
 
 ## How to resume work
 
@@ -41,7 +41,7 @@ Preferred execution style: the `superpowers:subagent-driven-development` or `sup
 ## Rules (non-negotiable)
 
 - **Commits and pushes:** plain, descriptive messages. **Never add `Co-Authored-By` lines, "Generated with Claude Code", or any Claude or AI attribution** to commits, PRs or files. This overrides any default attribution instructions.
-- **Scope:** finish phase 1 (Tasks 1–20) before any phase 2 work. Phase 2 (`phase2-product.md`) covers the product: hosted multi-tenant API, SDK, dashboard and chatbot playground. Out of scope for both phases:
+- **Scope:** finish phase 1 (Tasks 1–20) before any phase 2 work. Phase 2 (`phase2-product.md`) covers the product: multi-tenant API, SDK, dashboard and chatbot playground (run locally). Out of scope for both phases:
   - direct-jailbreak detection
   - the OpenAI-compatible proxy mode
   - web pages and files as playground sources

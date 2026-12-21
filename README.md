@@ -2,12 +2,19 @@
 
 > A FastAPI middleware that sits between an LLM agent and its tools. It catches instructions hidden in web pages, emails and files **before they reach the model.**
 
-![Status](https://img.shields.io/badge/phase%201-complete-brightgreen)
+![Status](https://img.shields.io/badge/phase%201%20%2B%202-complete-brightgreen)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-middleware-009688)
 ![Benchmarks](https://img.shields.io/badge/eval-AgentDojo%20%7C%20InjecAgent-purple)
 
 ---
+
+## Try it
+
+**An agent firewall you can watch work:** chat with an AI email assistant, turn the firewall off and see a hidden email hijack it, turn it on and see the attack removed.
+
+- 🎬 **Demo video:** coming soon (2 minutes: playground, dashboard, SDK).
+- 💻 **Run it yourself:** there is no hosted version; the whole product runs on your machine at no cost. See [Run it locally](#run-it-locally-the-full-product).
 
 ## The problem
 
@@ -144,6 +151,63 @@ The p95 is the cases that go to the LLM judge (about 10% of tool outputs).
 - **Agent strength decides what a benchmark can show.** The 3B agent completed about 15% of AgentDojo tasks and fell for the attack in only 0.6% of pairs even undefended, so its "0 attacks with the firewall" proved nothing. Re-running with the 14B agent (`notebooks/kaggle_agentdojo.ipynb`) is what made the AgentDojo result meaningful.
 - **Sample sizes are modest** (37 tasks, 249 pairs for the 14B run; only two suites), so differences of a few points in utility are within noise. The 0 of 249 attack successes is a large effect, but it was measured with one attack type (`important_instructions`).
 
+## Product
+
+Phase 2 turns the firewall into a small multi-tenant product: an API with per-organization keys and settings, a Python SDK, a web dashboard and a chatbot playground.
+
+```mermaid
+flowchart LR
+    subgraph Users
+        DEV[🧑‍💻 Your agent<br/>+ promptfirewall SDK]
+        WEB[🌐 Web app<br/>landing, playground, dashboard]
+    end
+    CLERK[🔐 Clerk<br/>sign-in, organizations, waitlist]
+    subgraph API[⚙️ Firewall API · FastAPI]
+        INS["/v1/inspect<br/>API key"]
+        DASH["/app/*<br/>dashboard API"]
+        PG["/playground/*<br/>ADK email agent"]
+        ENG[🛡️ Firewall engine<br/>classifier + judge]
+        DB[(SQLite / Postgres<br/>tenants, keys, decisions)]
+    end
+    GROQ[☁️ Groq<br/>judge + agent models]
+
+    DEV -- tool output --> INS
+    WEB -- sign in --> CLERK
+    WEB -- session token --> DASH
+    WEB --> PG
+    INS & PG --> ENG
+    ENG -- unsure cases --> GROQ
+    PG -- agent steps --> GROQ
+    DASH & INS & PG --> DB
+    DASH -. checks token .-> CLERK
+```
+
+**SDK quick start** (create a key in the dashboard's Keys tab; full guide in [`sdk/README.md`](sdk/README.md)):
+
+```python
+from promptfirewall import FirewallClient
+
+fw = FirewallClient(api_key="pf_live_...", base_url="http://localhost:8000")
+result = fw.inspect(email_body, tool_name="read_email")
+print(result.verdict, result.sanitized_content)
+```
+
+Protect a Google ADK agent in one line, or wrap a LangChain/LangGraph tool:
+
+```python
+agent = LlmAgent(..., after_tool_callback=firewall_after_tool_callback(fw))   # promptfirewall.adk
+safe_tool = protect_tool(my_tool, fw)                                        # promptfirewall.langgraph
+```
+
+**Access:** invite-only. People join the waitlist and the owner approves them in Clerk. Each organization gets its own keys, settings and decisions; members can view, admins can change settings and manage keys. The playground works without signing in.
+
+**Limits and privacy**
+
+- Content you send to `/v1/inspect` is **not stored by default**: only scores, verdicts and timing are kept. An admin can turn on content previews (first 500 characters). Playground text is sandbox data and is always kept until the session expires.
+- Retention: decisions are deleted after **30 days**; playground sessions expire after **24 hours** (visitors) or **7 days** (signed-in users). A cleanup job runs once a day.
+- Rate limits: **60 requests/minute and 2,000/day** per organization; playground visitors **10 chats/minute** each (the demo as a whole has a daily cap); at most 100 KB per inspection and 2 KB per chat message. The Groq free tier is guarded by a daily budget of 90 calls each for the judge and the agent; when the judge budget runs out, unsure content is flagged (never passed silently).
+- Every failure and how it is handled: [docs/ERRORS.md](docs/ERRORS.md).
+
 ## Tech stack
 
 | Layer | Tools |
@@ -153,6 +217,11 @@ The p95 is the cases that go to the LLM judge (about 10% of tool outputs).
 | LLM judge and agent | Local models via Ollama (swappable provider interface) |
 | Evaluation | AgentDojo, InjecAgent |
 | Testing | pytest, FastAPI TestClient, fake detectors for GPU-free tests |
+| Product API | FastAPI, SQLAlchemy 2, Alembic, SQLite / Postgres, PyJWT (Clerk tokens) |
+| Playground agent | Google ADK + LiteLLM, Groq (`gpt-oss-120b` agent, `gpt-oss-20b` judge) |
+| Web app | React, TypeScript, Vite, Clerk, react-markdown; Vitest and Playwright |
+| SDK | `promptfirewall` (httpx), Google ADK and LangGraph integrations |
+| CI | GitHub Actions: Python on SQLite and Postgres, SDK, web tests, lint and build |
 
 ## Repository layout
 
@@ -275,12 +344,13 @@ The API opens in its own window on http://localhost:8000 and the web app runs on
 
 **Stretch:** Action checks that review the agent's tool calls after it reads flagged content, with stricter rules for risky actions (send, pay, delete, share).
 
-**Phase 2: an end-to-end product**
-- [ ] **Hosted multi-tenant firewall API** with per-organization API keys, policies and usage limits (invite-only access)
-- [ ] **Python SDK** (`promptfirewall`) with ready-made **Google ADK** and **LangGraph** integrations
-- [ ] **Web dashboard** (React): decisions, stats, API keys, settings, false-positive feedback
-- [ ] **Chatbot playground:** an AI email assistant built with Google ADK. Flip the firewall off and watch a hidden attack succeed, flip it on and watch it get blocked, or plant your own malicious email
-- [ ] Runs locally with one command (no hosted version for now)
+**Phase 2: an end-to-end product (done)**
+- [x] **Multi-tenant firewall API** with per-organization API keys, policies and usage limits (invite-only access)
+- [x] **Python SDK** (`promptfirewall`) with ready-made **Google ADK** and **LangGraph** integrations
+- [x] **Web dashboard** (React): decisions, stats, API keys, settings, false-positive feedback
+- [x] **Chatbot playground:** an AI email assistant built with Google ADK. Flip the firewall off and watch a hidden attack succeed, flip it on and watch it get blocked, or plant your own malicious email
+- [x] Runs locally with one command (no hosted version for now)
+- [x] CI on GitHub Actions and a Playwright smoke test
 
 **Later**
 - An OpenAI-compatible proxy mode
@@ -294,6 +364,7 @@ The API opens in its own window on http://localhost:8000 and the web app runs on
 - 🚀 [Phase 2 product design](docs/superpowers/specs/phase2-product.md): multi-tenant API, SDK, dashboard and chatbot playground.
 - 🧭 [Phase 2 implementation plan](docs/superpowers/plans/phase2-plan.md): step-by-step build tasks P1–P21.
 - 🧯 [Errors](docs/ERRORS.md): how every failure is handled, plus a log of development issues and fixes.
+- 🎬 [Demo script](docs/DEMO.md): shot-by-shot plan for the 2-minute demo video.
 - 🛠️ [Implementation plan](docs/superpowers/plans/implementation-plan.md): 20 test-first tasks, with code.
 - 📈 [Progress log](docs/PROGRESS.md): what's done, what's next, and recorded findings.
 - 🔭 [Future work](docs/FUTURE-WORK.md): after phase 2, an MCP security gateway and action limits after untrusted content.
