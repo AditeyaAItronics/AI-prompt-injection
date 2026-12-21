@@ -1,3 +1,7 @@
+import pytest
+
+pytest.importorskip("sklearn")  # in the ml extra; CI installs it so this still runs there
+
 from training.evaluate_classifier import compute_metrics
 
 
