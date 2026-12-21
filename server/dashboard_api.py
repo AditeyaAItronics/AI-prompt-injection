@@ -64,6 +64,11 @@ def _settings_out(s) -> dict:
     return {k: getattr(s, k) for k in sorted(repo.SETTINGS_FIELDS)}
 
 
+def _load_settings(request: Request, db: Session, tenant_id: uuid.UUID):
+    """A tenant's first settings row starts from the server's defaults (e.g. judge off when no judge is configured)."""
+    return repo.get_settings(db, tenant_id, request.app.state.firewall.default_policy())
+
+
 @router.get("/me")
 def me(ctx: TenantContext = Depends(require_tenant)) -> dict:
     p = ctx.principal
@@ -115,11 +120,13 @@ def revoke_key(key_id: uuid.UUID, ctx: TenantContext = Depends(require_admin), d
 
 @router.get("/settings")
 def get_settings(request: Request, ctx: TenantContext = Depends(require_tenant), db: Session = Depends(get_db)) -> dict:
-    return _settings_out(repo.get_settings(db, ctx.tenant_id, request.app.state.firewall.default_policy()))
+    return _settings_out(_load_settings(request, db, ctx.tenant_id))
 
 
 @router.put("/settings")
-def put_settings(body: SettingsIn, ctx: TenantContext = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+def put_settings(body: SettingsIn, request: Request, ctx: TenantContext = Depends(require_admin),
+                 db: Session = Depends(get_db)) -> dict:
+    _load_settings(request, db, ctx.tenant_id)
     try:
         s = repo.update_settings(db, ctx.tenant_id, ctx.principal.user_id, **body.model_dump(exclude_none=True))
     except ValueError as e:

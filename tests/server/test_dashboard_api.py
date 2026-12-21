@@ -67,3 +67,10 @@ def test_cross_tenant_access_is_404(app, client, auth, method, path_fn, body):
     assert r.status_code == 404
     assert client.get("/app/decisions", headers=other).json()["items"] == []
     assert client.get("/app/keys", headers=other).json() == []
+
+
+def test_first_put_starts_from_server_defaults(client, auth):
+    # the fake firewall has no judge, so a new tenant's settings must start with the judge off,
+    # whether the first call is a GET or a PUT
+    r = client.put("/app/settings", headers=auth(org_id="org_new"), json={"low": 0.1})
+    assert r.json()["judge_enabled"] is False
