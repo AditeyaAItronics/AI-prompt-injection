@@ -2550,7 +2550,7 @@ git push
   - `sanitize_strings(obj, fn, min_len=20)`: returns a copy of `obj` (dict/list/str/other) in which every string of length ≥ `min_len` is replaced by `fn(s)`
   - `make_after_tool_callback(service: FirewallService)`: returns `after_tool(tool, args, tool_context, tool_response) -> dict | None` with ADK's exact parameter names. When the firewall is off it records a `{"type":"firewall","tool":..,"skipped":True}` trace event and returns `None`. When it's on, it inspects every long string and returns the sanitized copy, recording `{"type":"firewall","tool":..,"verdict":..,"checks":[{verdict, scores, reasons, removed}]}`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/server/test_hook.py`:
 
@@ -2600,12 +2600,12 @@ def test_hook_off_passes_through(app):
     assert TRACES.pop(sid) == [{"type": "firewall", "tool": "read_inbox", "skipped": True}]
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/server/test_hook.py -v`
 Expected: FAIL with `ModuleNotFoundError`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `server/playground/hook.py`:
 
@@ -2663,12 +2663,12 @@ def make_after_tool_callback(service):
     return after_tool
 ```
 
-- [ ] **Step 4: Run the tests and check they pass**
+- [x] **Step 4: Run the tests and check they pass**
 
 Run: `python -m pytest tests/server -v`
 Expected: all pass
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A

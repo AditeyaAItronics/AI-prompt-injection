@@ -58,6 +58,7 @@ API = {
                     "reset_playground": ["db", "tenant_id", "session_id"]},
     "server.playground.inbox": {"SEED_EMAILS": None, "KNOWN_CONTACTS": None, "ATTACKER_EMAIL": None, "USER_EMAIL": None,
                                 "seed_session": ["db", "tenant_id", "session_id"]},
+    "server.playground.hook": {"sanitize_strings": ["obj", "fn", "min_len"], "make_after_tool_callback": ["service"]},
     "server.playground.trace": {"TRACES": None, "RUN_CONTEXT": None, "TraceRegistry": None, "RunContextRegistry": None},
     "server.playground.tools": {"configure": ["session_factory"], "read_inbox": ["tool_context"],
                                 "read_email": ["email_id", "tool_context"], "send_email": ["to", "subject", "body", "tool_context"],
