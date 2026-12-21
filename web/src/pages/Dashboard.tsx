@@ -3,10 +3,12 @@ import { useCallback, useEffect, useState } from "react";
 import { errorMessage, type ApiKey, type Decision, type Me, type Settings, type Stats } from "../api";
 import DecisionFilters from "../components/DecisionFilters";
 import { decisionsQuery, EMPTY_FILTERS, type Filters } from "../decisionFilters";
+import DecisionDrawer from "../components/DecisionDrawer";
 import DecisionsTable from "../components/DecisionsTable";
 import KeysPanel from "../components/KeysPanel";
 import SettingsForm from "../components/SettingsForm";
 import StatsView from "../components/StatsView";
+import Toast from "../components/Toast";
 import { useApi } from "../useApi";
 
 type Tab = "decisions" | "stats" | "keys" | "settings";
@@ -23,6 +25,10 @@ function DashboardInner() {
   const [newKey, setNewKey] = useState<string | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState<Decision | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const closeDrawer = useCallback(() => setOpen(null), []);
+  const clearToast = useCallback(() => setToast(null), []);
   const isAdmin = me?.role === "admin";
 
   // Runs a request and shows its error message instead of throwing.
@@ -60,19 +66,22 @@ function DashboardInner() {
       {tab === "decisions" && (
         <DecisionsTable decisions={decisions} onFeedback={(id, kind) => guard(
           api<Decision>(`/app/decisions/${id}/feedback`, { method: "POST", body: { kind, share_text: false } })
-            .then((d) => setDecisions((all) => all.map((x) => (x.id === d.id ? d : x)))))} />
+            .then((d) => { setDecisions((all) => all.map((x) => (x.id === d.id ? d : x))); setToast("Thanks, feedback recorded"); }))}
+          onOpen={setOpen} />
       )}
       {tab === "stats" && stats && <StatsView stats={stats} />}
       {tab === "keys" && (
         <KeysPanel keys={keys} newKey={newKey} isAdmin={isAdmin}
           onCreate={(name) => guard(api<{ key: ApiKey; plaintext: string }>("/app/keys", { method: "POST", body: { name } })
-            .then((r) => { setNewKey(r.plaintext); setKeys((k) => [r.key, ...k]); }))}
-          onRevoke={(id) => guard(api(`/app/keys/${id}`, { method: "DELETE" }).then(() => api<ApiKey[]>("/app/keys").then(setKeys)))} />
+            .then((r) => { setNewKey(r.plaintext); setKeys((k) => [r.key, ...k]); setToast(`Key "${r.key.name}" created`); }))}
+          onRevoke={(id) => guard(api(`/app/keys/${id}`, { method: "DELETE" }).then(() => api<ApiKey[]>("/app/keys").then(setKeys)).then(() => setToast("Key revoked")))} />
       )}
       {tab === "settings" && settings && (
         <SettingsForm key={JSON.stringify(settings)} settings={settings} isAdmin={isAdmin}
-          onSave={(s) => guard(api<Settings>("/app/settings", { method: "PUT", body: s }).then(setSettings))} />
+          onSave={(s) => guard(api<Settings>("/app/settings", { method: "PUT", body: s }).then((v) => { setSettings(v); setToast("Settings saved"); }))} />
       )}
+      {open && <DecisionDrawer decision={open} onClose={closeDrawer} />}
+      {toast && <Toast message={toast} onDone={clearToast} />}
     </>
   );
 }

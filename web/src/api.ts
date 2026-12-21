@@ -65,6 +65,10 @@ export type CompareResponse = { off: ChatResponse; on: ChatResponse };
 export type Decision = {
   id: number; created_at: string; origin: string; source: string; tool_name: string | null; verdict: Verdict;
   latency_ms: number; judge_used: boolean; judge_unavailable: boolean; content_preview: string | null; feedback: string | null;
+  segments: DecisionSegment[];
+};
+export type DecisionSegment = {
+  start: number; end: number; classifier_score: number | null; judge_used: boolean; judge_reason: string | null; verdict: Verdict; error: string | null;
 };
 export type Stats = {
   days: number; total: number; by_verdict: Partial<Record<Verdict, number>>;
