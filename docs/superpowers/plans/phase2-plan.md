@@ -107,7 +107,7 @@
   - `Firewall.inspect(req, policy: Policy | None = None)`, plus `Firewall.default_policy() -> Policy`
 - Phase 1 behaviour is unchanged when `policy` is `None`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `tests/test_policy_override.py`:
 
@@ -160,12 +160,12 @@ def test_judge_error_sets_judge_unavailable():
     assert r.verdict == Verdict.FLAG and r.judge_unavailable is True
 ```
 
-- [ ] **Step 2: Run it and check it fails**
+- [x] **Step 2: Run it and check it fails**
 
 Run: `python -m pytest tests/test_policy_override.py -v`
 Expected: FAIL with `ImportError: cannot import name 'Policy'`
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Append to `firewall/config.py`:
 
@@ -238,12 +238,12 @@ Replace `firewall/pipeline.py`'s `inspect` and `_decide_segment`, and add `defau
 
 At the top of `pipeline.py`, add `from firewall.config import FirewallConfig, Policy` (replacing the old `FirewallConfig` import).
 
-- [ ] **Step 4: Run all the tests and check they pass**
+- [x] **Step 4: Run all the tests and check they pass**
 
 Run: `python -m pytest -v`
 Expected: all pass, including every phase 1 test.
 
-- [ ] **Step 5: Commit and push**
+- [x] **Step 5: Commit and push**
 
 ```powershell
 git add -A

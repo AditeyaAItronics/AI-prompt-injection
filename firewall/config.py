@@ -73,3 +73,10 @@ def load_config(path: Union[str, Path, None] = None) -> FirewallConfig:
         path = os.environ.get("FIREWALL_CONFIG", str(DEFAULT_CONFIG_PATH))
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     return FirewallConfig.model_validate(data)
+
+
+class Policy(BaseModel):
+    """Per-call settings. The server builds one from each tenant's settings."""
+    thresholds: ThresholdConfig = Field(default_factory=ThresholdConfig)
+    judge_enabled: bool = True
+    failure: FailureConfig = Field(default_factory=FailureConfig)

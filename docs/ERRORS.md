@@ -18,7 +18,7 @@ The firewall **fails safe**. When something breaks, content is blocked or flagge
 | Failure | Behaviour | Config key |
 |---|---|---|
 | The classifier crashes or errors | Every scanned segment becomes **BLOCK**, and the error is recorded on each segment | `failure.on_classifier_error: BLOCK` |
-| The judge times out, can't be reached, or returns unreadable JSON | Retry **once** with a stricter "JSON only" prompt. If it fails again, the segment becomes **FLAG** with `error: "judge error: ..."` | `judge.max_retries: 1`, `failure.on_judge_error: FLAG` |
+| The judge times out, can't be reached, or returns unreadable JSON | Retry **once** with a stricter "JSON only" prompt. If it fails again, the segment becomes **FLAG** with `error: "judge error: ..."`, and the response sets `judge_unavailable: true`. A per-call `Policy` (phase 2) can override both failure verdicts | `judge.max_retries: 1`, `failure.on_judge_error: FLAG` |
 | The judge is disabled and the score is in the unsure band | **FLAG** | `judge.enabled: false` |
 | The judge provider (Ollama) can't be reached | `GET /health` returns `"status": "degraded"`; segments that needed the judge become **FLAG** | — |
 | The content has more segments than allowed | Segments past the limit become **FLAG** with `error: "not scanned: segment limit reached"` | `segment.max_segments: 64` |
@@ -69,7 +69,7 @@ Newest at the top. Format: **date · problem** → cause → fix.
 
 - **2026-12-20 · Groq free tier no longer offers Llama 3.3 70B; limits too small for benchmarks**
   - Cause: on the owner's free account (checked with the models list and the `x-ratelimit-*` headers of a 5-token call) the chat models are `openai/gpt-oss-120b`, `openai/gpt-oss-20b` and `qwen/qwen3.8-27b`, at 100 requests per day and 8K tokens per minute. A full AgentDojo run with and without the firewall is about 15,000 requests (about 5 months at that rate).
-  - Fix: `config/groq.yaml` now names `openai/gpt-oss-120b`. The stronger-agent AgentDojo re-run uses `qwen2.5:14b` on Kaggle instead (`notebooks/kaggle_agentdojo.ipynb`). **Phase 2 impact:** `phase2-plan.md` names `groq/llama-3.3-70b-versatile` and `llama-3.1-8b-instant`; re-check the available models and limits at Task P1/P11 before relying on them.
+  - Fix: `config/groq.yaml` now names `openai/gpt-oss-120b`. The stronger-agent AgentDojo re-run uses `qwen2.5:14b` on Kaggle instead (`notebooks/kaggle_agentdojo.ipynb`). **Phase 2 impact:** `phase2-plan.md` names `groq/llama-3.3-70b-versatile` and `llama-3.1-8b-instant`; re-check the available models and limits at Task P1/P11 before relying on them. *Resolved 2026-12-21: the phase 2 plan now uses the gpt-oss models with per-model daily budgets.*
 
 - **2026-12-18 · `TrainingArguments` rejected `warmup_ratio`**
   - Cause: transformers 5.x removed `warmup_ratio`; a float `warmup_steps` in [0, 1) now means a ratio. Kaggle images may still have 4.x, where only `warmup_ratio` works (and old 4.x used `evaluation_strategy`).

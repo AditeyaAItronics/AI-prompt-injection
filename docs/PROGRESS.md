@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **Phase 2, Task P1: Engine per-call policy** (`docs/superpowers/plans/phase2-plan.md`). The stronger-agent AgentDojo re-run is done (see Recorded results), and the phase 2 spec and plan now use the Groq models the owner's free account offers (2026-12-21).
+**Next task:** **Phase 2, Task P2: Server foundation (settings, database models, migrations, app factory)** (`docs/superpowers/plans/phase2-plan.md`). P1 (per-call engine policy) is done (2026-12-21).
 **Blockers:** none
 
 ## Task status
@@ -42,7 +42,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 
 | Task | Status |
 |---|---|
-| P1 Engine per-call policy | todo |
+| P1 Engine per-call policy | done |
 | P2 Server foundation (settings, DB, Alembic) | todo |
 | P3 Repository layer | todo |
 | P4 API keys | todo |
@@ -67,7 +67,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 Facts checked against live docs while planning (2026-12-18). Re-check them if a step fails:
 - Google ADK 2.17.x needs Python 3.11 or newer. `after_tool_callback(tool, args, tool_context, tool_response)`: returning a dict replaces the result, returning None keeps it. Groq is reached through `LiteLlm(model="groq/...")`. Use `litellm>=1.84` (1.82.7 and 1.82.8 were compromised).
 - Groq: `llama-3.1-8b-instant` and `llama-3.3-70b-versatile` support tool use and JSON mode. Free-tier limits are not confirmed: check console.groq.com/settings/limits (Task P11).
-- **Update 2026-12-20:** on the owner's free account neither Llama model is offered any more; the chat models are `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b` (100 requests/day, 8K tokens/minute). Re-check before P1/P11 and pick replacements (see `docs/ERRORS.md`, 2026-12-20).
+- **Update 2026-12-20:** on the owner's free account neither Llama model is offered any more; the chat models are `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b` (100 requests/day, 8K tokens/minute). **Resolved 2026-12-21:** the plan now uses `openai/gpt-oss-20b` (judge) and `groq/openai/gpt-oss-120b` (agent), with `qwen/qwen3.8-27b` as fallback and one 90-call daily budget per model; all three were tested live for judge JSON and tool calls.
 - **Done 2026-12-21:** phase 2 now uses judge `openai/gpt-oss-20b` and agent `groq/openai/gpt-oss-120b` (fallback `qwen/qwen3.8-27b`). Each was tested on the owner's account: the phase 1 `Judge` labelled a clean and an injected email segment correctly (0.4–0.8 s), each made a correct tool call, and `groq/openai/gpt-oss-120b` works through LiteLLM 1.114.2. Limits are 100 requests/day and 8,000 tokens/minute **per model**, so the single 5,000/day budget became two budgets (`judge_llm_daily=90`, `agent_llm_daily=90`; `app.state.judge_budget` / `agent_budget`), with a new plan test that they are independent. Spec, plan and `docs/ERRORS.md` Part 1 updated.
 - Clerk: Waitlist access mode is on the free plan. Session token v2 has the org claim `o` = {id, rol, ...}, with role `admin`/`member`. JWKS is at `<Frontend API>/.well-known/jwks.json`. Not confirmed: whether org invitations work in Waitlist mode (checked in Task P20).
 - Railway: the free plan's 0.5 GB per service is too small for the API; the Hobby plan is $5/month. The Vite app deploys as a static "Website".
@@ -289,6 +289,7 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-21 | Phase 2 Task P1 done: `Policy` (thresholds, judge on/off, failure verdicts) can be passed per call to `Firewall.inspect`; `Firewall.default_policy()` reproduces the config, so phase 1 behaviour is unchanged. `InspectResponse.judge_unavailable` is true when any judge call failed. 122 tests pass; review script finds no problems; `Policy` added to its API table. |
 | 2026-12-21 | Updated the phase 2 spec and plan for the Groq free tier: judge `openai/gpt-oss-20b`, agent `groq/openai/gpt-oss-120b` (tested live: judge verdicts, tool calls, LiteLLM), and per-model daily budgets (90 each) instead of one 5,000/day global cap. ERRORS Part 1 updated to match. No code yet. |
 | 2026-12-21 | AgentDojo re-run with `qwen2.5:14b` on Kaggle finished (banking + slack, one session). Undefended ASR 47.8% → 0% with the firewall (0 of 249); utility under attack 45.0% → 41.4%; slack channel-list false positive again. Merged into `results/agentdojo-qwen14b/`; `bench/report.py` now reports each AgentDojo run separately (tested). README results and interpretation updated. |
 | 2026-12-20 | Owner chose to re-run AgentDojo with a stronger agent. Groq free tier checked: Llama 3.3 70B gone, 100 requests/day, so not usable for benchmarks; `config/groq.yaml` now names `openai/gpt-oss-120b`. Added `notebooks/kaggle_agentdojo.ipynb` (`qwen2.5:14b`, 16K context, one Ollama per T4, banking + slack, with and without the firewall, 11 h time budget, resumes from its own output zip) and `--raw-dir` in `bench/run_agentdojo.py` (tested). Found that local Ollama used a 4K context during the 3B runs (about 1% of AgentDojo prompts cut); recorded in ERRORS and as a caveat. |

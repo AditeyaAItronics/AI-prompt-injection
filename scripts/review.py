@@ -17,7 +17,7 @@ API = {
     "firewall.types": {"worst": ["verdicts"], "Verdict": None, "Segment": None, "JudgeResult": None,
                        "InspectRequest": None, "SegmentReport": None, "InspectResponse": None},
     "firewall.config": {"load_config": ["path"], "FirewallConfig": None, "ThresholdConfig": None,
-                        "FailureConfig": None, "LoggingConfig": None},
+                        "FailureConfig": None, "LoggingConfig": None, "Policy": None},
     "firewall.segment": {"split_segments": ["text", "max_words"]},
     "firewall.tagging": {"fence": ["tag", "content", "boundary_id", "attrs"], "new_boundary_id": [], "neutralize": ["text"], "wrap_untrusted": ["content", "source", "boundary_id"]},
     "firewall.policy": {"needs_judge": ["score", "low", "high"], "decide": ["score", "judge", "low", "high"]},

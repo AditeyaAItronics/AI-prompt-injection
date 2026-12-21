@@ -63,3 +63,4 @@ class InspectResponse(BaseModel):
     sanitized_content: str
     segments: list[SegmentReport] = Field(default_factory=list)
     latency_ms: float
+    judge_unavailable: bool = False
