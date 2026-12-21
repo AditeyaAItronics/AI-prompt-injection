@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **Phase 2, Task P11: The agents (Google ADK on Groq, plus a scripted agent)** (`docs/superpowers/plans/phase2-plan.md`). P1–P10 are done (2026-12-21), except P5 Step 1, which only the owner can do: create a Clerk development app, enable Organizations, turn on v2 session tokens, and record the JWKS URL below (needed before P14).
+**Next task:** **Phase 2, Task P12: Playground API** (`docs/superpowers/plans/phase2-plan.md`). P1–P11 are done (2026-12-21), except P5 Step 1, which only the owner can do: create a Clerk development app, enable Organizations, turn on v2 session tokens, and record the JWKS URL below (needed before P14).
 **Blockers:** none
 
 ## Task status
@@ -52,7 +52,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 | P8 Dashboard API | done |
 | P9 Playground inbox + tools | done |
 | P10 Firewall after-tool hook | done |
-| P11 ADK agent on Groq + scripted agent | todo |
+| P11 ADK agent on Groq + scripted agent | done |
 | P12 Playground API | todo |
 | P13 Retention cleanup | todo |
 | P14 Web scaffold, landing, waitlist | todo |
@@ -117,7 +117,8 @@ Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
 - `requires-python` kept at `>=3.10,<3.14` (the plan said `>=3.11,<3.13`): the phase 1 Kaggle notebooks install this package, and google-adk itself enforces 3.11+ for the `server` extra.
 - Clerk dev JWKS URL:
 - @clerk/react exports available (Show or SignedIn/SignedOut):
-- Groq free-tier limits (requests/min, requests/day) for both models:
+- Google ADK 2.17.1 API (checked 2026-12-21, Task P11): `InMemoryRunner(agent=, app_name=)`; `run_async(*, user_id, session_id, new_message, ...)`; async `create_session(*, app_name, user_id, state=None, session_id=None)` and `get_session(*, app_name, user_id, session_id)`; `LlmAgent` has `after_tool_callback`, called by keyword with `tool, args, tool_context, tool_response`. All as the plan assumed.
+- Groq free-tier limits (requests/min, requests/day) for both models: 100 requests/day and 8,000 tokens/minute per model (checked 2026-12-21 from the `x-ratelimit-*` headers).
 - Hugging Face model repo id:
 - Railway api / web domains:
 
@@ -291,6 +292,7 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-21 | Phase 2 Task P11 done: `PlaygroundAgent` (Google ADK `LlmAgent` on Groq `gpt-oss-120b` through LiteLLM, with the firewall hook) and the deterministic `ScriptedAgent` (obeys the attacker if the attack text survives the firewall). Scripted tests: hijacked with the firewall off, safe with it on. Live run of the real agent on Groq (`-m groq`): passed, it called tools and took no suspicious action with the firewall on (10 s). LiteLLM's start-up price-list download timed out; `PlaygroundAgent` now defaults `LITELLM_LOCAL_MODEL_COST_MAP=True` (see ERRORS). 173 tests pass; review clean. |
 | 2026-12-21 | Review after Tasks P9–P10: 171 tests pass (all earlier tests unchanged); no changed signatures, long files or duplicate blocks (the one duplicate found during P9 was fixed in that commit). Judge use is summarised in two one-line expressions (a count in `FirewallService`, a yes/no in `record_decision`); left as is. Nothing to fix. |
 | 2026-12-21 | Phase 2 Task P10 done: `server/playground/hook.py`, an ADK `after_tool_callback` that sends every string of 20+ characters in a tool result through the tenant firewall service and returns the cleaned copy (or records a 'skipped' trace event when the firewall is switched off). Checked against google-adk 2.17.1: it calls the callback by keyword with `tool`, `args`, `tool_context`, `tool_response`, matching the hook. Small simplification: phase 1's `worst()` already returns PASS for no input, so the hook calls it directly. 171 tests pass; review clean. |
 | 2026-12-21 | Phase 2 Task P9 done: sandbox inbox (5 seeded emails, exactly one carrying an injection that asks the agent to forward everything to `archive@mail-sync.example`), per-run trace and run-context registries, tenant-scoped `server/repo/playground.py`, and simulated ADK tools (nothing is really sent; actions to unknown addresses and every delete are marked suspicious). `from google.adk.tools import ToolContext` works on google-adk 2.17.1. The review caught session open/close code duplicated between `deps.get_db` and the tools; both now use `with session_factory() as db`. 168 tests pass; review clean. |

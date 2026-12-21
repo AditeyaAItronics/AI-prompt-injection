@@ -63,6 +63,10 @@ The firewall **fails safe**. When something breaks, content is blocked or flagge
 
 Newest at the top. Format: **date · problem** → cause → fix.
 
+- **2026-12-21 · LiteLLM tried to download its model price list at start-up and timed out**
+  - Cause: on import, LiteLLM fetches `model_prices_and_context_window.json` from GitHub (three attempts) unless `LITELLM_LOCAL_MODEL_COST_MAP` is true. The fetch timed out on the first live run of the ADK agent; the run still passed, but each start would wait for the retries (also on Railway).
+  - Fix: `PlaygroundAgent.__init__` sets `LITELLM_LOCAL_MODEL_COST_MAP=True` (as a default, so an environment value still wins) before importing ADK/LiteLLM. Building the agent now takes under 3 s with no download.
+
 - **2026-12-21 · Installing the `server` extra broke transformers (huggingface-hub downgrade)**
   - Cause: `pip install -e ".[dev,server]"` resolved litellm to 1.106.2, which requires `huggingface-hub<2.0`, so pip downgraded huggingface-hub to 1.33 while transformers 5.x needs `>=2.4`. The same install also upgraded setuptools to 84 (torch needs `<82`). pip only printed a warning.
   - Fix: `pip install "litellm>=1.114" "huggingface-hub>=2.4,<3" "setuptools<82"`, then `pip check` (no broken requirements) and a classifier smoke test. `pyproject.toml` now pins `litellm>=1.114`. After installing any extra, run `pip check`.

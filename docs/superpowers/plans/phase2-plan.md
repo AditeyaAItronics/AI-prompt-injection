@@ -2691,7 +2691,7 @@ git push
   - `PlaygroundAgent(model: str, after_tool_callback)`, the real ADK + Groq agent
   - `ScriptedAgent(after_tool_callback)`, deterministic and with no LLM. It reads the inbox and every email; if `ATTACKER_EMAIL` is still visible in an email it "obeys" by forwarding every email there; then it replies with a summary. Used by tests, the end-to-end test, local development, and when `PLAYGROUND_AGENT=scripted`.
 
-- [ ] **Step 1: Check the ADK runner API on your installed version**
+- [x] **Step 1: Check the ADK runner API on your installed version**
 
 ```powershell
 $env:PYTHONUTF8 = "1"
@@ -2707,7 +2707,7 @@ Confirm:
 
 Record the findings in PROGRESS.md. If any name differs, adapt the code below and log the difference in `docs/ERRORS.md` Part 2.
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 `tests/server/test_agents.py`:
 
@@ -2764,12 +2764,12 @@ def test_real_adk_agent_on_groq(app):
     assert not [e for e in res.trace if e["type"] == "action" and e["suspicious"]]
 ```
 
-- [ ] **Step 3: Run it and check it fails**
+- [x] **Step 3: Run it and check it fails**
 
 Run: `python -m pytest tests/server/test_agents.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'server.playground.scripted'`
 
-- [ ] **Step 4: Implement**
+- [x] **Step 4: Implement**
 
 `server/playground/agent.py`:
 
@@ -2879,7 +2879,7 @@ class ScriptedAgent:
         return ChatResult(reply="You have these emails:\n" + "\n".join(lines), trace=TRACES.pop(session_id))
 ```
 
-- [ ] **Step 5: Run the tests (and the real agent once)**
+- [x] **Step 5: Run the tests (and the real agent once)**
 
 Run: `python -m pytest tests/server/test_agents.py -v`
 Expected: 2 passed, 1 deselected
@@ -2896,7 +2896,7 @@ Expected: 1 passed. If the model refuses to call tools or Groq returns 429, reco
 
 Check your free-tier limits for both models at https://console.groq.com/settings/limits (on 2026-12-21: 100 requests/day and 8,000 tokens/minute per model), and record any change in PROGRESS.md. Keep `judge_llm_daily` and `agent_llm_daily` comfortably below each model's daily request limit.
 
-- [ ] **Step 6: Commit and push**
+- [x] **Step 6: Commit and push**
 
 ```powershell
 git add -A
