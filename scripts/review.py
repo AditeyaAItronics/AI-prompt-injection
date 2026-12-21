@@ -35,6 +35,13 @@ API = {
     "bench.run_agentdojo": {"build_pipeline": ["defense", "model", "base_url", "api_key", "firewall_url", "pipeline_name"],
                             "summarize": ["clean", "attacked", "meta"]},
     "bench.report": {"latency_stats": ["values"], "markdown_table": ["headers", "rows"], "agentdojo_overall": ["rows"]},
+    "server.settings": {"ServerSettings": None},
+    "server.db.session": {"normalize_url": ["url"], "make_engine": ["url"], "make_session_factory": ["engine"]},
+    "server.db.models": {"Base": None, "Tenant": None, "ApiKey": None, "TenantSettings": None, "Decision": None,
+                         "Usage": None, "PlaygroundSession": None, "PlaygroundEmail": None, "utcnow": []},
+    "server.repo": {"get_demo_tenant": ["db"]},
+    "server.main": {"create_app": ["settings", "firewall", "clerk", "agent", "session_factory"]},
+    "server.auth.clerk": {"ClerkVerifier": None, "Principal": None, "AuthError": None},
     "training.jsonl": {"read_jsonl": ["path"], "write_jsonl": ["path", "rows"], "write_json": ["path", "obj"]},
     "training.contamination": {"ContaminationGuard": ["texts", "n", "min_words"], "tokens": ["text"], "ngrams": ["words", "n"]},
     "training.benchmark_attacks": {"attack_templates": ["module"], "agentdojo_texts": [], "injecagent_texts": []},
@@ -63,7 +70,8 @@ for mod_name, names in API.items():
     print(f"  ok  {mod_name}")
 
 print("== 2. Lengths ==")
-src = sorted(p for d in ("firewall", "service", "bench", "training") for p in Path(d).rglob("*.py"))
+src = sorted(p for d in ("firewall", "service", "bench", "training", "server") for p in Path(d).rglob("*.py")
+             if "migrations" not in p.parts)  # Alembic files are generated
 for p in src:
     text = p.read_text(encoding="utf-8")
     n = len(text.splitlines())

@@ -19,14 +19,23 @@ dependencies = [
 ml = ["torch>=2.2", "transformers>=4.41", "datasets>=2.19", "scikit-learn>=1.4", "accelerate>=0.30"]
 bench = ["agentdojo[transformers]", "nltk>=3.8"]
 dev = ["pytest>=8.0"]
+server = [
+  "sqlalchemy>=2.0",
+  "alembic>=1.13",
+  "psycopg[binary]>=3.1",
+  "pyjwt[crypto]>=2.8",
+  "google-adk[extensions]>=2.17,<3",
+  "litellm>=1.114",  # older litellm caps huggingface-hub<2, which breaks transformers
+]
 
 [tool.setuptools.packages.find]
-include = ["firewall*", "service*", "bench*", "training*"]
+include = ["firewall*", "service*", "bench*", "training*", "server*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
   "gpu: needs real models (GPU and/or Ollama running)",
   "bench: needs agentdojo installed",
+  "groq: calls the real Groq API (needs GROQ_API_KEY)",
 ]
-addopts = "-m 'not gpu and not bench'"
+addopts = "-m 'not gpu and not bench and not groq'"

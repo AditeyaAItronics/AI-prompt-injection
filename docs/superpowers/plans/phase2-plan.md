@@ -267,7 +267,7 @@ git push
   - `normalize_url(url) -> str`, `make_engine(url)`, `make_session_factory(engine)`
   - `create_app(settings=None, *, firewall=None, clerk=None, agent=None, session_factory=None) -> FastAPI`, which grows in later tasks
 
-- [ ] **Step 1: Dependencies**
+- [x] **Step 1: Dependencies**
 
 In `pyproject.toml`:
 - set `requires-python = ">=3.11,<3.13"`
@@ -296,7 +296,7 @@ pip show google-adk litellm
 
 Record both versions in `docs/PROGRESS.md` under "Pinned versions". Then pin google-adk to that major version in `pyproject.toml` (for example `"google-adk[extensions]>=2.17,<3"`). Check that the litellm version is 1.84 or newer.
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 `tests/server/conftest.py`:
 
@@ -427,12 +427,12 @@ def test_health_and_demo_tenant_bootstrap(client, session_factory):
         assert s.query(Tenant).filter_by(is_demo=True).count() == 1
 ```
 
-- [ ] **Step 3: Run it and check it fails**
+- [x] **Step 3: Run it and check it fails**
 
 Run: `python -m pytest tests/server/test_foundation.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'server.db'`
 
-- [ ] **Step 4: Implement**
+- [x] **Step 4: Implement**
 
 `server/settings.py`:
 
@@ -726,12 +726,12 @@ class ClerkVerifier:
         self._resolve = key_resolver
 ```
 
-- [ ] **Step 5: Run the tests and check they pass**
+- [x] **Step 5: Run the tests and check they pass**
 
 Run: `python -m pytest tests/server/test_foundation.py -v`
 Expected: 4 passed
 
-- [ ] **Step 6: Set up Alembic and generate the first migration**
+- [x] **Step 6: Set up Alembic and generate the first migration**
 
 ```powershell
 alembic init server/db/migrations
@@ -784,7 +784,7 @@ alembic upgrade head
 
 Expected: a new file in `server/db/migrations/versions/` that creates all 7 tables, and `local.db` created without errors. Read the generated file. If it imports `sqlalchemy_utils` or other unknown modules, fix the imports by hand.
 
-- [ ] **Step 7: Commit and push**
+- [x] **Step 7: Commit and push**
 
 ```powershell
 git add -A

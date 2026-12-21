@@ -63,6 +63,10 @@ The firewall **fails safe**. When something breaks, content is blocked or flagge
 
 Newest at the top. Format: **date · problem** → cause → fix.
 
+- **2026-12-21 · Installing the `server` extra broke transformers (huggingface-hub downgrade)**
+  - Cause: `pip install -e ".[dev,server]"` resolved litellm to 1.106.2, which requires `huggingface-hub<2.0`, so pip downgraded huggingface-hub to 1.33 while transformers 5.x needs `>=2.4`. The same install also upgraded setuptools to 84 (torch needs `<82`). pip only printed a warning.
+  - Fix: `pip install "litellm>=1.114" "huggingface-hub>=2.4,<3" "setuptools<82"`, then `pip check` (no broken requirements) and a classifier smoke test. `pyproject.toml` now pins `litellm>=1.114`. After installing any extra, run `pip check`.
+
 - **2026-12-20 · Local Ollama cut long AgentDojo prompts (4K context)**
   - Cause: Ollama picks the context window from the GPU's memory when `OLLAMA_CONTEXT_LENGTH` is not set; on the 6 GB RTX 3050 it chose 4,096 tokens (server log: "vram-based default context ... default_num_ctx=4096"). AgentDojo prompts carry every tool's description plus the conversation. During the phase 1 runs, 113 requests (4K–13.4K tokens, all in the workspace and travel suites) were cut to 2,050 tokens ("truncating input prompt"), and 1,190 times a conversation outgrew the window while answering and its oldest part was dropped ("context shift"). That is about 1% of ~10,500 requests; it likely lowered workspace and travel utility for the 3B agent. InjecAgent prompts are shorter (no truncation warnings at InjecAgent-only times).
   - Fix: recorded as a caveat on the 3B AgentDojo results (not re-run). `notebooks/kaggle_agentdojo.ipynb` sets `OLLAMA_CONTEXT_LENGTH=16384` and stops if Ollama loads a smaller context. For any local re-run, set `OLLAMA_CONTEXT_LENGTH` before starting Ollama and check the CONTEXT column of `ollama ps`.

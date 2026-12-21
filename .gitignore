@@ -9,3 +9,5 @@ logs/
 third_party/
 results/raw/
 .env
+local.db
+e2e.db

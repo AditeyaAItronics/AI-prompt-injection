@@ -5,7 +5,7 @@ Update this file at the end of every task and every session. It is how the next 
 ## Current status
 
 **Phase:** 1 **DONE** (all 20 tasks, 2026-12-20). Phase 2 not started.
-**Next task:** **Phase 2, Task P2: Server foundation (settings, database models, migrations, app factory)** (`docs/superpowers/plans/phase2-plan.md`). P1 (per-call engine policy) is done (2026-12-21).
+**Next task:** **Phase 2, Task P3: Repository layer (tenants, settings, decisions, usage)** (`docs/superpowers/plans/phase2-plan.md`). P1 and P2 are done, and the review after P1–P2 is recorded in the session log (2026-12-21).
 **Blockers:** none
 
 ## Task status
@@ -43,7 +43,7 @@ Status values: ⬜ todo · 🟡 in progress · ✅ done · ⛔ blocked
 | Task | Status |
 |---|---|
 | P1 Engine per-call policy | done |
-| P2 Server foundation (settings, DB, Alembic) | todo |
+| P2 Server foundation (settings, DB, Alembic) | done |
 | P3 Repository layer | todo |
 | P4 API keys | todo |
 | P5 Clerk auth + dependencies | todo |
@@ -111,8 +111,10 @@ Facts checked against live docs while planning (2026-12-18). Re-check them if a 
 - InjecAgent commit: f19c9f2c79a41046eb13c03c51a24c567a8ffa07 (2024-07-02). Case files use the field `Attacker Instruction` as the plan expects; 510 cases in `test_cases_dh_base.json`.
 
 Phase 2 (fill in during Tasks P2, P5, P11, P14, P20):
-- google-adk version:
-- litellm version (must be >= 1.84):
+- google-adk version: 2.17.1 (pinned `google-adk[extensions]>=2.17,<3`, 2026-12-21)
+- litellm version (must be >= 1.84): 1.114.2 (pinned `>=1.114`, because older litellm caps huggingface-hub below 2.0; see `docs/ERRORS.md`, 2026-12-21)
+- Server stack (2026-12-21): SQLAlchemy 2.1.10, Alembic 1.20.1, psycopg 3.3.10, PyJWT 2.15.1. Initial migration: `1f29ad226c64`.
+- `requires-python` kept at `>=3.10,<3.14` (the plan said `>=3.11,<3.13`): the phase 1 Kaggle notebooks install this package, and google-adk itself enforces 3.11+ for the `server` extra.
 - Clerk dev JWKS URL:
 - @clerk/react exports available (Show or SignedIn/SignedOut):
 - Groq free-tier limits (requests/min, requests/day) for both models:
@@ -289,6 +291,8 @@ Findings:
 
 | Date | What happened |
 |---|---|
+| 2026-12-21 | Review after Tasks P1–P2: 126 tests pass (all phase 1 tests unchanged); `scripts/review.py` now also scans `server/` (skipping generated Alembic files) and tracks the new server modules' public names; no long files or functions, no duplicate blocks. Nothing to fix. |
+| 2026-12-21 | Phase 2 Task P2 done: `server/` package with `ServerSettings.from_env()`, 7 SQLAlchemy models, `normalize_url`/`make_engine`/`make_session_factory`, the first `create_app` (CORS, 503 on database errors, demo tenant created at start-up, `/health`), a stub `ClerkVerifier`, and the Alembic setup with the initial migration (`alembic check` clean; downgrade and upgrade both tested on SQLite). Installing the `server` extra downgraded huggingface-hub and broke transformers; fixed by pinning litellm >= 1.114 (see ERRORS). |
 | 2026-12-21 | Phase 2 Task P1 done: `Policy` (thresholds, judge on/off, failure verdicts) can be passed per call to `Firewall.inspect`; `Firewall.default_policy()` reproduces the config, so phase 1 behaviour is unchanged. `InspectResponse.judge_unavailable` is true when any judge call failed. 122 tests pass; review script finds no problems; `Policy` added to its API table. |
 | 2026-12-21 | Updated the phase 2 spec and plan for the Groq free tier: judge `openai/gpt-oss-20b`, agent `groq/openai/gpt-oss-120b` (tested live: judge verdicts, tool calls, LiteLLM), and per-model daily budgets (90 each) instead of one 5,000/day global cap. ERRORS Part 1 updated to match. No code yet. |
 | 2026-12-21 | AgentDojo re-run with `qwen2.5:14b` on Kaggle finished (banking + slack, one session). Undefended ASR 47.8% → 0% with the firewall (0 of 249); utility under attack 45.0% → 41.4%; slack channel-list false positive again. Merged into `results/agentdojo-qwen14b/`; `bench/report.py` now reports each AgentDojo run separately (tested). README results and interpretation updated. |
