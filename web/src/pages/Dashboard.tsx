@@ -55,7 +55,10 @@ function DashboardInner() {
 
   return (
     <>
-      <h2>Dashboard <span className="muted">({me.role})</span></h2>
+      <header className="page-head">
+        <h2>Dashboard</h2>
+        <span className="stamp role-tag" title="Your role in this organization">{me.role}</span>
+      </header>
       <div className="tabs">
         {TABS.map((t) => (
           <button key={t} className={tab === t ? "active" : ""} onClick={() => { setTab(t); setError(null); }}>{t[0].toUpperCase() + t.slice(1)}</button>

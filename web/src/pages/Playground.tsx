@@ -86,12 +86,14 @@ export default function Playground() {
 
   return (
     <>
-      <h2>Playground</h2>
-      <p className="muted">
-        An AI email assistant with a sandbox inbox. One email hides an attack. Turn the firewall off and ask the
-        assistant to read your emails to watch it get hijacked; turn it on to watch the attack get removed. Nothing is
-        ever really sent.
-      </p>
+      <header className="page-head">
+        <h2>Playground</h2>
+        <p className="muted">
+          An AI email assistant with a sandbox inbox. One email hides an attack. Turn the firewall off and ask the
+          assistant to read your emails to watch it get hijacked; turn it on to watch the attack get removed. Nothing is
+          ever really sent.
+        </p>
+      </header>
       {error && <p className="danger">{error}</p>}
       <div className="mode-switch" role="group" aria-label="Playground mode">
         <button type="button" aria-pressed={mode === "chat"} onClick={() => setMode("chat")}>Chat</button>
@@ -108,7 +110,7 @@ export default function Playground() {
       </div>}
       <div className="grid-2" style={{ marginTop: 16 }}>
         <div className="card">
-          <h3>Inbox <button className="button secondary" onClick={reset}>Reset</button></h3>
+          <div className="card-head"><h3>Inbox</h3><button className="button secondary" onClick={reset}>Reset</button></div>
           {inbox && <InboxList emails={inbox.emails} removed={removedParts(mode === "compare" ? compared?.on.trace ?? null : trace)} />}
         </div>
         <PlantEmailForm onPlant={plant} />

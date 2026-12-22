@@ -9,7 +9,7 @@ type Props = {
 export default function DecisionsTable({ decisions, onFeedback, onOpen }: Props) {
   if (decisions.length === 0) return <p className="muted">No decisions yet. Call the API or use the playground.</p>;
   return (
-    <table>
+    <div className="table-scroll"><table>
       <thead><tr><th>Time</th><th>Verdict</th><th>Origin</th><th>Tool</th><th>Latency</th><th>Preview</th><th>Feedback</th><th></th></tr></thead>
       <tbody>
         {decisions.map((d) => (
@@ -32,6 +32,6 @@ export default function DecisionsTable({ decisions, onFeedback, onOpen }: Props)
           </tr>
         ))}
       </tbody>
-    </table>
+    </table></div>
   );
 }
