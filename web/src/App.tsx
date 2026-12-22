@@ -5,14 +5,20 @@ import Landing from "./pages/Landing";
 import Playground from "./pages/Playground";
 import WaitlistPage from "./pages/WaitlistPage";
 
+const REPO = "https://github.com/AditeyaAItronics/AI-prompt-injection";
+
 export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <Link to="/" className="brand">🛡️ Prompt Firewall</Link>
+        <Link to="/" className="brand">Prompt Firewall</Link>
         <nav>
           <Link to="/playground">Playground</Link>
           <Show when="signed-in"><Link to="/dashboard">Dashboard</Link></Show>
+          <a href="/#how">How it works</a>
+          <a href="/#results">Results</a>
+          <a href={`${REPO}/tree/main/docs`}>Docs</a>
+          <a href={REPO}>GitHub</a>
         </nav>
         <div className="account">
           <Show when="signed-out">
